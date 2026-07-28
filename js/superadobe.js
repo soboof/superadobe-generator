@@ -478,21 +478,22 @@ const SuperAdobe = (() => {
       const prof = o.profile;
       if (!prof || !prof.length) continue;
 
-      // Radius of the neighbour to trim against. For the shell/union use its
-      // OUTER wall (watertight merge). For laying courses use its CENTERLINE
-      // (mid radius): the covering course then reaches the neighbour's own bag
-      // centreline, so the two domes' bags overlap and INTERLOCK at the seam
-      // instead of leaving a half-bag gap between the walls.
+      // Radius of the neighbour to trim against: its CENTERLINE (mid radius) —
+      // the very curve its own shell and course rings are drawn on. Both domes
+      // therefore stop on the SAME intersection curve, so the shells meet
+      // watertight (no slit at the seam) and the covering course reaches the
+      // neighbour's own bag centreline, the two domes' bags overlapping and
+      // INTERLOCKING there instead of leaving a half-bag gap between the walls.
       const swO = o.bagWidthCm / 100;
-      const outerR = outerRadiusAt(prof, courseIndex != null ? swO / 2 : swO, y);
-      if (outerR == null) continue;                  // neighbor shorter than y
+      const nbR = outerRadiusAt(prof, swO / 2, y);
+      if (nbR == null) continue;                     // neighbor shorter than y
 
       const dx = (o.x || 0) - (me.x || 0);
       const dz = (o.z || 0) - (me.z || 0);
       const d = Math.hypot(dx, dz);
-      if (d < 1e-6 || d >= rMid + outerR) continue;  // concentric or no overlap
+      if (d < 1e-6 || d >= rMid + nbR) continue;     // concentric or no overlap
 
-      const cosArg = (d * d + rMid * rMid - outerR * outerR) / (2 * d * rMid);
+      const cosArg = (d * d + rMid * rMid - nbR * nbR) / (2 * d * rMid);
       if (cosArg >= 1) continue;                     // no intersection
       if (cosArg <= -1) return null;                 // ring fully inside neighbor
 
@@ -589,10 +590,21 @@ const SuperAdobe = (() => {
   // The kept arcs are those OUTSIDE every other dome (union of the solids) and
   // outside any opening. Returns the kept angular spans (LOCAL frame) for `s`
   // at world height y and the given radius, or [] if fully inside a neighbour.
-  function sliceSpans(s, others, y, radius, openings) {
+  //
+  // `weld` (radians, optional) narrows the neighbour trims — and ONLY those,
+  // never a doorway — at both ends. A facetted surface can only stop at a
+  // vertex, so trimmed exactly at the union curve both shells end a facet
+  // SHORT of it and a slit opens between them. Welded, each runs a facet PAST
+  // the curve instead: the shells cross and the overlap is buried inside the
+  // neighbour's solid, which is what a real sewn seam looks like.
+  function sliceSpans(s, others, y, radius, openings, weld) {
     const og = openingGaps(y, radius, openings);
-    const ig = intersectionGaps(s, others, y, radius);
+    let ig = intersectionGaps(s, others, y, radius);
     if (ig === null) return [];               // wall entirely inside a neighbour
+    if (weld) ig = ig.map(([a, b]) => {
+      const mid = (a + b) / 2;                // never widen past nothing
+      return [Math.min(a + weld, mid), Math.max(b - weld, mid)];
+    });
     return solidSpans(og.concat(ig));
   }
 
@@ -610,8 +622,9 @@ const SuperAdobe = (() => {
     const openings = computeOpenings(s, H);
 
     const angN = 128;                         // angular resolution
-    const dy = 0.1;                           // vertical sampling (m)
+    const dy = 0.05;                          // vertical sampling (m)
     const hN = Math.max(4, Math.ceil(H / dy));
+    const weld = TWO_PI / angN;               // one facet of overlap at seams
 
     // Per height level: surface radius + kept angular spans. The structure
     // surface runs through the bag CENTRELINE (inner + sw/2), so the centre of
@@ -621,7 +634,7 @@ const SuperAdobe = (() => {
       const y = (i / hN) * H;
       const R = outerRadiusAt(prof, sw / 2, y);
       if (R == null) { levels.push(null); continue; }
-      levels.push({ y, R, spans: sliceSpans(s, others, y, R, openings) });
+      levels.push({ y, R, spans: sliceSpans(s, others, y, R, openings, weld) });
     }
 
     const inSpans = (spans, a) => {
