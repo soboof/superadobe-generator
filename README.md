@@ -146,6 +146,26 @@ the 3D shell is painted per-vertex by the selected field. See
 [`docs/SUPERADOBE-STUDY-AND-SIMULATION.md`](docs/SUPERADOBE-STUDY-AND-SIMULATION.md) for the full
 study of the source books, the comparison, and the simulation research.
 
+## World themes, furniture & AR
+
+**10 world themes** (right panel, plus the original *Classic* look): Desert Dunes, Savanna Sunset,
+Mediterranean Coast, Tropical Oasis, Alpine Snow, Forest Meadow, Red Rock Canyon, Starry Night,
+Mars Outpost and Studio White. Each sets the sky gradient, fog, light, ground, low-poly scenery
+(cacti, acacias, palms, pines, mesas, craters…), the colour of the local earth in the bags, **and**
+a matching furniture palette. The choice is remembered in the browser.
+
+**Furniture.** Every dome / cylinder is furnished as a room — *Auto*, Living, Bedroom, Kitchen,
+Dining, Bathroom, Studio, Meditation or Empty (set per dome under *Interior — Room*). Pieces back
+onto the wall at the radius where their top still clears the leaning inner face, each claims an
+angular wedge that never covers a doorway, a window (tall pieces) or the gap where domes meet, and
+they fall back to smaller variants or drop out when a room is too small. Furniture style can follow
+the world theme or any other theme. **Cutaway** slices the walls at 1.5 m to look inside.
+
+**AR.** *View in AR* exports the scene (domes + furniture, domes only, or furniture only; life size
+or 1:25 tabletop; optional nearby scenery) to a `.glb` in the browser and opens it in Google's
+`<model-viewer>`: WebXR on Android Chrome (ARCore), AR Quick Look on iPhone / iPad. On desktop you
+get a 3D preview and the `.glb` download. Both libraries load from the CDN only on first use.
+
 ## Files
 
 | File | Responsibility |
@@ -158,6 +178,11 @@ study of the source books, the comparison, and the simulation research.
 | `js/main.js` | Three.js scene, orbit controls, render-level switch (1/2/3), sim heat-map paint, raycast pick |
 | `js/ui.js` | Structure list + per-structure controls; drives scene/calculator/layer-plan/simulation |
 | `js/levels.js` | Stage 1 ↔ 2 ↔ 3 switching |
+| `js/themes.js` | The 10 world themes (sky, light, ground, earth colour, scenery set, furniture palette) |
+| `js/world.js` | Sky dome, fog, far ground, stars and low-poly scenery for a theme |
+| `js/furniture.js` | Room programmes + furniture models, fitted to the curved walls |
+| `js/worldui.js` | Theme picker, furniture style / on-off, cutaway |
+| `js/ar.js` | GLB export + `<model-viewer>` AR dialog |
 | `js/layerplan.js` | 2D cross-section drawing (oval/stadium sections + layer curve) |
 | `docs/SUPERADOBE-STUDY-AND-SIMULATION.md` | Study of both source books + comparison + simulation spec |
 | `.claude/launch.json` | `npx serve` config for the preview |

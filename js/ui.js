@@ -34,6 +34,7 @@
       corridor: true,        // entrance hall guided by a deep door mold
       corridorLen: 1.2,      // m
       buttress: false,       // §3.6.8–9 extra sack wall to 50 cm over springline
+      roomType: 'auto',      // furniture programme (furniture.js ROOM_TYPES)
       x: 0,
       z: 0,
       rotDeg: 0,
@@ -209,6 +210,25 @@
     shared.skillLevel = e.target.value; update();
   });
 
+  // Room type of the selected structure (what furniture goes inside)
+  const roomSel = document.getElementById('sel-roomtype');
+  if (window.Furniture) {
+    roomSel.innerHTML = Furniture.ROOM_TYPES.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
+  }
+  roomSel.addEventListener('change', e => {
+    selected().roomType = e.target.value; update();
+  });
+  function updateRoomHint() {
+    const el = document.getElementById('room-hint');
+    if (!el || !window.Furniture) return;
+    const s = selected();
+    if (s.type === 'vault') { el.textContent = 'Vaults are left unfurnished.'; return; }
+    const type = s.roomType && s.roomType !== 'auto' ? s.roomType : Furniture.autoRooms(structures)[s.id];
+    const name = (Furniture.ROOM_TYPES.find(r => r.id === type) || {}).name || type;
+    el.textContent = (s.roomType === 'auto' || !s.roomType ? 'Auto → ' : '') + name +
+      (s.roomType === 'auto' || !s.roomType ? ' (small domes become bathrooms; the rest cycle living → bedroom → kitchen → studio…)' : '');
+  }
+
   // ── Structure manager buttons ──────────────────────────────────────────────
   document.getElementById('btn-add-structure').addEventListener('click', () => {
     // place the new dome a comfortable distance from the selected one
@@ -333,6 +353,7 @@
     document.getElementById('row-corrlen').style.display = s.corridor ? '' : 'none';
     document.getElementById('chk-closedtop').checked = !!s.closedTop;
     document.getElementById('chk-buttress').checked = !!s.buttress;
+    roomSel.value = s.roomType || 'auto';
     const hs = s.doorHeadShape || 'semicircle';
     document.querySelectorAll('#door-head-shape .radio-card').forEach(c =>
       c.classList.toggle('active', c.dataset.headshape === hs));
@@ -577,6 +598,7 @@
     renderStructureList();
     updateRuleHints();
     updateCoherency();
+    updateRoomHint();
 
     // Simulation (Stage 3): analyse first so the shell paints fresh colours.
     const inSim = window.AppLevels && window.AppLevels.level === 3;

@@ -14,6 +14,7 @@
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.95;
+  renderer.localClippingEnabled = true;   // cutaway (dollhouse) view
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0f1117);
@@ -103,7 +104,8 @@
   }, { passive: false });
 
   // ── Lights ───────────────────────────────────────────────────────────────
-  scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+  const ambient = new THREE.AmbientLight(0xffffff, 0.4);
+  scene.add(ambient);
 
   const sun = new THREE.DirectionalLight(0xfff5e0, 1.4);
   sun.position.set(14, 24, 10);
@@ -118,24 +120,50 @@
   const fill = new THREE.DirectionalLight(0xa8d8ea, 0.3);
   fill.position.set(-10, 5, -6);
   scene.add(fill);
-  scene.add(new THREE.HemisphereLight(0x87ceeb, 0x6b7c3c, 0.35));
+  const hemi = new THREE.HemisphereLight(0x87ceeb, 0x6b7c3c, 0.35);
+  scene.add(hemi);
 
   // ── Materials ─────────────────────────────────────────────────────────────
-  function bagMaterial(odd) {
-    return new THREE.MeshStandardMaterial({
-      color: odd ? 0xb08040 : 0xc89850, roughness: 0.85, metalness: 0.0,
-      side: THREE.DoubleSide,   // bag tubes are swept inside-out; render both faces
-    });
-  }
-  const wireMat = new THREE.LineBasicMaterial({ color: 0x1c1c1e });
-  const plasterOuterMat = new THREE.MeshStandardMaterial({ color: 0xd4c5a0, roughness: 0.9, transparent: true, opacity: 0.9, side: THREE.FrontSide });
-  const plasterInnerMat = new THREE.MeshStandardMaterial({ color: 0xe8dfc0, roughness: 0.95, side: THREE.BackSide });
+  // Cutaway: one shared plane list on every structure material, so toggling
+  // the plane in/out slices the whole complex at once (furniture stays whole).
+  const clipPlanes = [];
+  const cutPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1.5);
+  const CUT_HEIGHT = 1.5;   // m above the lowest dome base
+  const bagMats = [0xc89850, 0xb08040].map(c => new THREE.MeshStandardMaterial({
+    color: c, roughness: 0.85, metalness: 0.0,
+    side: THREE.DoubleSide,   // bag tubes are swept inside-out; render both faces
+    clippingPlanes: clipPlanes,
+  }));
+  function bagMaterial(odd) { return bagMats[odd ? 1 : 0]; }
+  const wireMat = new THREE.LineBasicMaterial({ color: 0x1c1c1e, clippingPlanes: clipPlanes });
+  const plasterOuterMat = new THREE.MeshStandardMaterial({ color: 0xd4c5a0, roughness: 0.9, transparent: true, opacity: 0.9, side: THREE.FrontSide, clippingPlanes: clipPlanes });
+  const plasterInnerMat = new THREE.MeshStandardMaterial({ color: 0xe8dfc0, roughness: 0.95, side: THREE.BackSide, clippingPlanes: clipPlanes });
   const terrainMat = new THREE.MeshStandardMaterial({ color: 0x3d5a2e, roughness: 0.95, metalness: 0 });
   const foundMat = new THREE.MeshStandardMaterial({ color: 0x6b5a3e, roughness: 0.9 });
   const selectMat = new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.5, side: THREE.DoubleSide });
-  const shellMat = new THREE.MeshStandardMaterial({ color: 0xcba877, roughness: 0.92, metalness: 0.0, side: THREE.DoubleSide });
+  const shellMat = new THREE.MeshStandardMaterial({ color: 0xcba877, roughness: 0.92, metalness: 0.0, side: THREE.DoubleSide, clippingPlanes: clipPlanes });
   // Stage 3 (Simulation): a stress/utilisation heat-map painted per vertex.
-  const simMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0.0, side: THREE.DoubleSide });
+  const simMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0.0, side: THREE.DoubleSide, clippingPlanes: clipPlanes });
+
+  // ── World theme (sky, ground, light, scenery) + interior furniture ────────
+  const world = window.WorldEnv
+    ? WorldEnv.create({ scene, renderer, lights: { ambient, sun, fill, hemi }, terrainMat })
+    : null;
+  const interior = {
+    on: true,             // furnish the rooms
+    style: 'match',       // furniture palette: 'match' (world theme) or a theme id
+    cutaway: false,       // slice the walls to look in from above
+  };
+  function applyEarthColors(t) {
+    const e = t.earth;
+    bagMats[0].color.setHex(e.a); bagMats[1].color.setHex(e.b);
+    shellMat.color.setHex(e.shell);
+    plasterOuterMat.color.setHex(e.plaster);
+  }
+  function furniturePalette() {
+    if (interior.style === 'match' || !world) return world ? world.theme.furniture : WorldEnv.CLASSIC.furniture;
+    return WorldEnv.theme(interior.style).furniture;
+  }
 
   // Render mode: 1 = LAYOUT (smooth unified shell), 2 = LAYERING (bag courses),
   //              3 = SIMULATION (heat-mapped shell)
@@ -151,7 +179,8 @@
   // ── Scene groups ──────────────────────────────────────────────────────────
   const structuresRoot = new THREE.Group();   // all structure groups
   const terrainGroup = new THREE.Group();
-  scene.add(structuresRoot, terrainGroup);
+  const furnitureRoot = new THREE.Group();    // one room group per structure
+  scene.add(structuresRoot, terrainGroup, furnitureRoot);
 
   // Per-layer visibility is tracked and applied on (re)build.
   const layerVisible = { bags: true, wire: true, plaster: false, terrain: true };
@@ -431,6 +460,7 @@
       ringGeom.rotateX(-Math.PI / 2);
       const ring = new THREE.Mesh(ringGeom, selectMat);
       ring.position.y = 0.02;
+      ring.userData.noExport = true;
       group.add(ring);
     }
 
@@ -473,6 +503,10 @@
       totalCourses += prof.length;
     });
 
+    buildFurniture();
+    layoutWorld();
+    updateCutPlane();
+
     // Frame the complex
     frameComplex(structures, opts.selectedId);
 
@@ -486,6 +520,95 @@
     document.getElementById('status-structures').textContent = `${structures.length} structure${structures.length !== 1 ? 's' : ''}`;
     document.getElementById('status-courses').textContent = `${totalCourses} courses`;
     document.getElementById('status-poly').textContent = `${Math.round(tris / 1000)}k tri`;
+  }
+
+  // Extent of the complex on the ground: centre + radius enclosing every dome.
+  function complexBounds(structures) {
+    if (!structures.length) return { cx: 0, cz: 0, radius: 6 };
+    let cx = 0, cz = 0;
+    structures.forEach(s => { cx += s.x || 0; cz += s.z || 0; });
+    cx /= structures.length; cz /= structures.length;
+    let radius = 4;
+    structures.forEach(s => {
+      const reach = s.type === 'vault' ? Math.hypot(s.diameter / 2, (s.vaultLength || 6) / 2) : s.diameter / 2;
+      radius = Math.max(radius, Math.hypot((s.x || 0) - cx, (s.z || 0) - cz) + reach + (s.corridor ? (s.corridorLen || 1.2) : 0) + 0.6);
+    });
+    return { cx, cz, radius };
+  }
+
+  function layoutWorld() {
+    if (!world) return;
+    world.layout(complexBounds(_lastStructures), groundY, !!customTerrain);
+  }
+
+  // Furnish every room. Rooms follow their structure's placement; the active
+  // world theme (or a chosen style) colours the pieces. Hidden in Simulation.
+  function buildFurniture() {
+    disposeGroup(furnitureRoot);
+    if (!window.Furniture || !interior.on || renderLevel === 3) return;
+    const auto = Furniture.autoRooms(_lastStructures);
+    const palette = furniturePalette();
+    const night = !!(world && world.theme.interiorLights);
+    let lights = 0;
+    _lastStructures.forEach((s, i) => {
+      const type = s.roomType && s.roomType !== 'auto' ? s.roomType : auto[s.id];
+      if (!type) return;
+      const g = new THREE.Group();
+      g.position.set(s.x || 0, groundY(s.x, s.z), s.z || 0);
+      g.rotation.y = (s.rotDeg || 0) * Math.PI / 180;
+      g.userData.structureId = s.id;
+      const floor = Furniture.buildFloor(s, palette, { glow: night });
+      if (floor) { floor.position.y += i * 0.002; g.add(floor); }   // no z-fight where floors overlap
+      const room = Furniture.buildRoom(s, _lastStructures.filter(o => o.id !== s.id), type, palette,
+        { glow: night, light: night && type !== 'empty' && lights++ < 4 });
+      room.position.y = 0.02 + i * 0.002;
+      g.add(room);
+      furnitureRoot.add(g);
+    });
+  }
+
+  function updateCutPlane() {
+    let base = Infinity;
+    _lastStructures.forEach(s => { base = Math.min(base, groundY(s.x, s.z)); });
+    cutPlane.constant = (isFinite(base) ? base : 0) + CUT_HEIGHT;
+    const has = clipPlanes.indexOf(cutPlane) >= 0;
+    if (interior.cutaway && !has) clipPlanes.push(cutPlane);
+    if (!interior.cutaway && has) clipPlanes.length = 0;
+  }
+
+  // A self-contained copy of the scene for AR / download: structures (no wire
+  // lines or selection ring), furniture, optional near scenery — centred on
+  // the complex and dropped so the lowest base sits at y = 0.
+  function getExportObject(o) {
+    o = o || {};
+    const content = o.content || 'all';
+    const out = new THREE.Group();
+    const strip = root => {
+      const kill = [];
+      root.traverse(c => {
+        if (c.isLine || c.isLineSegments || c.isPoints || c.isLight || (c.userData && c.userData.noExport)) kill.push(c);
+      });
+      kill.forEach(c => c.parent && c.parent.remove(c));
+      return root;
+    };
+    if (content !== 'furniture') structuresRoot.children.forEach(g => {
+      const c = g.clone(true);
+      // honour the current layer toggles (plaster off, bags on…)
+      c.children.filter(ch => ch.visible === false).forEach(ch => c.remove(ch));
+      out.add(strip(c));
+    });
+    if (content !== 'structure') furnitureRoot.children.forEach(g => out.add(strip(g.clone(true))));
+    const b = complexBounds(_lastStructures);
+    if (o.scenery && world) out.add(strip(world.exportProps(b.radius + 14, { x: b.cx, z: b.cz })));
+    let base = Infinity;
+    _lastStructures.forEach(s => { base = Math.min(base, groundY(s.x, s.z)); });
+    if (!isFinite(base)) base = 0;
+    const wrap = new THREE.Group();
+    out.position.set(-b.cx, -base, -b.cz);
+    wrap.add(out);
+    if (o.scale && o.scale !== 1) wrap.scale.setScalar(o.scale);
+    wrap.updateMatrixWorld(true);
+    return wrap;
   }
 
   let framedOnce = false;
@@ -544,9 +667,9 @@
   document.getElementById('layer-terrain').addEventListener('change', e => applyLayer('terrain', e.target.checked));
 
   // ── View presets ──────────────────────────────────────────────────────────
-  document.querySelectorAll('.view-btn').forEach(btn => {
+  document.querySelectorAll('.view-btn[data-view]').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.view-btn[data-view]').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       const v = btn.dataset.view;
       if (v === 'perspective') { orbitTheta = Math.PI / 4; orbitPhi = Math.PI / 4; }
@@ -572,6 +695,7 @@
   let frameCount = 0, lastFPSTime = performance.now();
   function animate() {
     requestAnimationFrame(animate);
+    if (world) world.tick(camera);
     renderer.render(scene, camera);
     if (window.PosGizmo) window.PosGizmo.frameTick(camera, renderer);
     frameCount++;
@@ -589,6 +713,22 @@
     focusOn(structures, id) { frameComplex(structures, id); },
     // Switch between LAYOUT (1, smooth shell), LAYERING (2, bag courses) and
     // SIMULATION (3, heat-mapped shell)
+    // World theme: sky, light, ground, scenery and the local earth colour.
+    setTheme(id) {
+      if (!world) return;
+      const t = world.apply(id);
+      applyEarthColors(t);
+      layoutWorld();
+      buildFurniture();   // palette (when matched) and night lamps follow the theme
+    },
+    getTheme() { return world ? world.theme.id : 'classic'; },
+    // Interior: { on, style, cutaway } — any subset.
+    setInterior(o) {
+      Object.assign(interior, o || {});
+      updateCutPlane();
+      buildFurniture();
+    },
+    getExportObject,
     setRenderLevel(n) {
       if (n === renderLevel) return;
       renderLevel = n;

@@ -448,6 +448,15 @@
         <p class="hint" id="opening-hint"></p>
       </div>
 
+      <div class="panel-section" data-level="1 2">
+        <h3 class="section-title">Interior — Room</h3>
+        <div class="control-row">
+          <label>Room type <span class="unit">selected dome</span></label>
+          <select id="sel-roomtype" class="sel-input"></select>
+          <p class="hint" id="room-hint"></p>
+        </div>
+      </div>
+
       <div class="panel-section" data-level="2">
         <h3 class="section-title">Layering — Sack Courses</h3>
         <div class="control-row">
@@ -602,6 +611,8 @@
         <button class="view-btn" data-view="top">Top</button>
         <button class="view-btn" data-view="front">Front</button>
         <button class="view-btn" data-view="section">Section</button>
+        <button class="view-btn" id="btn-cutaway" title="Slice the walls at 1.5 m to look into the rooms">Cutaway</button>
+        <button class="view-btn ar-btn" id="btn-ar-quick" title="Place the design in your space with augmented reality">AR</button>
       </div>
 
       <!-- Layer toggle overlay -->
@@ -690,6 +701,33 @@
         </div>
       </div>
 
+      <div class="panel-section" data-level="1 2">
+        <h3 class="section-title">World Theme</h3>
+        <div class="theme-grid" id="theme-grid"></div>
+        <p class="hint" id="theme-hint"></p>
+      </div>
+
+      <div class="panel-section" data-level="1 2">
+        <h3 class="section-title">Furniture</h3>
+        <div class="control-row">
+          <label class="chk-row"><input type="checkbox" id="chk-furniture" checked /> Furnish the rooms</label>
+        </div>
+        <div class="control-row">
+          <label>Style</label>
+          <select id="sel-furnstyle" class="sel-input"></select>
+        </div>
+        <div class="control-row">
+          <label class="chk-row"><input type="checkbox" id="chk-cutaway" /> Cutaway walls (look inside)</label>
+        </div>
+        <p class="hint">Pieces are fitted to the leaning walls, keep clear of doorways and where domes meet, and shrink or drop out when a room is too small. Set each dome’s room type on the left.</p>
+      </div>
+
+      <div class="panel-section" data-level="1 2 3">
+        <h3 class="section-title">Augmented Reality</h3>
+        <button class="btn-primary ar-wide" id="btn-ar">View in AR</button>
+        <p class="hint">Walk through your domes at life size on the real site, or put a tabletop model on your desk. Works on Android (Chrome, ARCore) and iPhone / iPad (Safari, Quick Look). On a computer you get a 3D preview and a .glb download.</p>
+      </div>
+
       <div class="panel-section" id="selected-summary">
         <h3 class="section-title">Selected Structure</h3>
         <div class="mini-stats" id="mini-stats"></div>
@@ -767,9 +805,14 @@
   <script src="js/simulation.js"></script>
   <script src="js/layerplan.js"></script>
   <script src="js/terrain.js"></script>
+  <script src="js/themes.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/furniture.js"></script>
   <script src="js/main.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/gizmo.js"></script>
   <script src="js/levels.js"></script>
+  <script src="js/worldui.js"></script>
+  <script src="js/ar.js"></script>
 </body>
 </html>
