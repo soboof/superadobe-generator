@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Superadobe vs. The Law — world regulation map · Super Adobe Generator</title>
+<link rel="canonical" href="https://soboof.github.io/superadobe-generator/regulations/" />
+<meta property="og:title" content="Superadobe vs. The Law — world map of earthbag building rules" />
+<meta property="og:description" content="82 countries rated from no rules to pro superadobe: bans checked against the exact legal wording, permits, permit-free dome sizes, famous projects and links to the laws." />
+<meta property="og:image" content="https://soboof.github.io/superadobe-generator/assets/og-image.png" />
+<meta name="description" content="Retro data-poster infographic: how 82 countries regulate superadobe / earthbag building — from no rules to pro-superadobe, with bans in red." />
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #131313;
+    --panel: #171716;
+    --cream: #f1dcc4;
+    --cream2: rgba(241,220,196,.55);
+    --cream3: rgba(241,220,196,.22);
+    --green: #4ade80;        /* generator green — the poster's single accent */
+    --purple: #a855f7;
+    --red: #ff2d55;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--cream); }
+  body {
+    font-family: 'Space Mono', 'Courier New', monospace;
+    font-size: 12.5px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  /* film grain over everything */
+  body::after {
+    content: ""; position: fixed; inset: -50%; pointer-events: none; z-index: 100;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 .9  0 0 0 0 .8  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    opacity: .13; mix-blend-mode: screen;
+  }
+  a { color: var(--green); }
+  .px { font-family: 'Silkscreen', monospace; text-transform: uppercase; }
+
+  .poster { max-width: 1320px; margin: 0 auto; padding: 22px 22px 30px; }
+
+  /* ── Frame primitives ── */
+  .box { position: relative; border: 1.5px solid var(--cream); background: var(--panel); }
+  .box.in { padding: 10px 12px; }
+  .corner { position: absolute; font-size: 10.5px; color: var(--cream); padding: 0 4px; background: var(--panel); line-height: 1; }
+  .corner.tl { top: -6px; left: 10px; } .corner.tr { top: -6px; right: 10px; }
+  .corner.bl { bottom: -6px; left: 10px; } .corner.br { bottom: -6px; right: 10px; }
+  .rule { height: 9px; background: var(--green); }
+  .rule.thin { height: 3px; }
+  .dots { height: 9px; background-image: radial-gradient(var(--cream) 1.1px, transparent 1.4px); background-size: 6px 9px; opacity: .8; }
+  .bars { height: 12px; background: repeating-linear-gradient(90deg, var(--green) 0 3px, transparent 3px 5px, var(--green) 5px 6px, transparent 6px 10px, var(--green) 10px 14px, transparent 14px 16px); }
+  .star { position: absolute; color: var(--cream); font-size: 12px; line-height: 1; pointer-events: none; }
+
+  /* ── Header ── */
+  header { display: grid; grid-template-columns: 300px 1fr; gap: 16px; margin-bottom: 16px; }
+  @media (max-width: 860px) { header { grid-template-columns: 1fr; } }
+  .h-left { display: flex; flex-direction: column; gap: 10px; }
+  .meta { display: flex; justify-content: space-between; align-items: flex-start; font-size: 10px; line-height: 1.3; }
+  .meta .tag { border: 1.5px solid var(--cream); padding: 1px 5px; font-family: 'Silkscreen', monospace; }
+  .meta .chev { background: var(--green); color: var(--bg); padding: 1px 6px; font-family: 'Silkscreen', monospace; }
+  .blurb { border: 1.5px solid var(--cream); padding: 8px 10px; position: relative; }
+  .blurb p { background: var(--green); color: var(--bg); padding: 6px 8px; font-size: 12px; line-height: 1.3; }
+  .back { font-size: 11px; }
+  .h-right { display: flex; flex-direction: column; gap: 6px; }
+  .title-fill, .title-out {
+    font-family: 'Silkscreen', monospace; font-weight: 700; line-height: .86; letter-spacing: -1px;
+    font-size: clamp(28px, 5.6vw, 104px); text-transform: uppercase; white-space: nowrap;
+  }
+  .title-fill { color: var(--green); }
+  .title-out { color: transparent; -webkit-text-stroke: 1.5px var(--cream); }
+  .sub-row { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 10.5px; }
+  .sub-row .bars { min-width: 80px; }
+  .sub-row .bars { flex: 1; }
+
+  /* ── Layout ── */
+  main { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(320px, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
+
+  /* the old punk helpers — neutralised in this style */
+  .tape { display: none; }
+  .label {
+    position: absolute; top: -7px; left: 10px; z-index: 2; line-height: 1;
+    font-family: 'Silkscreen', monospace; font-size: 10.5px; text-transform: uppercase;
+    background: var(--panel); color: var(--cream); padding: 0 5px;
+  }
+
+  /* ── 2D map ── */
+  #map-card { padding: 14px 12px 0; }
+  #map { display: block; width: 100%; height: auto; cursor: crosshair; }
+  #map .sphere { fill: #0f0f0e; stroke: var(--cream); stroke-width: 1.2; }
+  #map .grat { fill: none; stroke: var(--cream3); stroke-width: .4; stroke-dasharray: 1 2.5; }
+  .country { stroke: var(--bg); stroke-width: .5; transition: opacity .15s; }
+  .country.researched { cursor: pointer; }
+  .country.researched:hover { stroke: var(--cream); stroke-width: 1.3; }
+  .country.selected { stroke: var(--cream); stroke-width: 2; }
+  #map.has-sel .country.researched:not(.selected) { opacity: .4; }
+  .loading { position: absolute; inset: 0; display: grid; place-items: center; font-family: 'Silkscreen', monospace; font-size: 18px; color: var(--green); }
+
+  #tip {
+    position: fixed; pointer-events: none; z-index: 50; display: none;
+    background: var(--cream); color: var(--bg);
+    font-family: 'Silkscreen', monospace; font-size: 11px; text-transform: uppercase;
+    padding: 5px 8px; border: 1.5px solid var(--bg); outline: 1.5px solid var(--cream);
+  }
+  #tip em { font-family: 'Space Mono', monospace; font-style: normal; text-transform: none; display: block; font-size: 11px; margin-top: 2px; }
+
+  /* legend */
+  .legend { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: center; padding: 12px 2px 14px; margin-top: 8px; border-top: 1.5px solid var(--cream); }
+  .scale { flex: 1 1 380px; }
+  .scale-bar { height: 12px; border: 1.5px solid var(--cream); background: linear-gradient(90deg, var(--c0), var(--c1), var(--c2), var(--c3), var(--c4)); }
+  .scale-ticks { display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 5px; }
+  .scale-ticks div { font-family: 'Silkscreen', monospace; font-size: 10px; line-height: 1.2; text-transform: uppercase; }
+  .scale-ticks div small { display: block; font-family: 'Space Mono', monospace; font-size: 9.5px; color: var(--cream2); text-transform: none; }
+  .scale-ticks div:nth-child(n+2) { text-align: center; }
+  .scale-ticks div:last-child { text-align: right; }
+  .swatches { display: flex; gap: 12px; flex-wrap: wrap; font-size: 10.5px; }
+  .sw { display: flex; align-items: center; gap: 6px; }
+  .sw i { width: 22px; height: 12px; border: 1.5px solid var(--cream); display: inline-block; }
+  .sw .ban { background: var(--red); }
+  .sw .part { background: repeating-linear-gradient(45deg, var(--red) 0 3px, #555 3px 6px); }
+  .sw .none { background: #2a2a28; }
+
+  /* ── Side column ── */
+  aside { display: flex; flex-direction: column; gap: 16px; }
+  #globe-card { padding: 18px 12px 10px; display: flex; flex-direction: column; align-items: center; }
+  #globe { width: 100%; max-width: 330px; height: auto; display: block; cursor: grab; }
+  #globe:active { cursor: grabbing; }
+  #globe .gsphere { fill: #0f0f0e; stroke: var(--cream); stroke-width: 1.4; }
+  #globe .ggrat { fill: none; stroke: var(--cream3); stroke-width: .5; stroke-dasharray: 1 2; }
+  #globe .gc { stroke: var(--bg); stroke-width: .35; }
+  #globe .gc.selected { stroke: var(--cream); stroke-width: 1.6; }
+  #globe .halo { fill: none; stroke: var(--cream); stroke-width: 1.5; stroke-dasharray: 3 3; }
+  .globe-cap { margin-top: 8px; width: 100%; border: 1.5px solid var(--cream); padding: 5px; }
+  .globe-cap span { display: block; background: var(--green); color: var(--bg); font-family: 'Silkscreen', monospace; font-size: 12px; text-transform: uppercase; padding: 4px 8px; text-align: center; }
+
+  /* data card */
+  .row2 { display: grid; grid-template-columns: minmax(330px, 1fr) minmax(0, 2fr); gap: 16px; margin-top: 16px; align-items: start; }
+  @media (max-width: 1000px) { .row2 { grid-template-columns: 1fr; } }
+  #info { padding: 16px 14px 14px; }
+  #info dl.facts > div { border-bottom: 1.5px solid var(--cream3); padding: 7px 0; }
+  #info dl.facts > div dd { border-bottom: 0; padding-bottom: 0; }
+  .card-title { display: flex; align-items: baseline; gap: 8px; border-bottom: 1.5px solid var(--cream); padding-bottom: 6px; margin-bottom: 10px; }
+  .card-title b { font-family: 'Silkscreen', monospace; font-size: 20px; color: var(--cream); }
+  .card-title b + b { color: var(--green); }
+  .card-title small { margin-left: auto; font-size: 10px; color: var(--cream2); }
+  .verdict-name { font-family: 'Silkscreen', monospace; font-weight: 700; font-size: 26px; line-height: 1; margin: 2px 0 8px; text-transform: uppercase; color: var(--green); word-break: break-word; }
+  .sticker { display: inline-block; font-family: 'Silkscreen', monospace; font-size: 10.5px; text-transform: uppercase; padding: 3px 7px 2px; color: var(--bg); margin: 0 5px 5px 0; }
+  .meters { display: grid; grid-template-columns: auto 1fr; gap: 5px 10px; align-items: center; margin: 8px 0 12px; font-family: 'Silkscreen', monospace; font-size: 10.5px; text-transform: uppercase; }
+  .meter { display: flex; gap: 3px; }
+  .meter b { width: 22px; height: 10px; border: 1.5px solid var(--cream); }
+  .meter b.on { background: var(--red); }
+  .meter.easy b.on { background: var(--green); }
+  .meter.mid b.on { background: var(--cream); }
+  dl.facts { display: grid; gap: 0; border-top: 1.5px solid var(--cream3); }
+  dl.facts dt { font-family: 'Silkscreen', monospace; font-size: 10px; color: var(--green); text-transform: uppercase; padding-top: 7px; }
+  dl.facts dd { font-size: 12px; line-height: 1.4; padding-bottom: 7px; border-bottom: 1.5px solid var(--cream3); }
+  .note { margin-top: 10px; border: 1.5px solid var(--cream); padding: 4px; }
+  .note span { display: block; background: var(--cream); color: var(--bg); padding: 6px 8px; font-size: 12px; line-height: 1.35; }
+  .laws { margin-top: 12px; border: 1.5px solid var(--cream); padding: 8px 10px 6px; }
+  .laws-t { font-family: 'Silkscreen', monospace; font-size: 10.5px; color: var(--green); margin-bottom: 6px; }
+  .laws ul { list-style: none; display: grid; gap: 5px; }
+  .laws li { font-size: 11.5px; line-height: 1.35; display: flex; gap: 7px; align-items: baseline; }
+  .laws .lt { flex: none; font-family: 'Silkscreen', monospace; font-size: 9px; text-transform: uppercase; background: var(--cream); color: var(--bg); padding: 0 4px; min-width: 52px; text-align: center; }
+  .laws a { color: var(--cream); text-decoration: underline; text-decoration-color: var(--green); text-underline-offset: 2px; }
+  .laws a:hover { color: var(--green); }
+  .laws .un { font-size: 9.5px; color: var(--cream2); }
+  .src { margin-top: 10px; font-size: 10px; color: var(--cream2); }
+  .x-btn {
+    position: absolute; top: 12px; right: 12px; z-index: 2; cursor: pointer;
+    font-family: 'Silkscreen', monospace; font-size: 10px; text-transform: uppercase;
+    background: var(--panel); color: var(--cream); border: 1.5px solid var(--cream); padding: 3px 7px;
+  }
+  .x-btn:hover { background: var(--green); color: var(--bg); }
+
+  /* world verdict */
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 12px; }
+  .stat { border: 1.5px solid var(--cream); padding: 7px 8px; }
+  .stat big { display: block; font-family: 'Silkscreen', monospace; font-weight: 700; font-size: 30px; color: var(--green); line-height: 1; }
+  .stat:nth-child(2) big { color: var(--purple); }
+  .stat:nth-child(4) big { color: var(--cream); }
+  .stat small { font-size: 10.5px; line-height: 1.25; display: block; margin-top: 3px; }
+  ol.points { list-style: none; counter-reset: p; display: grid; gap: 8px; }
+  ol.points li { counter-increment: p; position: relative; padding-left: 28px; font-size: 12px; line-height: 1.4; }
+  ol.points li::before {
+    content: counter(p, decimal-leading-zero); position: absolute; left: 0; top: 1px;
+    font-family: 'Silkscreen', monospace; font-size: 10px; padding: 1px 3px; background: var(--green); color: var(--bg);
+  }
+  .hint { margin-top: 12px; font-family: 'Silkscreen', monospace; font-size: 11px; text-transform: uppercase; color: var(--green); }
+
+  /* ── Country strip ── */
+  /* ── Projects box ── */
+  #projects { padding: 16px 12px 14px; }
+  .proj-head { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; font-family: 'Silkscreen', monospace; font-size: 11px; text-transform: uppercase; }
+  .proj-head .bars { flex: 1; }
+  .proj-head b { color: var(--green); font-weight: 400; }
+  #proj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; }
+  .proj { border: 1.5px solid var(--cream); background: var(--bg); display: flex; flex-direction: column; }
+  .proj .ph { position: relative; aspect-ratio: 4 / 3; border-bottom: 1.5px solid var(--cream); overflow: hidden; background: #0f0f0e; }
+  .proj .ph img { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(1) contrast(1.25) sepia(.35) brightness(.95); transition: filter .2s; }
+  .proj:hover .ph img { filter: none; }
+  .proj .ph .noimg { position: absolute; inset: 0; display: grid; place-items: center; font-family: 'Silkscreen', monospace; font-size: 10px; color: var(--cream2); text-transform: uppercase;
+    background-image: radial-gradient(var(--cream3) 1px, transparent 1.3px); background-size: 6px 6px; }
+  .proj .ph .num { position: absolute; top: 6px; left: 6px; background: var(--green); color: var(--bg); font-family: 'Silkscreen', monospace; font-size: 10px; padding: 1px 5px; }
+  .proj .ph .flag { position: absolute; top: 6px; right: 6px; background: var(--cream); color: var(--bg); font-family: 'Silkscreen', monospace; font-size: 10px; padding: 1px 5px; }
+  .proj .bd { padding: 8px 9px 9px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .proj .nm { font-family: 'Silkscreen', monospace; font-size: 12px; text-transform: uppercase; color: var(--cream); line-height: 1.15; }
+  .proj .mt { font-size: 10.5px; color: var(--cream2); line-height: 1.35; }
+  .proj .pm { font-size: 10px; }
+  .proj .pm.ok { color: var(--green); }
+  .proj .lk { margin-top: auto; display: flex; justify-content: space-between; gap: 6px; align-items: flex-end; font-size: 10px; }
+  .proj .lk a { font-family: 'Silkscreen', monospace; text-transform: uppercase; text-decoration: none; border: 1.5px solid var(--green); padding: 2px 6px; }
+  .proj .lk a:hover { background: var(--green); color: var(--bg); }
+  .proj .cr { color: var(--cream2); font-size: 9px; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60%; }
+  .proj-empty { font-size: 12px; color: var(--cream2); padding: 6px 2px; }
+  #strip-wrap { margin-top: 16px; padding: 16px 12px 12px; }
+  .strip-title { font-family: 'Silkscreen', monospace; font-size: 11px; text-transform: uppercase; margin-bottom: 10px; display: flex; gap: 10px; align-items: center; }
+  .strip-title .bars { flex: 1; }
+  #strip { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    font-family: 'Silkscreen', monospace; font-size: 11px; cursor: pointer;
+    border: 1.5px solid var(--bg); outline: 1.5px solid var(--cream3); color: var(--bg);
+    padding: 3px 7px 2px; display: inline-flex; gap: 6px; align-items: center;
+  }
+  .chip:hover, .chip.selected { outline: 2px solid var(--cream); }
+  .chip .d { font-size: 9px; opacity: .8; }
+
+  /* pixel mosaic (data block) */
+  .mosaic-row { display: grid; grid-template-columns: 220px 1fr; gap: 16px; margin-top: 16px; }
+  @media (max-width: 760px) { .mosaic-row { grid-template-columns: 1fr; } }
+  .data-card { padding: 12px; }
+  .data-card .card-title b { font-size: 16px; }
+  .data-card dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 10.5px; }
+  .data-card dt { color: var(--cream2); }
+  #mosaic { display: block; width: 100%; height: 100%; min-height: 96px; image-rendering: pixelated; }
+  .mosaic-box { padding: 8px; }
+
+  footer { margin-top: 16px; padding: 12px 2px 0; border-top: 1.5px solid var(--cream); font-size: 10.5px; color: var(--cream2); line-height: 1.55; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 760px) { footer { grid-template-columns: 1fr; } }
+  footer b { color: var(--cream); font-family: 'Silkscreen', monospace; font-weight: 400; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<div class="poster">
+
+<header>
+  <div class="h-left">
+    <div class="meta">
+      <span>Superadobe gen.<br>Map the law</span>
+      <span class="tag">ATLAS</span>
+      <span class="chev">&gt;&gt;&gt;</span>
+    </div>
+    <div class="blurb">
+      <span class="star" style="top:-7px;right:-6px">✦</span>
+      <p>Who lets you build an earthbag dome — and who doesn't.</p>
+    </div>
+    <div class="dots"></div>
+    <div class="back"><a href="../">← back to the Super Adobe Generator</a></div>
+  </div>
+  <div class="h-right">
+    <h1 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Superadobe versus the law</h1>
+    <div class="title-fill" aria-hidden="true">Superadobe</div>
+    <div class="title-out" aria-hidden="true">vs the law</div>
+    <div class="rule thin"></div>
+    <div class="sub-row"><span class="px">82 countries + EU</span><span class="bars"></span><span>status nov 2026 · not legal advice</span></div>
+  </div>
+</header>
+
+<main>
+  <section class="box" id="map-card">
+    <span class="corner tl px">Fig.01 — world</span><span class="corner tr px">click a country</span>
+    <svg id="map" viewBox="0 0 960 500" role="img" aria-label="World map of superadobe regulation levels"></svg>
+    <div class="loading" id="loading">loading the planet…</div>
+    <div class="legend">
+      <div class="scale">
+        <div class="scale-bar" id="scale-bar"></div>
+        <div class="scale-ticks" id="scale-ticks"></div>
+      </div>
+      <div class="swatches">
+        <span class="sw"><i class="ban"></i>banned by law</span>
+        <span class="sw"><i class="part"></i>banned in some zones</span>
+        <span class="sw"><i class="none"></i>not researched</span>
+      </div>
+    </div>
+  </section>
+
+  <aside>
+    <section class="box" id="globe-card">
+      <span class="corner tl px">Zoom</span><span class="corner tr px">orbit</span>
+      <span class="star" style="top:16px;left:18px">✦</span>
+      <span class="star" style="top:44px;right:22px;font-size:9px">✦</span>
+      <span class="star" style="bottom:70px;left:26px;font-size:8px">✦</span>
+      <span class="star" style="bottom:96px;right:16px">✦</span>
+      <svg id="globe" viewBox="0 0 300 300" aria-label="Globe showing the selected country"></svg>
+      <div class="globe-cap"><span id="globe-cap">spinning… pick a country</span></div>
+    </section>
+
+  </aside>
+</main>
+
+<div class="row2">
+<section class="box" id="info" aria-live="polite"></section>
+
+<section class="box" id="projects">
+  <span class="corner tl px">Fig.02 — built</span><span class="corner tr px" id="proj-corner">world highlights</span>
+  <div class="proj-head"><span id="proj-title">Famous earthbag projects</span><span class="bars"></span><span id="proj-count"></span></div>
+  <div id="proj-grid"></div>
+</section>
+</div>
+
+<section class="box" id="strip-wrap">
+  <span class="corner tl px">Index</span>
+  <div class="strip-title"><span>All 82 — easiest to hardest home · home/small 1-5</span><span class="bars"></span></div>
+  <div id="strip"></div>
+</section>
+
+<div class="mosaic-row">
+  <section class="box data-card">
+    <div class="card-title"><b>DATA</b><b>KEY</b></div>
+    <dl>
+      <dt>Purple</dt><dd>no rules — grey zone</dd>
+      <dt>Green</dt><dd>earth in the code / pro</dd>
+      <dt>Red</dt><dd>banned by law</dd>
+      <dt>Stripes</dt><dd>banned in some zones</dd>
+      <dt>Bars</dt><dd>difficulty 1-5</dd>
+    </dl>
+  </section>
+  <section class="box mosaic-box"><canvas id="mosaic" width="160" height="24" aria-hidden="true"></canvas></section>
+</div>
+
+<!-- country-pages:start -->
+<nav class="country-pages" aria-label="Superadobe rules by country"><b>Rules by country:</b> <a href="argentina/">Argentina</a> · <a href="australia/">Australia</a> · <a href="austria/">Austria</a> · <a href="bangladesh/">Bangladesh</a> · <a href="belgium/">Belgium</a> · <a href="bolivia/">Bolivia</a> · <a href="brazil/">Brazil</a> · <a href="bulgaria/">Bulgaria</a> · <a href="canada/">Canada</a> · <a href="chile/">Chile</a> · <a href="china/">China</a> · <a href="colombia/">Colombia</a> · <a href="costa-rica/">Costa Rica</a> · <a href="croatia/">Croatia</a> · <a href="cuba/">Cuba</a> · <a href="czechia/">Czechia</a> · <a href="denmark/">Denmark</a> · <a href="dominican-republic/">Dominican Republic</a> · <a href="ecuador/">Ecuador</a> · <a href="egypt/">Egypt</a> · <a href="estonia/">Estonia</a> · <a href="ethiopia/">Ethiopia</a> · <a href="finland/">Finland</a> · <a href="france/">France</a> · <a href="germany/">Germany</a> · <a href="ghana/">Ghana</a> · <a href="greece/">Greece</a> · <a href="guatemala/">Guatemala</a> · <a href="haiti/">Haiti</a> · <a href="hungary/">Hungary</a> · <a href="india/">India</a> · <a href="indonesia/">Indonesia</a> · <a href="iran/">Iran</a> · <a href="ireland/">Ireland</a> · <a href="italy/">Italy</a> · <a href="japan/">Japan</a> · <a href="jordan/">Jordan</a> · <a href="kenya/">Kenya</a> · <a href="latvia/">Latvia</a> · <a href="lithuania/">Lithuania</a> · <a href="malawi/">Malawi</a> · <a href="malaysia/">Malaysia</a> · <a href="mexico/">Mexico</a> · <a href="morocco/">Morocco</a> · <a href="nepal/">Nepal</a> · <a href="netherlands/">Netherlands</a> · <a href="new-zealand/">New Zealand</a> · <a href="nicaragua/">Nicaragua</a> · <a href="nigeria/">Nigeria</a> · <a href="norway/">Norway</a> · <a href="pakistan/">Pakistan</a> · <a href="panama/">Panama</a> · <a href="paraguay/">Paraguay</a> · <a href="peru/">Peru</a> · <a href="philippines/">Philippines</a> · <a href="poland/">Poland</a> · <a href="portugal/">Portugal</a> · <a href="romania/">Romania</a> · <a href="russia/">Russia</a> · <a href="saudi-arabia/">Saudi Arabia</a> · <a href="senegal/">Senegal</a> · <a href="serbia/">Serbia</a> · <a href="slovakia/">Slovakia</a> · <a href="slovenia/">Slovenia</a> · <a href="south-africa/">South Africa</a> · <a href="south-korea/">South Korea</a> · <a href="spain/">Spain</a> · <a href="sri-lanka/">Sri Lanka</a> · <a href="sweden/">Sweden</a> · <a href="switzerland/">Switzerland</a> · <a href="tanzania/">Tanzania</a> · <a href="thailand/">Thailand</a> · <a href="turkey/">Turkey</a> · <a href="uganda/">Uganda</a> · <a href="ukraine/">Ukraine</a> · <a href="united-arab-emirates/">United Arab Emirates</a> · <a href="united-kingdom/">United Kingdom</a> · <a href="united-states/">United States</a> · <a href="uruguay/">Uruguay</a> · <a href="venezuela/">Venezuela</a> · <a href="vietnam/">Vietnam</a> · <a href="zimbabwe/">Zimbabwe</a></nav>
+<!-- country-pages:end -->
+
+<footer>
+  <div><b>How to read it.</b> Colour = how far a country's rules go toward earth building and superadobe, from purple (no rules at all — a grey zone) to green (earth is in the code, or a rule even names superadobe). Red = earth structures are banned by law; stripes = banned only in some zones. Difficulty bars are separate: a country can have lots of earth rules and still be hard (Germany).</div>
+  <div><b>Sources.</b> The research reports in <code>/reports</code>. Every ban was checked against the exact legal wording in a 29 Nov 2026 audit (<code>research_notes/Superadobe ban claims audit</code>). Several points remain unverified — check the report and a local engineer before you build. States, provinces and towns can differ from the national picture.</div>
+</footer>
+
+</div>
+<div id="tip"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+<script src="data.js"></script>
+<script src="projects.js"></script>
+<script src="laws.js"></script>
+<script>
+(function () {
+  const D = window.REG_DATA;
+  const C = { purple: "#a855f7", green: "#4ade80", red: "#ff2d55", none: "#2a2a28" };
+
+  // purple → green through hcl (passes blue/teal, stays vivid)
+  const scale = d3.scaleLinear().domain([0, 4]).range([C.purple, C.green]).interpolate(d3.interpolateHcl);
+  const levelColor = l => scale(l);
+
+  // legend gradient + ticks
+  const bar = document.getElementById("scale-bar");
+  D.levels.forEach(l => bar.style.setProperty("--c" + l.level, levelColor(l.level)));
+  document.getElementById("scale-ticks").innerHTML =
+    D.levels.map(l => `<div>${l.label}<small>${l.sub}</small></div>`).join("");
+
+  const byId = new Map(D.countries.map(c => [c.id, c]));
+  const byName = new Map(D.countries.map(c => [c.name.toLowerCase(), c]));
+  const nameAlias = { "united states of america": "840", "united kingdom": "826", "czechia": null };
+
+  function rec(feature) {
+    const id = String(feature.id).padStart(3, "0");
+    if (byId.has(id)) return byId.get(id);
+    const n = (feature.properties && feature.properties.name || "").toLowerCase();
+    if (nameAlias[n]) return byId.get(nameAlias[n]);
+    return byName.get(n) || null;
+  }
+
+  function fillFor(c, svgPatternId) {
+    if (!c) return C.none;
+    if (c.ban === "full") return C.red;
+    if (c.ban === "partial") return `url(#${svgPatternId}-${c.level})`;
+    return levelColor(c.level);
+  }
+
+  function addPatterns(svg, prefix) {
+    const defs = svg.append("defs");
+    D.levels.forEach(l => {
+      const p = defs.append("pattern").attr("id", `${prefix}-${l.level}`)
+        .attr("patternUnits", "userSpaceOnUse").attr("width", 6).attr("height", 6)
+        .attr("patternTransform", "rotate(45)");
+      p.append("rect").attr("width", 6).attr("height", 6).attr("fill", levelColor(l.level));
+      p.append("rect").attr("width", 2.6).attr("height", 6).attr("fill", C.red);
+    });
+  }
+
+  // ── difficulty helpers ──
+  function meter(v) {
+    const cls = v <= 2 ? "easy" : v === 3 ? "mid" : "";
+    return `<span class="meter ${cls}">${[1,2,3,4,5].map(i => `<b class="${i <= v ? "on" : ""}"></b>`).join("")}</span>`;
+  }
+  function stickerFor(c) {
+    const lv = D.levels[c.level];
+    let s = `<span class="sticker" style="background:${levelColor(c.level)}">${lv.label}</span>`;
+    if (c.ban === "full") s = `<span class="sticker" style="background:${C.red};color:#f1dcc4">BANNED</span>` + s;
+    if (c.ban === "partial") s += `<span class="sticker" style="background:${C.red};color:#f1dcc4">BANNED IN SOME ZONES</span>`;
+    return s;
+  }
+
+  // ── legal sources ──
+  function lawsHtml(iso) {
+    const L = (window.REG_LAWS || {})[iso] || [];
+    const ok = u => typeof u === "string" && /^https?:///i.test(u);
+    const e = s => String(s == null ? "" : s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+    if (!L.length) return "";
+    return `<div class="laws"><div class="laws-t">LEGAL SOURCES</div><ul>${L.filter(l => ok(l.url)).map(l =>
+      `<li><span class="lt">${e(l.type || "law")}</span><a href="${e(l.url)}" target="_blank" rel="noopener noreferrer">${e(l.label)} ↗</a>${l.official === false ? ' <span class="un">secondary</span>' : ""}</li>`).join("")}</ul></div>`;
+  }
+
+  // ── info panel ──
+  const info = document.getElementById("info");
+  function renderWorld() {
+    const w = D.world;
+    info.innerHTML = `
+      <span class="corner tl px">Conclusion</span><span class="corner tr px">world</span>
+      <div class="card-title"><b>DATA</b><b>CARD</b><small>status 11/2026</small></div>
+      <div class="verdict-name">${w.title}</div>
+      <div class="stats">${w.stats.map(s => `<div class="stat"><big>${s.big}</big><small>${s.small}</small></div>`).join("")}</div>
+      <ol class="points">${w.points.map(p => `<li>${p}</li>`).join("")}</ol>
+      <div class="hint">↑ click any coloured country for its rules</div>`;
+    renderProjects(null);
+  }
+  function renderCountry(c) {
+    info.innerHTML = `
+      <span class="corner tl px">${c.region}</span><span class="corner br px">${c.iso}</span>
+      <div class="card-title"><b>DATA</b><b>CARD</b></div>
+      <button class="x-btn" id="x-btn" title="Back to the world verdict (Esc)">✕ WORLD</button>
+      <div class="verdict-name">${c.name}</div>
+      ${stickerFor(c)}
+      <div class="meters">
+        <span>HOME</span>${meter(c.dwell)}
+        <span>SMALL DOME</span>${meter(c.small)}
+      </div>
+      <dl class="facts">
+        <div><dt>THE ROUTE</dt><dd>${c.route}</dd></div>
+        <div><dt>THE WALL YOU HIT</dt><dd>${c.barrier}</dd></div>
+        <div><dt>EARTH RULES</dt><dd>${c.earth}</dd></div>
+        <div><dt>PERMIT-FREE DOME</dt><dd>${c.envelope}</dd></div>
+        <div><dt>WHO DID IT</dt><dd>${c.precedent}</dd></div>
+      </dl>
+      ${c.note ? `<div class="note"><span>${c.note}</span></div>` : ""}
+      ${lawsHtml(c.iso)}
+      <div class="src">Source: reports/Superadobe building rules ${c.report}.md</div>`;
+    document.getElementById("x-btn").onclick = () => select(null);
+    renderProjects(c);
+  }
+
+  // ── projects box ──
+  const PJ = window.REG_PROJECTS || {};
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+  const safeUrl = u => (typeof u === "string" && /^https?:\/\//i.test(u)) ? u : null;
+  function projCard(p, i, iso) {
+    const img = safeUrl(p.image_url), src = safeUrl(p.source_url);
+    const permitted = /^permitted|approved|licen/i.test(p.permit || "");
+    const meta = [p.place, p.year && p.year !== "unknown" ? p.year : "", p.type].filter(Boolean).map(esc).join(" · ");
+    return `<article class="proj">
+      <div class="ph">${img ? `<img src="${esc(img)}" alt="${esc(p.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}
+        <div class="noimg" ${img ? 'style="z-index:-1"' : ""}>no free photo</div>
+        <span class="num">${String(i + 1).padStart(2, "0")}</span>${iso ? `<span class="flag">${esc(iso)}</span>` : ""}</div>
+      <div class="bd">
+        <div class="nm">${esc(p.name)}</div>
+        <div class="mt">${meta}${p.builder && p.builder !== "unknown" ? "<br>by " + esc(p.builder) : ""}</div>
+        <div class="pm ${permitted ? "ok" : ""}">permit: ${esc(p.permit || "unknown")}</div>
+        <div class="lk">${src ? `<a href="${esc(src)}" target="_blank" rel="noopener noreferrer">source ↗</a>` : "<span></span>"}
+          <span class="cr" title="${esc((p.image_credit || "") + " " + (p.image_license || ""))}">${img ? "© " + esc(p.image_credit || "?") : ""}</span></div>
+      </div></article>`;
+  }
+  function renderProjects(c) {
+    const grid = document.getElementById("proj-grid");
+    const title = document.getElementById("proj-title"), count = document.getElementById("proj-count"), corner = document.getElementById("proj-corner");
+    if (c) {
+      const list = (PJ[c.iso] || []).slice(0, 5);
+      title.innerHTML = "Famous earthbag projects — <b>" + esc(c.name) + "</b>";
+      corner.textContent = c.iso;
+      count.textContent = list.length + " / 5 found";
+      grid.innerHTML = list.length ? list.map((p, i) => projCard(p, i, null)).join("")
+        : '<div class="proj-empty">No verified earthbag / superadobe building found here yet.</div>';
+    } else {
+      // world: the top project of each country that has a photo, up to 10
+      const picks = [];
+      for (const k of Object.keys(PJ)) { const p = (PJ[k] || []).find(x => safeUrl(x.image_url)) || (PJ[k] || [])[0]; if (p) picks.push([k, p]); }
+      // most famous first (press, awards, Wikipedia coverage), one per country
+      const FAMOUS = [["IR","Majara"],["US","Earth One"],["UG","Mustardseed"],["ZA","Langbos"],["JO","Za'atari Classroom"],
+        ["GB","Hounslow"],["IN","Lakshyam"],["TH","Ark Soaring"],["ID","Dome Lombok"],["KE","St. Jerome"],
+        ["AU","Willowend"],["NP","Rayale"],["JP","Tenri"],["MX","Waldorf"],["HT","Konbit"]];
+      const shown = [], used = new Set();
+      for (const [k, name] of FAMOUS) {
+        const p = (PJ[k] || []).find(x => x.name && x.name.includes(name));
+        if (p && !used.has(k)) { shown.push([k, p]); used.add(k); }
+        if (shown.length === 10) break;
+      }
+      for (const [k, p] of picks.sort((a, b) => !!safeUrl(b[1].image_url) - !!safeUrl(a[1].image_url))) {
+        if (shown.length >= 10) break;
+        if (!used.has(k)) { shown.push([k, p]); used.add(k); }
+      }
+      title.innerHTML = "Famous earthbag projects — <b>world highlights</b>";
+      corner.textContent = "world highlights";
+      count.textContent = Object.values(PJ).reduce((n, l) => n + (l ? l.length : 0), 0) + " projects in " + picks.length + " countries";
+      grid.innerHTML = shown.length ? shown.map(([k, p], i) => projCard(p, i, k)).join("")
+        : '<div class="proj-empty">Project list loading…</div>';
+    }
+  }
+
+  // ── chips ──
+  const strip = document.getElementById("strip");
+  const ranked = D.countries.slice().sort((a, b) => a.dwell - b.dwell || b.level - a.level || a.name.localeCompare(b.name));
+  strip.innerHTML = ranked.map(c => {
+    const bg = c.ban === "full" ? C.red
+      : c.ban === "partial" ? `repeating-linear-gradient(45deg, ${levelColor(c.level)} 0 7px, ${C.red} 7px 10px)`
+      : levelColor(c.level);
+    return `<span class="chip" data-id="${c.id}" style="background:${bg}">${c.iso}<span class="d">${c.dwell}/${c.small}</span></span>`;
+  }).join("");
+  strip.addEventListener("click", e => {
+    const chip = e.target.closest(".chip"); if (!chip) return;
+    const c = byId.get(chip.dataset.id);
+    select(selected === c ? null : c);
+  });
+
+  // ── maps ──
+  const mapSvg = d3.select("#map");
+  const globeSvg = d3.select("#globe");
+  addPatterns(mapSvg, "mp");
+  addPatterns(globeSvg, "gp");
+
+  const proj = d3.geoNaturalEarth1();
+  const path = d3.geoPath(proj);
+  const gproj = d3.geoOrthographic().scale(140).translate([150, 150]).clipAngle(90).rotate([-10, -25]);
+  const gpath = d3.geoPath(gproj);
+  const tip = document.getElementById("tip");
+
+  let selected = null, countries = [], mapPaths, globePaths, halo, spinTimer = null, dragging = false;
+
+  d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json").then(topo => {
+    document.getElementById("loading").remove();
+    countries = topojson.feature(topo, topo.objects.countries).features
+      .filter(f => (f.properties && f.properties.name) !== "Antarctica");
+    countries.forEach(f => f.rec = rec(f));
+
+    const fc = { type: "FeatureCollection", features: countries };
+    proj.fitExtent([[10, 10], [950, 490]], fc);
+    mapSvg.append("path").datum({ type: "Sphere" }).attr("class", "sphere").attr("d", path);
+    mapSvg.append("path").datum(d3.geoGraticule10()).attr("class", "grat").attr("d", path);
+
+    mapPaths = mapSvg.append("g").selectAll("path").data(countries).join("path")
+      .attr("class", d => "country" + (d.rec ? " researched" : ""))
+      .attr("d", path)
+      .attr("fill", d => fillFor(d.rec, "mp"))
+      .on("mousemove", (ev, d) => {
+        const r = d.rec;
+        tip.style.display = "block";
+        tip.style.left = (ev.clientX + 14) + "px";
+        tip.style.top = (ev.clientY + 12) + "px";
+        tip.innerHTML = r
+          ? `${r.name}<em>${r.ban === "full" ? "BANNED · " : ""}${D.levels[r.level].label} · home ${r.dwell}/5 · small ${r.small}/5</em>`
+          : `${(d.properties && d.properties.name) || "?"}<em>not researched yet</em>`;
+      })
+      .on("mouseleave", () => tip.style.display = "none")
+      .on("click", (ev, d) => { ev.stopPropagation(); if (d.rec) select(selected === d.rec ? null : d.rec); });
+    mapSvg.on("click", () => select(null));
+
+    // globe
+    globeSvg.append("path").datum({ type: "Sphere" }).attr("class", "gsphere");
+    globeSvg.append("path").datum(d3.geoGraticule10()).attr("class", "ggrat");
+    globePaths = globeSvg.append("g").selectAll("path").data(countries).join("path")
+      .attr("class", "gc").attr("fill", d => fillFor(d.rec, "gp"));
+    halo = globeSvg.append("circle").attr("class", "halo").attr("r", 0).style("display", "none");
+    drawGlobe();
+
+    globeSvg.call(d3.drag()
+      .on("start", () => { dragging = true; stopSpin(); })
+      .on("drag", ev => {
+        const r = gproj.rotate();
+        gproj.rotate([r[0] + ev.dx * 0.5, Math.max(-80, Math.min(80, r[1] - ev.dy * 0.5)), r[2]]);
+        drawGlobe();
+      })
+      .on("end", () => { dragging = false; if (!selected) startSpin(); }));
+
+    startSpin();
+    // deep link: ?c=IR or #IR opens that country
+    const q = (new URLSearchParams(location.search).get("c") || location.hash.slice(1) || "").toUpperCase();
+    const qc = q && D.countries.find(x => x.iso === q);
+    if (qc) select(qc);
+  }).catch(() => {
+    document.getElementById("loading").textContent = "map data failed to load — check your connection";
+  });
+
+  function drawGlobe() {
+    globeSvg.select(".gsphere").attr("d", gpath);
+    globeSvg.select(".ggrat").attr("d", gpath);
+    globePaths.attr("d", gpath);
+    if (selected) {
+      const f = countries.find(f => f.rec === selected);
+      const p = f && gproj(d3.geoCentroid(f));
+      const visible = f && d3.geoDistance(d3.geoCentroid(f), [-gproj.rotate()[0], -gproj.rotate()[1]]) < Math.PI / 2;
+      if (p && visible) halo.style("display", null).attr("cx", p[0]).attr("cy", p[1]);
+      else halo.style("display", "none");
+    } else halo.style("display", "none");
+  }
+
+  function startSpin() {
+    stopSpin();
+    let last = performance.now();
+    spinTimer = d3.timer(now => {
+      const r = gproj.rotate();
+      gproj.rotate([r[0] + (now - last) * 0.012, r[1], r[2]]);
+      last = now;
+      drawGlobe();
+    });
+  }
+  function stopSpin() { if (spinTimer) { spinTimer.stop(); spinTimer = null; } }
+
+  // centroid with a fix for countries spanning the antimeridian / with far islands
+  const centroidFix = { "840": [-98, 39], "124": [-100, 58], "250": [2.5, 46.5], "578": [12, 64], "554": [173, -41], "036": [134, -25], "643": [90, 60], "156": [104, 35] };
+
+  function select(c) {
+    selected = c;
+    mapSvg.classed("has-sel", !!c);
+    if (mapPaths) {
+      mapPaths.classed("selected", d => d.rec && d.rec === c);
+      mapPaths.filter(".selected").raise();
+      globePaths.classed("selected", d => d.rec && d.rec === c);
+      globePaths.filter(".selected").raise();
+    }
+    document.querySelectorAll(".chip").forEach(el => el.classList.toggle("selected", c && el.dataset.id === c.id));
+    const cap = document.getElementById("globe-cap");
+
+    if (!c) {
+      renderWorld();
+      cap.textContent = "spinning… pick a country";
+      if (!dragging && countries.length) startSpin();
+      return;
+    }
+    renderCountry(c);
+    cap.textContent = c.name;
+    if (!countries.length) return;
+    stopSpin();
+    const f = countries.find(f => f.rec === c);
+    const target = centroidFix[c.id] || (f ? d3.geoCentroid(f) : [0, 0]);
+    const from = gproj.rotate();
+    const to = [-target[0], -target[1] * 0.85, 0];
+    // shortest way round
+    let dLon = ((to[0] - from[0] + 540) % 360) - 180;
+    const interp = t => [from[0] + dLon * t, from[1] + (to[1] - from[1]) * t, 0];
+    d3.transition().duration(900).ease(d3.easeCubicInOut).tween("rotate", () => t => {
+      gproj.rotate(interp(t)); drawGlobe();
+    });
+  }
+
+  document.addEventListener("keydown", e => { if (e.key === "Escape") select(null); });
+
+  // pixel mosaic block (decor, like a data glyph)
+  (function mosaic() {
+    const cv = document.getElementById("mosaic"); if (!cv) return;
+    const g = cv.getContext("2d");
+    const cols = [C.green, "#f1dcc4"];
+    let seed = 38;
+    const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    for (let x = 0; x < cv.width; x++) for (let y = 0; y < cv.height; y++) {
+      const band = Math.sin(x / 9) * 4 + 12;
+      if (rnd() < (Math.abs(y - band) < 6 ? 0.62 : 0.18)) { g.fillStyle = cols[rnd() < .85 ? 0 : 1]; g.fillRect(x, y, 1, 1); }
+    }
+  })();
+
+  renderWorld();
+})();
+</script>
+</body>
+</html>

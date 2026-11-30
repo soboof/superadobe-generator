@@ -1,0 +1,1 @@
+window.REG_LAWS = {};
