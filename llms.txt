@@ -28,7 +28,8 @@ Key facts:
 <!-- regulations:start -->
 ## Superadobe regulations by country
 
-- [Superadobe vs. The Law — interactive world map](https://soboof.github.io/superadobe-generator/regulations/): 82 countries rated from "no rules" to "pro superadobe", with bans checked against the exact legal wording, difficulty ratings, permit-free dome sizes, famous projects and links to the laws (research status 2026-12-01, not legal advice).
+- [Superadobe vs. The Law — interactive world map](https://soboof.github.io/superadobe-generator/regulations/): 86 countries rated from "no rules" to "pro superadobe", with bans checked against the exact legal wording, difficulty ratings, permit-free dome sizes, famous projects and links to the laws (research status 2026-12-01, not legal advice).
+- [Algeria](https://soboof.github.io/superadobe-generator/regulations/algeria/): not banned; home 4/5, small dome 4/5
 - [Argentina](https://soboof.github.io/superadobe-generator/regulations/argentina/): earth structures are banned in some zones; home 3/5, small dome 2/5
 - [Australia](https://soboof.github.io/superadobe-generator/regulations/australia/): not banned; home 4/5, small dome 2/5
 - [Austria](https://soboof.github.io/superadobe-generator/regulations/austria/): not banned; home 4/5, small dome 2/5
@@ -68,9 +69,11 @@ Key facts:
 - [Jordan](https://soboof.github.io/superadobe-generator/regulations/jordan/): not banned; home 4/5, small dome 3/5
 - [Kenya](https://soboof.github.io/superadobe-generator/regulations/kenya/): not banned; home 3/5, small dome 2/5
 - [Latvia](https://soboof.github.io/superadobe-generator/regulations/latvia/): not banned; home 3/5, small dome 2/5
+- [Libya](https://soboof.github.io/superadobe-generator/regulations/libya/): not banned; home 3/5, small dome 2/5
 - [Lithuania](https://soboof.github.io/superadobe-generator/regulations/lithuania/): not banned; home 3/5, small dome 2/5
 - [Malawi](https://soboof.github.io/superadobe-generator/regulations/malawi/): not banned; home 2/5, small dome 1/5
 - [Malaysia](https://soboof.github.io/superadobe-generator/regulations/malaysia/): not banned; home 4/5, small dome 3/5
+- [Malta](https://soboof.github.io/superadobe-generator/regulations/malta/): not banned; home 4/5, small dome 3/5
 - [Mexico](https://soboof.github.io/superadobe-generator/regulations/mexico/): not banned; home 3/5, small dome 2/5
 - [Morocco](https://soboof.github.io/superadobe-generator/regulations/morocco/): not banned; home 3/5, small dome 2/5
 - [Nepal](https://soboof.github.io/superadobe-generator/regulations/nepal/): not banned; home 2/5, small dome 1/5
@@ -101,6 +104,7 @@ Key facts:
 - [Switzerland](https://soboof.github.io/superadobe-generator/regulations/switzerland/): not banned; home 4/5, small dome 3/5
 - [Tanzania](https://soboof.github.io/superadobe-generator/regulations/tanzania/): not banned; home 3/5, small dome 2/5
 - [Thailand](https://soboof.github.io/superadobe-generator/regulations/thailand/): not banned; home 2/5, small dome 1/5
+- [Tunisia](https://soboof.github.io/superadobe-generator/regulations/tunisia/): not banned; home 3/5, small dome 3/5
 - [Turkey](https://soboof.github.io/superadobe-generator/regulations/turkey/): not banned; home 4/5, small dome 3/5
 - [Uganda](https://soboof.github.io/superadobe-generator/regulations/uganda/): not banned; home 3/5, small dome 2/5
 - [Ukraine](https://soboof.github.io/superadobe-generator/regulations/ukraine/): not banned; home 3/5, small dome 2/5

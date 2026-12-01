@@ -1285,6 +1285,72 @@ window.REG_PROJECTS = {
    "image_license": "CC BY-SA 4.0"
   }
  ],
+ "TN": [
+  {
+   "name": "L'Ombre du Palmier permaculture farm - superadobe course centre and domes",
+   "place": "Hajeb El Ayoun, Kairouan governorate, Tunisia",
+   "year": "2016-2023 (ongoing)",
+   "type": "Superadobe course centre, dry-toilet bathrooms, two small workshop domes, outdoor-kitchen dome",
+   "builder": "Abassi family (Basset and Corinne) with volunteer work groups",
+   "permit": "Not documented",
+   "source_url": "https://nawaat.org/?p=97932",
+   "image_url": "https://cdn.nawaat.org/wp-content/uploads/2023/04/hajeb-el-ayoun-feat.jpg",
+   "image_credit": "Seif Koussani / Nawaat",
+   "image_license": "Unknown (press photo, all rights reserved assumed)"
+  },
+  {
+   "name": "Oued El Khil eco-dome",
+   "place": "Oued El Khil, near Medenine, southern Tunisia",
+   "year": "2016",
+   "type": "Earthbag eco-dome (bags of clay) in a permaculture / anti-erosion project",
+   "builder": "Radwen (local school inspector) with neighbours and Breton volunteers Gwal and Nicolas",
+   "permit": "Not documented",
+   "source_url": "https://nawaat.org/2016/06/02/building-another-south-in-oued-el-khil-aesthetics-of-resistance/",
+   "image_url": "https://cdn.nawaat.org/wp-content/uploads/2016/06/Oued-El-Khil4.jpg",
+   "image_credit": "Nawaat (no photographer named)",
+   "image_license": "Unknown (press photo, all rights reserved assumed)"
+  },
+  {
+   "name": "Dome 222 (superadobe workshop dome)",
+   "place": "Tunisia (town not specified)",
+   "year": "2015",
+   "type": "Superadobe dome, 2.22 m internal diameter, workshop build",
+   "builder": "Videterra",
+   "permit": "Not documented",
+   "source_url": "https://www.videterra.org/projects",
+   "image_url": null,
+   "image_credit": "Videterra",
+   "image_license": "Unknown"
+  }
+ ],
+ "DZ": [
+  {
+   "name": "Neo Zriba eco-dome",
+   "place": "Ihrir oasis, between Djanet and Bordj El Haouas, Illizi province, Algeria",
+   "year": "2018-2019",
+   "type": "Earthbag eco-dome blocks (earth-filled bags with galvanised barbed wire), experimental nature centre for children",
+   "builder": "Association Environnement et Developpement Durable Algerie (AEDD), funded by Sonatrach",
+   "permit": "Not documented",
+   "source_url": "https://climate-chance.org/en/best-pratices/neo-zriba",
+   "image_url": "https://www.climate-chance.org/wp-content/uploads/2020/05/1979602_1464823797083002_953463908_n-1.jpg",
+   "image_credit": "AEDD via Climate Chance",
+   "image_license": "Unknown"
+  },
+  {
+   "name": "CalEarth alumni superadobe residence",
+   "place": "Algeria (location not specified)",
+   "year": null,
+   "type": "Superadobe residence",
+   "builder": "CalEarth alumni Gadea Garcia and Francois Eyta",
+   "permit": "Not documented",
+   "source_url": "https://calearth.org/alumni-projects2",
+   "image_url": "https://calearth.org/cdn/shop/files/Algeria.png?v=1678395481&width=600",
+   "image_credit": "CalEarth",
+   "image_license": "Unknown"
+  }
+ ],
+ "LY": [],
+ "MT": [],
  "NL": [],
  "ES": [
   {
