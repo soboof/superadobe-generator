@@ -212,6 +212,39 @@ the 3D shell is painted per-vertex by the selected field. See
 [`docs/SUPERADOBE-STUDY-AND-SIMULATION.md`](docs/SUPERADOBE-STUDY-AND-SIMULATION.md) for the full
 study of the source books, the comparison, and the simulation research.
 
+## Save, export and blueprints (header → **File ▾** and **Blueprints**)
+
+- **Save / open a design** (`Ctrl+S` / `Ctrl+O`, or drop the file on the 3D view). The whole design
+  goes into one versioned JSON file, `<project>.superadobe.json`: every structure's parameters
+  (type, size, shape, top, foundation, openings, door head, arch rings, eyebrows, doorway
+  extension, sack size, position, rotation), the shared settings (fill, cement, crew, hours,
+  skill), the Simulation inputs (material preset and values, loads, factors, thermal, field),
+  the selected structure, the stage and the project name. Derived data (profiles, results) is
+  rebuilt on load. Opening a file checks it first: anything that is not a design (not JSON, other
+  format, no structures) is refused with a message and the current design stays; values out of
+  range, unknown types or a newer `version` are clamped / ignored and reported in a notice.
+  The format is `{ "format": "superadobe-design", "version": 1, … }` — see `DesignState` in
+  `js/ui.js`. An uploaded land scan is not stored (re-upload the point cloud).
+- **Export the 3D model** as **GLB** (glTF binary), **OBJ** (meshes + barbed-wire lines) or
+  **STL** (meshes, for 3D printing). It exports **what is on screen** in the current stage
+  (Layout shell, Layering bags + wire + plaster when shown, Simulation heat-map colours in GLB),
+  in metres, Y up, without the ground. The three.js r134 exporters load on first use from
+  jsDelivr (`three@0.134.0/examples/js/exporters/`) — cdnjs, which serves `three.min.js`, does
+  not host the examples.
+- **Blueprints** (`js/blueprint.js`) draw the **Layout-stage massing model** on one A3 sheet:
+  front, side and back elevations, **section A–A** through the door axis, a top (plan) view, an
+  opening schedule (width, height, sill, head shape, bearing of every opening) and a title
+  block (project name, date, scale, units) with a scale bar. One standard scale (1:10 … 1:1000)
+  is picked so every view fits. Lines are true vectors: for each orthographic view the
+  silhouette, crease and boundary edges of the model are tested against a CPU depth buffer
+  (hidden-line removal). The section is the exact cut of the surfaces with the plane, drawn as a
+  hatched band one sack wide (the Layout surfaces run on the wall centreline, so elevations and
+  plan are dimensioned on that line; the plan also shows the inner floor and outer base
+  circles dashed). Download as **SVG**, **PDF** (written directly, no library) or **PNG**
+  (200 dpi).
+
+---
+
 ## Files
 
 | File | Responsibility |
@@ -224,6 +257,8 @@ study of the source books, the comparison, and the simulation research.
 | `js/main.js` | Three.js scene, orbit controls, render-level switch (1/2/3), sim heat-map paint, raycast pick |
 | `js/ui.js` | Structure list + per-structure controls; drives scene/calculator/layer-plan/simulation |
 | `js/levels.js` | Stage 1 ↔ 2 ↔ 3 switching |
+| `js/blueprint.js` | Blueprints of the Layout model: hidden-line views, section cut, dimensions, title block; SVG / PDF / PNG writers |
+| `js/designio.js` | File menu: save / open `.superadobe.json`, GLB / OBJ / STL export, Blueprints dialog |
 | `js/layerplan.js` | 2D cross-section drawing (oval/stadium sections + layer curve) |
 | `docs/SUPERADOBE-STUDY-AND-SIMULATION.md` | Study of both source books + comparison + simulation spec |
 | `.claude/launch.json` | `npx serve` config for the preview |
@@ -232,7 +267,8 @@ study of the source books, the comparison, and the simulation research.
 
 ## Notes
 
-- Script order matters: `main.js` must load **before** `ui.js` (it provides `SceneBuilder`).
+- Script order matters: `main.js` must load **before** `ui.js` (it provides `SceneBuilder`), and
+  `blueprint.js` / `designio.js` load last, after the dialog markup (they use `DesignState` from `ui.js`).
 - In a backgrounded dev preview the initial `requestAnimationFrame` render can sit idle and
   WebGL screenshots can hang — neither happens in a normal visible browser; any interaction
   kicks the first render.

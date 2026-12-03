@@ -194,7 +194,21 @@
       <button class="step-tab" data-level="3" hidden><span class="step-num">3</span> Simulation</button>
     </div>
     <div class="header-actions">
-      <a class="btn-ghost" id="link-law" href="../regulations/" target="_blank" rel="noopener" title="Where can you build superadobe? Building rules in 86 countries — opens in a new tab, your design stays here">⚖ Superadobe vs. The Law</a>
+      <a class="btn-ghost" id="link-law" href="../regulations/" target="_blank" rel="noopener" title="Where can you build superadobe? Building rules in 86 countries — opens in a new tab, your design stays here">⚖ <span class="hide-narrow">Superadobe vs.&nbsp;</span>The Law</a>
+      <div class="file-menu-wrap">
+        <button class="btn-ghost" id="btn-file" aria-haspopup="true" aria-expanded="false" aria-controls="file-menu" title="Save or open a design file, export the 3D model">File ▾</button>
+        <div class="file-menu" id="file-menu" role="menu" hidden>
+          <button role="menuitem" data-act="save">Save design <span class="kbd">Ctrl+S</span></button>
+          <button role="menuitem" data-act="open">Open design… <span class="kbd">Ctrl+O</span></button>
+          <div class="fm-sep"></div>
+          <div class="fm-label">Export 3D model (as shown)</div>
+          <button role="menuitem" data-act="export-glb">GLB <span class="fm-note">glTF binary</span></button>
+          <button role="menuitem" data-act="export-obj">OBJ <span class="fm-note">mesh + lines</span></button>
+          <button role="menuitem" data-act="export-stl">STL <span class="fm-note">3D printing</span></button>
+        </div>
+        <input type="file" id="design-file" accept=".json,application/json" hidden />
+      </div>
+      <button class="btn-ghost" id="btn-blueprints" title="Elevations, section and plan of the Layout model with dimensions — SVG, PDF or PNG">Blueprints</button>
       <button class="btn-ghost" id="btn-export">Export Report</button>
       <button class="btn-primary" id="btn-print">Print Plans</button>
     </div>
@@ -798,5 +812,25 @@
   <script src="../js/ui.js"></script>
   <script src="../js/gizmo.js"></script>
   <script src="../js/levels.js"></script>
+
+  <!-- Blueprints dialog -->
+  <div class="bp-dialog" id="bp-dialog" hidden>
+    <div class="bp-box" role="dialog" aria-modal="true" aria-labelledby="bp-title">
+      <div class="bp-head">
+        <h2 id="bp-title">Blueprints <span class="muted">— Layout model</span></h2>
+        <label class="bp-name">Project <input type="text" id="bp-project" maxlength="80" placeholder="Untitled superadobe project" /></label>
+        <div class="bp-actions">
+          <button class="btn-ghost" id="bp-svg">SVG</button>
+          <button class="btn-primary" id="bp-pdf">PDF</button>
+          <button class="btn-ghost" id="bp-png">PNG</button>
+          <button class="btn-ghost" id="bp-close" aria-label="Close">✕</button>
+        </div>
+      </div>
+      <div class="bp-preview" id="bp-preview"></div>
+      <p class="bp-meta" id="bp-meta"></p>
+    </div>
+  </div>
+  <script src="../js/blueprint.js"></script>
+  <script src="../js/designio.js"></script>
 </body>
 </html>

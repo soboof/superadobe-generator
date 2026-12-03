@@ -768,3 +768,76 @@ body.level-3 #pos-gizmo { display: none !important; }
 ::-webkit-scrollbar { width: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* ── File menu (save / open design, export 3D) ── */
+.file-menu-wrap { position: relative; }
+.file-menu {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 50;
+  min-width: 230px; padding: 6px;
+  background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: 0 12px 32px rgba(0,0,0,.45);
+  display: flex; flex-direction: column;
+}
+.file-menu[hidden] { display: none; }
+.file-menu button {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  background: transparent; border: none; color: var(--text); text-align: left;
+  padding: 7px 10px; border-radius: 6px; font-size: 12px; cursor: pointer;
+}
+.file-menu button:hover, .file-menu button:focus-visible { background: var(--accent-dim); color: var(--accent); outline: none; }
+.file-menu .kbd, .file-menu .fm-note { color: var(--text3); font-size: 11px; }
+.fm-sep { height: 1px; background: var(--border); margin: 5px 4px; }
+.fm-label { color: var(--text3); font-size: 10px; text-transform: uppercase; letter-spacing: .6px; padding: 4px 10px 2px; }
+
+/* ── Toast ── */
+.io-toast {
+  position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 20px);
+  max-width: min(560px, 90vw); padding: 10px 16px; z-index: 200;
+  background: var(--bg3); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius);
+  font-size: 12.5px; box-shadow: 0 10px 30px rgba(0,0,0,.5);
+  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+}
+.io-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.io-toast.warn { border-color: #f59e0b; }
+.io-toast.error { border-color: #ef4444; }
+
+/* ── Blueprints dialog ── */
+.bp-dialog {
+  position: fixed; inset: 0; z-index: 100; background: rgba(5,7,12,.72);
+  display: flex; align-items: center; justify-content: center; padding: 18px;
+}
+.bp-dialog[hidden] { display: none; }
+.bp-box {
+  width: min(1280px, 100%); max-height: 100%; display: flex; flex-direction: column;
+  background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  box-shadow: 0 20px 60px rgba(0,0,0,.6); overflow: hidden;
+}
+.bp-head { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.bp-head h2 { font-size: 15px; margin: 0; color: var(--text); }
+.bp-name { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text2); flex: 1; min-width: 200px; }
+.bp-name input {
+  flex: 1; background: var(--bg3); border: 1px solid var(--border); color: var(--text);
+  border-radius: 6px; padding: 6px 9px; font-size: 13px;
+}
+.bp-name input:focus { outline: none; border-color: var(--accent); }
+.bp-actions { display: flex; gap: 6px; }
+.bp-preview { flex: 1; overflow: auto; background: #e9e7e1; padding: 14px; min-height: 300px; }
+.bp-preview svg { display: block; width: 100%; height: auto; max-width: 1400px; margin: 0 auto; box-shadow: 0 2px 14px rgba(0,0,0,.25); }
+.bp-busy { color: #333; font-size: 14px; text-align: center; padding: 60px 0; }
+.bp-meta { margin: 0; padding: 6px 14px; font-size: 11px; color: var(--text3); border-top: 1px solid var(--border); }
+
+/* Header: let the centred step tabs flow when the actions need the room */
+@media (max-width: 1320px) {
+  #step-tabs { position: static; transform: none; }
+  #app-header { gap: 12px; }
+  .header-actions .btn-ghost, .header-actions .btn-primary { padding: 6px 10px; white-space: nowrap; }
+}
+@media (max-width: 1120px) {
+  .hide-narrow { display: none; }
+  .logo-text { font-size: 14px; }
+}
+@media (max-width: 1320px) { #step-tabs { flex-shrink: 0; } }
+@media (max-width: 960px) {
+  /* keep the heading for screen readers / crawlers, show only the icon */
+  .logo-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+}

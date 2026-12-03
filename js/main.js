@@ -659,6 +659,60 @@
       if (_lastStructures.length) buildComplex(_lastStructures, _lastOpts);
     },
     hasTerrain() { return !!customTerrain; },
+    // The Layout-stage massing model of every structure in WORLD space (the
+    // same surfaces stage 1 shows, whatever stage is on screen) — what the
+    // blueprints draw. Vaults (bag tubes on screen) get one smooth surface
+    // through their course centrelines. Returns [{ id, geom }].
+    layoutGeometries(structures) {
+      const out = [];
+      (structures || _lastStructures).forEach(s => {
+        const others = (structures || _lastStructures).filter(o => o.id !== s.id);
+        let geoms = [];
+        if (s.type === 'dome' || s.type === 'cylinder') geoms = SuperAdobe.buildIdealOuter(s, others);
+        else if (s.type === 'vault' && s.profile && s.profile.half && s.profile.half.length) {
+          const half = s.profile.half, L = s.profile.length, pos = [], idx = [];
+          const ring = [];
+          half.forEach(c => ring.push([c.r, c.y]));
+          for (let i = half.length - 1; i >= 0; i--) ring.push([-half[i].r, half[i].y]);
+          ring.forEach(([x, y]) => { pos.push(x, y, -L / 2, x, y, L / 2); });
+          for (let i = 0; i < ring.length - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+          const g = new THREE.BufferGeometry();
+          g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+          g.setIndex(idx);
+          geoms = [g];
+        }
+        const m = new THREE.Matrix4().compose(
+          new THREE.Vector3(s.x || 0, groundY(s.x, s.z), s.z || 0),
+          new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (s.rotDeg || 0) * Math.PI / 180),
+          new THREE.Vector3(1, 1, 1));
+        geoms.forEach(g => { g.applyMatrix4(m); out.push({ id: s.id, geom: g }); });
+      });
+      return out;
+    },
+    // A copy of what is on screen (visible meshes + lines of the structures,
+    // optionally the ground), each with its world transform baked into its
+    // node so every exporter (GLB / OBJ / STL) places it the same way.
+    exportObject(opts) {
+      opts = opts || {};
+      const root = new THREE.Group();
+      root.name = 'SuperAdobe';
+      const visibleChain = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+      const take = (src, name) => {
+        src.updateMatrixWorld(true);
+        let n = 0;
+        src.traverse(o => {
+          if (!(o.isMesh || o.isLine) || !o.geometry || !visibleChain(o)) return;
+          if (o.material === selectMat) return;                 // selection ring
+          const c = o.isMesh ? new THREE.Mesh(o.geometry, o.material) : new THREE.LineSegments(o.geometry, o.material);
+          o.matrixWorld.decompose(c.position, c.quaternion, c.scale);
+          c.name = `${name}_${++n}`;
+          root.add(c);
+        });
+      };
+      take(structuresRoot, 'part');
+      if (opts.ground && terrainGroup.visible) take(terrainGroup, 'ground');
+      return root;
+    },
     // Live feedback while the gizmo drags a structure: move its group in X/Z and
     // drop it onto the (scanned) ground without a full rebuild.
     nudgePosition(id, x, z) {

@@ -1134,6 +1134,169 @@
     document.getElementById('btn-land-clear').addEventListener('click', clearLandScan);
   }
 
+  // ── Design state (save / load, used by designio.js and blueprint.js) ──────
+  // A design file holds every user choice: the structures' parameters, the
+  // shared crew / material settings, the simulation inputs and the stage.
+  // Derived data (profiles, results) is rebuilt on load. Values are checked
+  // and clamped to the controls' ranges, so a hand-edited or older file can
+  // never put the generator into a state the UI could not produce.
+  const DESIGN_FORMAT = 'superadobe-design';
+  const DESIGN_VERSION = 1;
+  const S_NUM = {           // key: [min, max, integer?]
+    diameter: [2, 12], pointiness: [0, 150], skylightRadius: [0.1, 1.5],
+    foundationRows: [0, 10, true], wallHeight: [1, 6], vaultLength: [2, 20],
+    bagWidthCm: [30, 80], courseHeightCm: [8, 20], doors: [0, 4, true], windows: [0, 4, true],
+    windowDiameterCm: [40, 160], doorWidthCm: [60, 150], doorArcHeight: [0.05, 2.4],
+    archRings: [1, 3, true], corridorLen: [0.6, 3], x: [-200, 200], z: [-200, 200], rotDeg: [-3600, 3600],
+  };
+  const S_ENUM = {
+    type: ['dome', 'cylinder', 'vault'],
+    windowShape: ['arch', 'rect', 'circle'],
+    doorHeadShape: SuperAdobe.HEAD_SHAPES,
+    entrance: SuperAdobe.ENTRANCE_TYPES,
+  };
+  const S_BOOL = ['closedTop', 'eyebrows', 'buttress'];
+  const optionValues = sel => Array.from(document.querySelectorAll(sel)).map(e => e.value || e.dataset.fill);
+  let projectName = '';
+
+  function getDesign() {
+    const keep = Object.keys(S_NUM).concat(Object.keys(S_ENUM), S_BOOL, ['name']);
+    return {
+      format: DESIGN_FORMAT,
+      version: DESIGN_VERSION,
+      app: 'Super Adobe Generator',
+      savedAt: new Date().toISOString(),
+      project: { name: projectName },
+      stage: (window.AppLevels && window.AppLevels.level) || 1,
+      selectedIndex: Math.max(0, structures.findIndex(s => s.id === selectedId)),
+      structures: structures.map(s => {
+        const o = {};
+        keep.forEach(k => { if (s[k] !== undefined) o[k] = s[k]; });
+        return o;
+      }),
+      shared: {
+        fillType: shared.fillType, cementPct: shared.cementPct, workers: shared.workers,
+        hoursPerDay: shared.hoursPerDay, skillLevel: shared.skillLevel,
+      },
+      simulation: {
+        preset: simEnv.preset, field: simField,
+        material: Object.assign({}, simEnv.material), load: Object.assign({}, simEnv.load),
+        factors: Object.assign({}, simEnv.factors), thermal: Object.assign({}, simEnv.thermal),
+      },
+    };
+  }
+
+  // Validate + normalise a parsed design file. Throws Error with a readable
+  // message when the file is not a design; returns { design, warnings }.
+  function checkDesign(raw) {
+    const warn = [];
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('This file does not contain a design.');
+    if (raw.format && raw.format !== DESIGN_FORMAT) throw new Error(`Not a Super Adobe design file (format "${String(raw.format).slice(0, 40)}").`);
+    if (!raw.format) warn.push('File has no format tag; read it as a design anyway.');
+    const ver = Number(raw.version) || 0;
+    if (ver > DESIGN_VERSION) warn.push(`File was saved by a newer version (v${ver}); unknown settings were ignored.`);
+    if (!Array.isArray(raw.structures) || !raw.structures.length) throw new Error('The file has no structures in it.');
+    if (raw.structures.length > 50) throw new Error('The file has too many structures (max 50).');
+    let fixed = 0;
+    const list = raw.structures.map((p, i) => {
+      const d = defaultStructure({ id: 0 }), o = { name: d.name + ' ' + (i + 1) };
+      if (!p || typeof p !== 'object') { fixed++; return o; }
+      if (typeof p.name === 'string' && p.name.trim()) o.name = p.name.trim().slice(0, 60);
+      Object.keys(S_NUM).forEach(k => {
+        if (p[k] === undefined) return;
+        let v = Number(p[k]);
+        const [lo, hi, int] = S_NUM[k];
+        if (!isFinite(v)) { fixed++; return; }
+        if (int) v = Math.round(v);
+        const c = Math.max(lo, Math.min(hi, v));
+        if (c !== v) fixed++;
+        o[k] = c;
+      });
+      Object.keys(S_ENUM).forEach(k => {
+        if (p[k] === undefined) return;
+        if (S_ENUM[k].includes(p[k])) o[k] = p[k]; else fixed++;
+      });
+      S_BOOL.forEach(k => { if (p[k] !== undefined) o[k] = !!p[k]; });
+      // v0 files (no entrance field) carried only the corridor flag
+      if (p.entrance === undefined && p.corridor === false) o.entrance = 'none';
+      return o;
+    });
+    const sh = {}, rs = raw.shared || {};
+    if (optionValues('.rl-item').includes(rs.fillType)) sh.fillType = rs.fillType; else if (rs.fillType !== undefined) fixed++;
+    if (optionValues('#sel-skill option').includes(rs.skillLevel)) sh.skillLevel = rs.skillLevel; else if (rs.skillLevel !== undefined) fixed++;
+    [['cementPct', 0, 10], ['workers', 1, 12], ['hoursPerDay', 4, 12]].forEach(([k, lo, hi]) => {
+      if (rs[k] === undefined) return;
+      const v = Math.round(Number(rs[k]));
+      if (!isFinite(v)) { fixed++; return; }
+      sh[k] = Math.max(lo, Math.min(hi, v));
+      if (sh[k] !== v) fixed++;
+    });
+    if (fixed) warn.push(`${fixed} value${fixed > 1 ? 's were' : ' was'} missing a valid setting or out of range and ${fixed > 1 ? 'were' : 'was'} adjusted.`);
+    const stage = [1, 2, 3].includes(Number(raw.stage)) ? Number(raw.stage) : 1;
+    const name = raw.project && typeof raw.project.name === 'string' ? raw.project.name.slice(0, 80) : '';
+    return {
+      design: {
+        structures: list, shared: sh, stage, projectName: name,
+        selectedIndex: Math.max(0, Math.min(list.length - 1, Math.round(Number(raw.selectedIndex)) || 0)),
+        simulation: raw.simulation && typeof raw.simulation === 'object' ? raw.simulation : null,
+      },
+      warnings: warn,
+    };
+  }
+
+  function loadDesign(raw) {
+    const { design: d, warnings } = checkDesign(raw);
+    nextId = 1;
+    structures = d.structures.map(p => defaultStructure(p));
+    structures.forEach(s => { s.corridor = SuperAdobe.entranceType(s) !== 'none'; });
+    selectedId = structures[d.selectedIndex].id;
+    projectName = d.projectName;
+    // shared settings + their controls
+    Object.assign(shared, d.shared, { stepMode: false, stepCourse: 0 });
+    document.querySelectorAll('.rl-item').forEach(i => i.classList.toggle('active', i.dataset.fill === shared.fillType));
+    setVal('s-cement', 'n-cement', shared.cementPct);
+    document.getElementById('val-workers').textContent = shared.workers;
+    document.getElementById('val-hours').textContent = shared.hoursPerDay;
+    document.getElementById('sel-skill').value = shared.skillLevel;
+    document.getElementById('cn-all').classList.add('active');
+    document.getElementById('cn-step').classList.remove('active');
+    document.getElementById('cn-step-controls').style.display = 'none';
+    // simulation inputs: start from defaults, take only known finite numbers
+    const env = Simulation.defaultEnv(), rsim = d.simulation;
+    if (rsim) {
+      if (Simulation.MATERIAL_PRESETS[rsim.preset]) Simulation.applyPreset(env, rsim.preset);
+      ['material', 'load', 'factors', 'thermal'].forEach(g => {
+        const src = rsim[g];
+        if (!src || typeof src !== 'object') return;
+        Object.keys(env[g]).forEach(k => { const v = Number(src[k]); if (src[k] !== undefined && isFinite(v)) env[g][k] = v; });
+      });
+      if (rsim.field && document.querySelector(`.sim-field-btn[data-field="${rsim.field}"]`)) simField = rsim.field;
+    }
+    Object.keys(simEnv).forEach(k => delete simEnv[k]);
+    Object.assign(simEnv, env);
+    document.querySelectorAll('.sim-field-btn').forEach(x => x.classList.toggle('active', x.dataset.field === simField));
+    if (window.SceneBuilder) window.SceneBuilder.setSimData({}, simField, true);
+    syncSimControls();
+    syncControlsFromSelected();
+    // stage: Simulation only when its tab is available
+    let stage = d.stage;
+    const simTab = document.querySelector('.step-tab[data-level="3"]');
+    if (stage === 3 && simTab && simTab.hidden) stage = 2;
+    if (window.AppLevels) window.AppLevels.setLevel(stage);
+    _doUpdate();
+    return warnings;
+  }
+
+  window.DesignState = {
+    get: getDesign,
+    load: loadDesign,
+    check: raw => checkDesign(raw),
+    structures: () => { structures.forEach(recomputeProfile); return structures; },
+    selectedId: () => selectedId,
+    get projectName() { return projectName; },
+    set projectName(v) { projectName = String(v || '').slice(0, 80); },
+  };
+
   // ── Init ──────────────────────────────────────────────────────────────────
   setupDoorPreview();
   setupLandScan();
