@@ -1988,7 +1988,7 @@ const SuperAdobe = (() => {
   function validateDoorCollisions(s, others) {
     const warnings = [];
     if (!others || !others.length) return warnings;
-    const H = s.profile && s.profile.length ? s.profile[s.profile.length - 1].y : 2;
+    const H = Array.isArray(s.profile) && s.profile.length ? s.profile[s.profile.length - 1].y : 2;
     const openings = computeOpenings(s, H);
     const meRot = (s.rotDeg || 0) * Math.PI / 180;
     const sw = s.bagWidthCm / 100;

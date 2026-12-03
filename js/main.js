@@ -685,7 +685,10 @@
           new THREE.Vector3(s.x || 0, groundY(s.x, s.z), s.z || 0),
           new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (s.rotDeg || 0) * Math.PI / 180),
           new THREE.Vector3(1, 1, 1));
-        geoms.forEach(g => { g.applyMatrix4(m); out.push({ id: s.id, geom: g }); });
+        // part: 'shell' = the dome / cylinder / vault surface (buildIdealOuter
+        // puts it first), 'ext' = doorway-extension surfaces
+        const hasShell = s.type === 'vault' || (s.profile && s.profile.length >= 2);   // buildShellGeometry needs ≥ 2 courses
+        geoms.forEach((g, i) => { g.applyMatrix4(m); out.push({ id: s.id, geom: g, part: i === 0 && hasShell ? 'shell' : 'ext' }); });
       });
       return out;
     },

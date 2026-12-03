@@ -231,7 +231,8 @@ study of the source books, the comparison, and the simulation research.
   in metres, Y up, without the ground. The three.js r134 exporters load on first use from
   jsDelivr (`three@0.134.0/examples/js/exporters/`) — cdnjs, which serves `three.min.js`, does
   not host the examples.
-- **Blueprints** (`js/blueprint.js`) draw the **Layout-stage massing model** on one A3 sheet:
+- **Blueprints** (`js/blueprint.js`) come in **two versions, one per step** (switch in the dialog;
+  it opens on the step you are in). Both draw the **Layout-stage massing model** on one A3 sheet:
   front, side and back elevations, **section A–A** through the door axis, a top (plan) view, an
   opening schedule (width, height, sill, head shape, bearing of every opening) and a title
   block (project name, date, scale, units) with a scale bar. One standard scale (1:10 … 1:1000)
@@ -242,6 +243,13 @@ study of the source books, the comparison, and the simulation research.
   plan are dimensioned on that line; the plan also shows the inner floor and outer base
   circles dashed). Download as **SVG**, **PDF** (written directly, no library) or **PNG**
   (200 dpi).
+  - **Step 1 · Layout**: massing only; the section is a smooth band one sack wide.
+  - **Step 2 · Layering**: every bed joint drawn as a course line on the elevations, plan and
+    the interior beyond the cut, and the **section cut course by course** — each bag as a
+    stadium section stepping inward as the dome rises, the woven arch coils raised over the
+    door / window forms (`courseLifts`), the double barbed wire in each bed joint, the gravel
+    trench under the base ring, and the course count and height noted. The doorway
+    extension stays a band.
 
 ---
 

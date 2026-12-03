@@ -21,14 +21,14 @@
 
   // ── Model: weld all Layout surfaces into one triangle soup with an edge map ─
   function buildModel(parts, swById) {
-    const map = new Map(), P = [], T = [], TS = [];
+    const map = new Map(), P = [], T = [], TS = [], TP = [];
     const vid = (x, y, z) => {
       const k = Math.round(x * 1e4) + ',' + Math.round(y * 1e4) + ',' + Math.round(z * 1e4);
       let i = map.get(k);
       if (i === undefined) { i = P.length / 3; P.push(x, y, z); map.set(k, i); }
       return i;
     };
-    parts.forEach(({ id, geom }) => {
+    parts.forEach(({ id, geom, part }) => {
       const pos = geom.attributes.position, idx = geom.index;
       const n = idx ? idx.count : pos.count;
       const local = new Int32Array(pos.count);
@@ -36,18 +36,20 @@
       for (let t = 0; t + 2 < n; t += 3) {
         const a = local[idx ? idx.getX(t) : t], b = local[idx ? idx.getX(t + 1) : t + 1], c = local[idx ? idx.getX(t + 2) : t + 2];
         if (a === b || b === c || a === c) continue;
-        T.push(a, b, c); TS.push(id);
+        T.push(a, b, c); TS.push(id); TP.push(part === 'ext' ? 1 : 0);
       }
     });
     const pos = new Float32Array(P), tris = new Uint32Array(T), nT = tris.length / 3;
     // face normals
-    const fn = new Float32Array(nT * 3);
+    const fn = new Float32Array(nT * 3), falt = new Float32Array(nT);   // normal, smallest altitude
     for (let t = 0; t < nT; t++) {
       const a = tris[t * 3] * 3, b = tris[t * 3 + 1] * 3, c = tris[t * 3 + 2] * 3;
       const ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2];
       const vx = pos[c] - pos[a], vy = pos[c + 1] - pos[a + 1], vz = pos[c + 2] - pos[a + 2];
       let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
       const l = Math.hypot(nx, ny, nz) || 1;
+      const wx = pos[c] - pos[b], wy = pos[c + 1] - pos[b + 1], wz = pos[c + 2] - pos[b + 2];
+      falt[t] = l / Math.max(Math.hypot(ux, uy, uz), Math.hypot(vx, vy, vz), Math.hypot(wx, wy, wz), 1e-9);
       fn[t * 3] = nx / l; fn[t * 3 + 1] = ny / l; fn[t * 3 + 2] = nz / l;
     }
     // edges → adjacent faces
@@ -61,7 +63,41 @@
         else { const r = E[e]; if (r[3] === -1) r[3] = t; else r[4] = 1; }   // r[4]: non-manifold
       }
     }
-    return { pos, tris, tsid: TS, fn, edges: E, swById };
+    // T-junction seams: a "boundary" edge that lies along another boundary
+    // edge (rows of the shell meeting without shared vertices) is not a real
+    // edge of the surface — flag it (r[5]) so it is not drawn.
+    const CELL = 0.1, grid = new Map(), cellKey = (x, y, z) => Math.floor(x / CELL) + ',' + Math.floor(y / CELL) + ',' + Math.floor(z / CELL);
+    const bnd = [];
+    E.forEach((r, i) => { if (r[3] === -1) bnd.push(i); });
+    bnd.forEach(i => {
+      const [a, b] = E[i];
+      const x0 = Math.min(pos[a * 3], pos[b * 3]), x1 = Math.max(pos[a * 3], pos[b * 3]);
+      const y0 = Math.min(pos[a * 3 + 1], pos[b * 3 + 1]), y1 = Math.max(pos[a * 3 + 1], pos[b * 3 + 1]);
+      const z0 = Math.min(pos[a * 3 + 2], pos[b * 3 + 2]), z1 = Math.max(pos[a * 3 + 2], pos[b * 3 + 2]);
+      for (let x = Math.floor(x0 / CELL); x <= Math.floor(x1 / CELL); x++)
+        for (let y = Math.floor(y0 / CELL); y <= Math.floor(y1 / CELL); y++)
+          for (let z = Math.floor(z0 / CELL); z <= Math.floor(z1 / CELL); z++) {
+            const k = x + ',' + y + ',' + z;
+            if (!grid.has(k)) grid.set(k, []);
+            grid.get(k).push(i);
+          }
+    });
+    const onSeg = (px, py, pz, j) => {
+      const [a, b] = E[j];
+      const ax = pos[a * 3], ay = pos[a * 3 + 1], az = pos[a * 3 + 2];
+      const dx = pos[b * 3] - ax, dy = pos[b * 3 + 1] - ay, dz = pos[b * 3 + 2] - az;
+      const L2 = dx * dx + dy * dy + dz * dz || 1e-12;
+      const t = ((px - ax) * dx + (py - ay) * dy + (pz - az) * dz) / L2;
+      if (t < -1e-3 || t > 1 + 1e-3) return false;
+      return Math.hypot(ax + dx * t - px, ay + dy * t - py, az + dz * t - pz) < 3e-4;
+    };
+    bnd.forEach(i => {
+      const [a, b, t0] = E[i];
+      const mx = (pos[a * 3] + pos[b * 3]) / 2, my = (pos[a * 3 + 1] + pos[b * 3 + 1]) / 2, mz = (pos[a * 3 + 2] + pos[b * 3 + 2]) / 2;
+      const cand = grid.get(cellKey(mx, my, mz)) || [];
+      if (cand.some(j => j !== i && E[j][2] !== t0 && TS[E[j][2]] === TS[t0] && TP[E[j][2]] === TP[t0] && onSeg(mx, my, mz, j))) E[i][5] = 1;
+    });
+    return { pos, tris, tsid: TS, tpart: TP, fn, falt, edges: E, swById };
   }
 
   // ── One orthographic view ────────────────────────────────────────────────
@@ -70,7 +106,7 @@
   function renderView(model, view) {
     const f = view.f.clone().normalize(), u = view.u.clone().normalize();
     const r = new THREE.Vector3().crossVectors(f, u).normalize();
-    const { pos, tris, fn, edges } = model, nV = pos.length / 3, nT = tris.length / 3;
+    const { pos, tris, fn, falt, edges } = model, nV = pos.length / 3, nT = tris.length / 3;
     const X = new Float32Array(nV), Yp = new Float32Array(nV), Z = new Float32Array(nV), S = new Float32Array(nV);
     const clip = view.clip;
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
@@ -98,12 +134,12 @@
           }
         }
         if (pts.length === 2) {
-          cuts.push({ sid: model.tsid[t], a: pts[0], b: pts[1] });
+          cuts.push({ sid: model.tsid[t], ext: model.tpart[t] === 1, a: pts[0], b: pts[1] });
           pts.forEach(p => { minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]); });
         }
       }
     }
-    if (!isFinite(minX)) return { lines: [], cuts: [], box: null, r, u, f };
+    if (!isFinite(minX)) return { lines: [], cuts: [], box: null, r, u, f, test: () => false };
     // depth buffer (CPU raster, ~1600 px on the long side)
     const span = Math.max(maxX - minX, maxY - minY, 0.5);
     const ps = span / 1600, pad = 3;
@@ -146,13 +182,16 @@
     // feature edges → visible sub-segments
     const creaseCos = Math.cos(35 * Math.PI / 180);
     const segs = [];
-    edges.forEach(([a, b, t0, t1, nm]) => {
+    edges.forEach(([a, b, t0, t1, nm, seam]) => {
+      if (seam) return;
       let draw = t1 === -1 || nm;
       if (!draw) {
         const d0 = fn[t0 * 3] * f.x + fn[t0 * 3 + 1] * f.y + fn[t0 * 3 + 2] * f.z;
         const d1 = fn[t1 * 3] * f.x + fn[t1 * 3 + 1] * f.y + fn[t1 * 3 + 2] * f.z;
         const dot = fn[t0 * 3] * fn[t1 * 3] + fn[t0 * 3 + 1] * fn[t1 * 3 + 1] + fn[t0 * 3 + 2] * fn[t1 * 3 + 2];
-        draw = (d0 > 0) !== (d1 > 0) || dot < creaseCos;
+        // sliver triangles (thin trim rows) have unreliable normals: no crease there
+        const sliver = falt[t0] < 0.012 || falt[t1] < 0.012;
+        draw = (d0 > 0) !== (d1 > 0) || (dot < creaseCos && !sliver);
       }
       if (!draw) return;
       if (S[a] < 0 && S[b] < 0) return;
@@ -168,7 +207,12 @@
         if ((!ok || k === n) && run) { if (run[1]) segs.push(run); run = null; }
       }
     });
-    return { lines: chain(segs), cuts, box: { minX, maxX, minY, maxY }, r, u, f };
+    // visibility of any world point against this view (used for course lines)
+    const test = p => {
+      if (clip && p.x * clip.n.x + p.y * clip.n.y + p.z * clip.n.z - clip.d < 0) return false;
+      return visible(p.x * r.x + p.y * r.y + p.z * r.z, p.x * u.x + p.y * u.y + p.z * u.z, p.x * f.x + p.y * f.y + p.z * f.z);
+    };
+    return { lines: chain(segs), cuts, box: { minX, maxX, minY, maxY }, r, u, f, test };
   }
 
   // Join 2-point segments that share endpoints into polylines.
@@ -238,6 +282,7 @@
   // ── Build the sheet ──────────────────────────────────────────────────────
   function generate(opts) {
     opts = opts || {};
+    const step = opts.step === 2 ? 2 : 1;               // 1 = Layout, 2 = Layering
     const structures = window.DesignState.structures();
     const selId = window.DesignState.selectedId();
     const built = structures.filter(s => (s.type === 'vault' ? (s.profile.half || []) : (s.profile || [])).length);
@@ -325,6 +370,83 @@
     };
     const Ri = prim.diameter / 2, sw = prim.bagWidthCm / 100;
 
+    // ── Step 2 (Layering): the courses ──────────────────────────────────────
+    // Each round structure's courses in world space: ring i at height c.y,
+    // centreline radius c.r, cut by its openings and neighbours exactly as
+    // the Layering stage builds them (null = course inside a neighbour).
+    const TWO = Math.PI * 2;
+    const groundOf = id => {
+      let g = Infinity;
+      for (let t = 0; t < model.tsid.length; t++) if (model.tsid[t] === id) for (let q = 0; q < 3; q++) g = Math.min(g, model.pos[model.tris[t * 3 + q] * 3 + 1]);
+      return isFinite(g) ? g : 0;
+    };
+    const inGaps = (a, gaps) => gaps.some(([g0, g1]) => g1 - g0 >= TWO - 1e-9 || ((a - g0) % TWO + TWO) % TWO <= g1 - g0 + 1e-9);
+    const courseInfo = {};
+    if (step === 2) structures.forEach(st => {
+      if (!isRound(st)) return;
+      const prof = st.profile, ch = st.courseHeightCm / 100;
+      const ops = SuperAdobe.computeOpenings(st, prof[prof.length - 1].y);
+      const others = structures.filter(o => o.id !== st.id);
+      const swS = st.bagWidthCm / 100, Rfn = SuperAdobe.wallMidRadius(prof, swS);
+      courseInfo[st.id] = {
+        prof, ch, sw: swS, rot: (st.rotDeg || 0) * Math.PI / 180, Rfn,
+        lifts: prof.map(c => SuperAdobe.courseLifts(c.y, ops, ch)),
+        c: new THREE.Vector3(st.x || 0, groundOf(st.id), st.z || 0),
+        gaps: prof.map((c, i) => {
+          const ig = SuperAdobe.intersectionGaps(st, others, c.y, c.r, i);
+          return ig === null ? null : SuperAdobe.openingGaps(c.y, c.r, ops, i, ch).concat(ig);
+        }),
+      };
+    });
+    // Woven arch coils: course i at local angle a climbs over an opening's
+    // form (SuperAdobe.courseLifts, as in the Layering stage) → its centre
+    // height and radius there; plain courses keep (c.y, c.r).
+    const liftAt = (ci, i, a, R) => {
+      const c = ci.prof[i], r = R != null ? R : c.r;
+      for (const L of ci.lifts[i]) {
+        const da = Math.atan2(Math.sin(a - L.angle), Math.cos(a - L.angle)), sArc = da * r;
+        if (Math.abs(sArc) >= L.sMax) continue;
+        const yy = L.f(sArc), R0 = ci.Rfn(c.y), R1 = ci.Rfn(yy);
+        return { y: yy, r: r + (R0 != null && R1 != null ? R1 - R0 : 0) };
+      }
+      return { y: c.y, r };
+    };
+    const ringPoint = (ci, a, R, y) => new THREE.Vector3(Math.cos(a) * R, y, Math.sin(a) * R).applyAxisAngle(Y, ci.rot).add(ci.c);
+    // bed joints (top of each course, under the next) as visible polylines of a view
+    const drawCourses = (m, w) => {
+      Object.values(courseInfo).forEach(ci => {
+        for (let i = 0; i + 1 < ci.prof.length; i++) {
+          const g0 = ci.gaps[i], g1 = ci.gaps[i + 1];
+          if (!g0 || !g1) continue;
+          const gaps = g0.concat(g1), c = ci.prof[i], nx = ci.prof[i + 1];
+          const R = (c.r + nx.r) / 2, y = c.y + ci.ch / 2;
+          const N = Math.max(120, Math.round(R * 90));
+          let run = [];
+          const flush = () => { if (run.length > 1) sh.line(run, { w: w || 0.12 }); run = []; };
+          for (let q = 0; q <= N; q++) {
+            const a = q / N * TWO;
+            const L = liftAt(ci, i, a, R);
+            const P = ringPoint(ci, a, L.r, L.y + ci.ch / 2);
+            if (!inGaps(a, gaps) && m.V.test(P)) run.push(m(...proj(m.V, P))); else flush();
+          }
+          flush();
+        }
+      });
+    };
+    // one bag in section: stadium of width w (m, along screen x) and height ch
+    const bagSection = (m, X, Yc, w, ch) => {
+      const [cx, cy] = m(X, Yc), hw = w * k / 2, hh = ch * k / 2, rr = Math.min(hw, hh);
+      const pts = [];
+      for (let q = 0; q <= 8; q++) { const a = -Math.PI / 2 + q / 8 * Math.PI; pts.push([cx + hw - rr + Math.cos(a) * rr, cy + Math.sin(a) * hh]); }
+      for (let q = 0; q <= 8; q++) { const a = Math.PI / 2 + q / 8 * Math.PI; pts.push([cx - hw + rr + Math.cos(a) * rr, cy + Math.sin(a) * hh]); }
+      sh.line(pts, { w: 0.18, close: true, fill: POCHE });
+    };
+    const dot = (x, y, r) => {
+      const pts = [];
+      for (let q = 0; q < 8; q++) pts.push([x + Math.cos(q / 8 * TWO) * r, y + Math.sin(q / 8 * TWO) * r]);
+      sh.line(pts, { w: 0.05, close: true, fill: INK });
+    };
+
     // openings of the primary facing a view → tag + W/H dimensions
     const primMid = prim.profile.length ? SuperAdobe.wallMidRadius(prim.profile, sw) : null;
     const tagOf = (o, i) => (o.kind === 'door' ? 'D' : 'W') + (primOps.filter((q, j) => q.kind === o.kind && j <= i).length);
@@ -353,6 +475,7 @@
       const m = place(v, title);
       if (!m) return;
       drawLines(m, 0.3);
+      if (step === 2) drawCourses(m, 0.1);
       const gy = groundLine(m);
       overall(m, gy);
       openingDims(m, views[v].f);
@@ -363,10 +486,64 @@
       const m = place('section', 'SECTION A–A');
       if (m) {
         drawLines(m, 0.18);                                       // beyond the cut
+        if (step === 2) drawCourses(m, 0.08);                    // courses seen beyond
         const gy = groundLine(m, 0.7);
-        // cut walls: band one sack wide, outlined (two strokes, butt caps)
+        // Step 2: the dome walls cut course by course — every bag in section,
+        // stepping in as the dome rises, double barbed wire in each bed joint
+        const stepped = {};
+        if (step === 2) {
+          const n = side, dpl = side.dot(C), t = new THREE.Vector3().crossVectors(n, Y).normalize();
+          Object.keys(courseInfo).forEach(id => {
+            const ci = courseInfo[id];
+            stepped[id] = true;
+            const h = n.x * ci.c.x + n.z * ci.c.z - dpl;
+            const drawn = {};
+            ci.prof.forEach((c, i) => {
+              if (!ci.gaps[i] || Math.abs(h) >= c.r) return;
+              const half = Math.sqrt(c.r * c.r - h * h), w = Math.min(3 * ci.sw, ci.sw * c.r / half);
+              [-1, 1].forEach(sg => {
+                let P = ci.c.clone().addScaledVector(n, -h).addScaledVector(t, sg * half);
+                const v = P.clone().sub(ci.c).applyAxisAngle(Y, -ci.rot), a = Math.atan2(v.z, v.x);
+                if (inGaps(a, ci.gaps[i])) return;
+                const L = liftAt(ci, i, a);                   // arch coil: raised over the form
+                if (L.y !== c.y && Math.abs(h) < L.r) P = ci.c.clone().addScaledVector(n, -h).addScaledVector(t, sg * Math.sqrt(L.r * L.r - h * h));
+                const [X] = proj(m.V, P), Yc = ci.c.y + L.y;
+                bagSection(m, X, Yc, w, ci.ch);
+                drawn[sg + ':' + i] = [X, Yc];
+              });
+            });
+            // wire: two strands in the joint between two built courses
+            Object.keys(drawn).forEach(key => {
+              const [sg, i] = key.split(':').map(Number);
+              const up = drawn[sg + ':' + (i + 1)];
+              if (up === undefined) return;
+              const [X0, y0] = drawn[key], [X1, y1] = up;
+              if (y1 - y0 > ci.ch * 1.5) return;                // a raised coil does not rest here
+              const X = (X0 + X1) / 2, yj = y0 + ci.ch / 2;
+              const sp = Math.min(0.05, Math.max(0.015, (ci.sw - ci.ch) / 4));
+              [-sp, sp].forEach(o => { const q = m(X + o, yj); dot(q[0], q[1], 0.22); });
+            });
+          });
+          // gravel-trench foundation under the primary's base ring
+          const cx0 = proj(m.V, C)[0], gy0 = proj(m.V, C)[1];
+          [-1, 1].forEach(sg => {
+            const xa = cx0 + sg * (Ri - 0.1), xb = cx0 + sg * (Ri + sw + 0.05);
+            const p1 = m(Math.min(xa, xb), gy0), p2 = m(Math.max(xa, xb), gy0 - 0.3);
+            sh.rect(p1[0], p1[1], p2[0] - p1[0], p2[1] - p1[1], { w: 0.25, fill: '#e4dfd3' });
+            for (let x = p1[0] + 0.8; x < p2[0]; x += 1.6) for (let y = p1[1] + 0.8; y < p2[1]; y += 1.4) dot(x + ((y * 7) % 0.6), y, 0.12);
+          });
+          const pr = m(cx0 + Ri + sw + 0.05, gy0 - 0.3);
+          sh.text(pr[0] + 1.5, pr[1] + 0.5, 'gravel trench 0.30', { size: 1.8, c: GREY });
+          const ch0 = prim.courseHeightCm / 100, nC = prim.profile.length;
+          const cl = cells.section;
+          sh.text(cl.x + 2, cl.y + 4, `${nC} courses @ ${fmt(ch0)} m · sack ${fmt(sw)} m wide`, { size: 2.2, bold: true });
+          sh.text(cl.x + 2, cl.y + 7.4, 'Each bag cut in section; •• = double barbed wire in every bed joint.', { size: 1.8, c: GREY });
+        }
+        // cut walls: band one sack wide, outlined (two strokes, butt caps).
+        // Step 2 draws the dome walls as bags above, so only the doorway
+        // extension (and vaults) are banded there.
         const bySid = {};
-        m.V.cuts.forEach(c => { (bySid[c.sid] = bySid[c.sid] || []).push([c.a, c.b]); });
+        m.V.cuts.forEach(c => { if (stepped[c.sid] && !c.ext) return; (bySid[c.sid] = bySid[c.sid] || []).push([c.a, c.b]); });
         Object.keys(bySid).forEach(sid => {
           const wmm = (swById[sid] || 0.5) * k;
           chain(bySid[sid]).forEach(l => {
@@ -382,8 +559,9 @@
         m.V.cuts.forEach(c => { if (String(c.sid) === String(prim.id)) top = Math.max(top, c.a[1], c.b[1]); });
         // section plane contains d: screen x grows along ±d
         const sx = Math.sign(d.dot(m.V.r)) || 1;
-        dim(sh, m(cx - Ri, gy), m(cx + Ri, gy), -6, `${fmt(2 * Ri)} clear`);
-        dim(sh, m(cx - Ri - sw, gy), m(cx + Ri + sw, gy), -12, `${fmt(2 * (Ri + sw))} overall`);
+        const dOff = step === 2 ? 3 : 0;
+        dim(sh, m(cx - Ri, gy), m(cx + Ri, gy), -6 - dOff, `${fmt(2 * Ri)} clear`);
+        dim(sh, m(cx - Ri - sw, gy), m(cx + Ri + sw, gy), -12 - dOff, `${fmt(2 * (Ri + sw))} overall`);
         // wall thickness at the base of the back wall, label outside the wall
         dim(sh, m(cx - sx * Ri, gy + 0.6), m(cx - sx * (Ri + sw), gy + 0.6), 0.01, `${fmt(sw)} wall`, { size: 2, after: true });
         if (isFinite(top)) {
@@ -404,6 +582,7 @@
       const m = place('plan', 'PLAN (TOP VIEW)');
       if (m) {
         drawLines(m, 0.3);
+        if (step === 2) drawCourses(m, 0.08);
         // footprints of every dome/cylinder under the roof: inner floor and
         // outer base face (hidden → dashed)
         structures.forEach(s => {
@@ -485,7 +664,7 @@
       sh.text(tx + 3, tbY + 11, project.slice(0, 48), { size: 4.2, bold: true });
       row(tbY + 14);
       sh.text(tx + 3, tbY + 18.5, 'DRAWING', { size: 1.8, c: GREY });
-      sh.text(tx + 3, tbY + 23.5, 'Layout — general arrangement', { size: 3, bold: true });
+      sh.text(tx + 3, tbY + 23.5, step === 2 ? 'Step 2 · Layering — courses & section' : 'Step 1 · Layout — general arrangement', { size: 3, bold: true });
       row(tbY + 26.5);
       const cell = (x, y, label, val) => { sh.text(x, y, label, { size: 1.8, c: GREY }); sh.text(x, y + 5, val, { size: 2.8, bold: true }); };
       const date = new Date(), ds = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -496,20 +675,20 @@
       const nDome = structures.length;
       const summary = `${nDome} structure${nDome > 1 ? 's' : ''} · main: ${prim.name}, ${prim.type}, floor Ø ${fmt(prim.diameter)}, sack ${prim.bagWidthCm} cm`;
       sh.text(tx + 3, tbY + 43, summary.slice(0, 80), { size: 2 });
-      sh.text(tx + 3, tbY + 47.5, 'Elevations & plan: Layout massing model, drawn on the wall centreline.', { size: 1.75, c: GREY });
-      sh.text(tx + 3, tbY + 50.8, 'Section: cut through the door axis; hatched band = wall one sack wide.', { size: 1.75, c: GREY });
+      sh.text(tx + 3, tbY + 47.5, step === 2 ? 'Views: massing on the wall centreline with every bed joint (course line).' : 'Elevations & plan: Layout massing model, drawn on the wall centreline.', { size: 1.75, c: GREY });
+      sh.text(tx + 3, tbY + 50.8, step === 2 ? 'Section through the door axis: each course cut as a bag, stepping in.' : 'Section: cut through the door axis; hatched band = wall one sack wide.', { size: 1.75, c: GREY });
       sh.text(tx + 3, tbY + 54.1, 'Check all dimensions on site. Not for construction without engineer review.', { size: 1.75, c: GREY });
       row(tbY + 56.5);
       sh.text(tx + 3, tbY + 61.2, 'Super Adobe Generator', { size: 2.4, bold: true });
       sh.text(tx + TB_W - 3, tbY + 61.2, 'Sheet 1 of 1', { size: 2.2, anchor: 'end' });
       // scale bar (metres)
-      const sbY = tbY - 7, step = denom <= 50 ? 0.5 : denom <= 150 ? 1 : denom <= 400 ? 2 : 5, n = 5;
-      for (let i = 0; i < n; i++) sh.rect(tx + 3 + i * step * k, sbY, step * k, 1.6, { w: 0.2, fill: i % 2 ? '#fff' : INK });
-      for (let i = 0; i <= n; i += (n > 4 ? 1 : 1)) sh.text(tx + 3 + i * step * k, sbY - 1.2, String(+(i * step).toFixed(1)), { size: 1.8, anchor: 'middle' });
-      sh.text(tx + 3 + n * step * k + 3, sbY + 1.6, 'm', { size: 2 });
+      const sbY = tbY - 7, sbStep = denom <= 50 ? 0.5 : denom <= 150 ? 1 : denom <= 400 ? 2 : 5, n = 5;
+      for (let i = 0; i < n; i++) sh.rect(tx + 3 + i * sbStep * k, sbY, sbStep * k, 1.6, { w: 0.2, fill: i % 2 ? '#fff' : INK });
+      for (let i = 0; i <= n; i++) sh.text(tx + 3 + i * sbStep * k, sbY - 1.2, String(+(i * sbStep).toFixed(1)), { size: 1.8, anchor: 'middle' });
+      sh.text(tx + 3 + n * sbStep * k + 3, sbY + 1.6, 'm', { size: 2 });
     }
 
-    return { sheet: sh, scale: denom, project: opts.projectName || window.DesignState.projectName || '' };
+    return { sheet: sh, scale: denom, step, project: opts.projectName || window.DesignState.projectName || '' };
   }
 
   // ── Writers ──────────────────────────────────────────────────────────────
@@ -546,7 +725,7 @@
     }
     return w * size * (bold ? 1.05 : 1);
   }
-  const WIN = { 'Ø': 0xd8, '×': 0xd7, '°': 0xb0, '—': 0x97, '–': 0x96, '·': 0xb7, '²': 0xb2, '³': 0xb3, '≈': 0x7e, 'é': 0xe9 };
+  const WIN = { 'Ø': 0xd8, '×': 0xd7, '°': 0xb0, '—': 0x97, '–': 0x96, '·': 0xb7, '²': 0xb2, '³': 0xb3, '≈': 0x7e, 'é': 0xe9, '•': 0x95 };
   function pdfStr(s) {
     let o = '';
     for (const ch of s) {

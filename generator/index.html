@@ -817,7 +817,11 @@
   <div class="bp-dialog" id="bp-dialog" hidden>
     <div class="bp-box" role="dialog" aria-modal="true" aria-labelledby="bp-title">
       <div class="bp-head">
-        <h2 id="bp-title">Blueprints <span class="muted">— Layout model</span></h2>
+        <h2 id="bp-title">Blueprints</h2>
+        <div class="seg bp-step" id="bp-step" role="group" aria-label="Which step to draw">
+          <button type="button" class="seg-btn active" data-step="1" title="Massing model: elevations, section, plan">Step 1 · Layout</button>
+          <button type="button" class="seg-btn" data-step="2" title="Bag courses: course lines on every view, section cut bag by bag">Step 2 · Layering</button>
+        </div>
         <label class="bp-name">Project <input type="text" id="bp-project" maxlength="80" placeholder="Untitled superadobe project" /></label>
         <div class="bp-actions">
           <button class="btn-ghost" id="bp-svg">SVG</button>

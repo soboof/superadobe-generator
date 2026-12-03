@@ -140,17 +140,20 @@
 
   // ── Blueprints dialog ──
   const dlg = $('bp-dialog'), host = $('bp-preview'), nameIn = $('bp-project');
-  let current = null;
+  let current = null, bpStep = 1;
+  const stepBtns = Array.from(document.querySelectorAll('#bp-step .seg-btn'));
+  const setStep = n => { bpStep = n; stepBtns.forEach(b => b.classList.toggle('active', +b.dataset.step === n)); };
+  stepBtns.forEach(b => b.addEventListener('click', () => { if (+b.dataset.step !== bpStep) { setStep(+b.dataset.step); draw(); } }));
   function draw() {
     host.innerHTML = '<p class="bp-busy">Drawing…</p>';
     setTimeout(() => {
       try {
         const t0 = performance.now();
-        const res = window.Blueprint.generate({ projectName: nameIn.value });
+        const res = window.Blueprint.generate({ projectName: nameIn.value, step: bpStep });
         const svg = window.Blueprint.toSVG(res);
         current = { res, svg };
         host.innerHTML = svg;
-        $('bp-meta').textContent = `A3 sheet · scale 1:${res.scale} · ${Math.round(performance.now() - t0)} ms`;
+        $('bp-meta').textContent = `${bpStep === 2 ? 'Step 2 · Layering' : 'Step 1 · Layout'} · A3 sheet · scale 1:${res.scale} · ${Math.round(performance.now() - t0)} ms`;
       } catch (err) {
         current = null;
         host.innerHTML = `<p class="bp-busy">Could not draw: ${String(err.message || err).replace(/</g, '&lt;')}</p>`;
@@ -159,6 +162,8 @@
   }
   $('btn-blueprints').addEventListener('click', () => {
     nameIn.value = window.DesignState.projectName || '';
+    // open on the step being worked on (Simulation → the Layering drawings)
+    setStep(Math.min(2, (window.AppLevels && window.AppLevels.level) || 1));
     dlg.hidden = false;
     draw();
   });
@@ -172,7 +177,7 @@
     clearTimeout(nameTimer);
     nameTimer = setTimeout(draw, 500);
   });
-  const bpName = ext => `${slug()}-blueprints.${ext}`;
+  const bpName = ext => `${slug()}-blueprints-${bpStep === 2 ? 'step2-layering' : 'step1-layout'}.${ext}`;
   $('bp-svg').addEventListener('click', () => current && download(new Blob([current.svg], { type: 'image/svg+xml' }), bpName('svg')));
   $('bp-pdf').addEventListener('click', () => current && download(window.Blueprint.toPDF(current.res), bpName('pdf')));
   $('bp-png').addEventListener('click', () => {
