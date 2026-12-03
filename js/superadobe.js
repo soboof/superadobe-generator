@@ -619,9 +619,16 @@ const SuperAdobe = (() => {
 
       let halfWidthM;
       if (!(chM > 0)) {
-        // Shell (Stage 1): the clear opening — jambs + the exact head curve.
-        if (y >= o.top - 1e-9 || (o.headShape === 'flat' && y > sl + 1e-9)) continue;
-        halfWidthM = headHalfAt(o, y);
+        // Shell (Stage 1): the clear opening — jambs + the exact head curve
+        // (or an explicit outline polygon, e.g. a doorway tunnel's outer face).
+        if (o.poly) {
+          const hp = polyHalfAt(o.poly, y);
+          if (hp == null) continue;
+          halfWidthM = hp;
+        } else {
+          if (y >= o.top - 1e-9 || (o.headShape === 'flat' && y > sl + 1e-9)) continue;
+          halfWidthM = headHalfAt(o, y);
+        }
       } else if (yTop <= sl + 1e-6) {
         halfWidthM = o.width / 2;               // jamb course: butts the frame
       } else {
@@ -1036,19 +1043,191 @@ const SuperAdobe = (() => {
     };
   }
 
+  // ─── Ideal (smooth) doorway extension for the Layout stage ───────────────
+  // Like a NURBS model: the extension is one smooth solid — a TUNNEL (arch or
+  // flat-roof profile extruded out of the door) or two WALLS (side arms,
+  // stepped arms) — trimmed EXACTLY where it meets the dome's outer surface,
+  // and the dome is cut by the tunnel's outer outline (boolean union).
+
+  // Max |s| where a symmetric (s, y) outline polyline crosses height y.
+  function polyHalfAt(poly, y) {
+    let best = null;
+    for (let i = 0; i < poly.length - 1; i++) {
+      const [s0, y0] = poly[i], [s1, y1] = poly[i + 1];
+      if ((y - y0) * (y - y1) > 0 || Math.abs(y1 - y0) < 1e-12) continue;
+      const s = Math.abs(s0 + (s1 - s0) * (y - y0) / (y1 - y0));
+      if (best == null || s > best) best = s;
+    }
+    return best;
+  }
+
+  // Resample an (s, y) polyline to n points evenly by arc length (corners kept
+  // as closely as the spacing allows).
+  function resamplePoly(pts, n) {
+    const L = [0];
+    for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const tot = L[L.length - 1], out = [];
+    let j = 0;
+    for (let k = 0; k < n; k++) {
+      const d = tot * k / (n - 1);
+      while (j < pts.length - 2 && L[j + 1] < d) j++;
+      const t = (d - L[j]) / Math.max(1e-9, L[j + 1] - L[j]);
+      out.push([pts[j][0] + (pts[j + 1][0] - pts[j][0]) * t, pts[j][1] + (pts[j + 1][1] - pts[j][1]) * t]);
+    }
+    return out;
+  }
+
+  // Inner (clear) and outer outlines of the extension tunnel, (s, y) in the
+  // door's elevation, or null for wall-type / no extension.
+  function tunnelOutlines(s, d, plasterCm) {
+    const type = entranceType(s);
+    if (type !== 'vault' && type !== 'flat') return null;
+    const bw = s.bagWidthCm / 100, ch = s.courseHeightCm / 100, pt = (plasterCm || 3) / 100;
+    const eo = entranceOptsFor(s, d);
+    let head;
+    if (type === 'flat') {
+      // porch: walls to the door crown + slab + roof course
+      const top = d.top + ch / 2 + 0.1 + ch / 2;
+      head = { width: d.width, springline: top, top, headShape: 'flat', arcHeight: 0 };
+    } else {
+      const hs = (d.headShape || 'flat') === 'flat' ? 'semicircle' : d.headShape;
+      const rise = clampRise(hs, d.width, hs === 'semicircle' ? null : d.arcHeight);
+      head = { width: d.width, springline: eo.doorTop, top: eo.doorTop + rise, headShape: hs, arcHeight: rise };
+    }
+    const inner = resamplePoly(outlinePoly(head, 0), 160);
+    const outer = offsetPoly(inner, bw + pt);
+    return { inner, outer, type };
+  }
+
+  // Smooth tunnel surfaces: outer and inner skins from the dome surface out to
+  // the mouth, plus the front (mouth) face. Structure-local frame.
+  function buildTunnelSurface(s, d, plasterCm) {
+    const tun = tunnelOutlines(s, d, plasterCm);
+    if (!tun) return null;
+    const prof = s.profile, sw = s.bagWidthCm / 100, pt = (plasterCm || 3) / 100;
+    const startR = prof[0].inner + sw;
+    const Lout = startR + (s.corridorLen || 1.2);
+    const Rat = (y, off) => {
+      const R = outerRadiusAt(prof, sw / 2, y);
+      return R == null ? null : R + off;
+    };
+    // where the extruded point (s, y) meets a dome skin of offset `off`
+    const xStart = (sv, y, off) => {
+      const R = Rat(y, off);
+      if (R == null) return Lout;
+      const q = R * R - sv * sv;
+      return Math.min(Lout, q > 0 ? Math.sqrt(q) : 0);
+    };
+    const pos = [], idx = [];
+    let v = 0;
+    const put = (x, y, z) => { pos.push(x, y, z); return v++; };
+    const NX = 14;
+    const skin = (poly, off) => {
+      const grid = poly.map(([sv, y]) => {
+        const x0 = xStart(sv, y, off), row = [];
+        for (let k = 0; k <= NX; k++) row.push(put(x0 + (Lout - x0) * k / NX, y, sv));
+        return row;
+      });
+      for (let i = 0; i < grid.length - 1; i++)
+        for (let k = 0; k < NX; k++)
+          idx.push(grid[i][k], grid[i + 1][k], grid[i][k + 1], grid[i][k + 1], grid[i + 1][k], grid[i + 1][k + 1]);
+      return grid;
+    };
+    const go = skin(tun.outer, sw / 2 + pt);
+    const gi = skin(tun.inner, -(sw / 2 + pt));
+    for (let i = 0; i < go.length - 1; i++) {                   // mouth face
+      const a = go[i][NX], b = go[i + 1][NX], c = gi[i][NX], e = gi[i + 1][NX];
+      idx.push(a, c, b, b, c, e);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    g.rotateY(-d.angle);
+    return g;
+  }
+
+  // Smooth wing walls (side arms / stepped arms), trimmed on the dome surface.
+  function buildWingWalls(s, d, plasterCm) {
+    const type = entranceType(s);
+    if (type !== 'arms' && type !== 'stepped') return [];
+    const prof = s.profile, sw = s.bagWidthCm / 100, ch = s.courseHeightCm / 100, pt = (plasterCm || 3) / 100;
+    const eo = entranceOptsFor(s, d);
+    const startR = prof[0].inner + sw, L = s.corridorLen || 1.2;
+    const h = eo.doorTop;
+    const nJ = Math.max(1, Math.floor((h - ch / 2) / ch + 1e-6) + 1), nSteps = Math.ceil(nJ / 2);
+    const xEnd = y => type === 'stepped'
+      ? startR + Math.max(sw, L * (1 - Math.floor(Math.min(nJ - 1, Math.floor(y / ch)) / 2) / nSteps)) + pt
+      : startR + L + pt;
+    const xStart = (z, y) => {
+      const R = outerRadiusAt(prof, sw / 2, y);
+      const Ro = (R == null ? startR : R) + sw / 2 + pt;
+      const q = Ro * Ro - z * z;
+      return q > 0 ? Math.sqrt(q) - 0.02 : 0;                     // a touch inside the dome
+    };
+    // rows: uniform + both sides of each step (so treads come out flat)
+    const ys = [];
+    for (let y = 0; y < h; y += 0.03) ys.push(y);
+    ys.push(h);
+    if (type === 'stepped') for (let k = 2; k < nJ; k += 2) { ys.push(k * ch - 1e-3, k * ch + 1e-3); }
+    ys.sort((a, b) => a - b);
+    const out = [];
+    for (const side of [-1, 1]) {
+      const z0 = side * (d.width / 2 - pt), z1 = side * (d.width / 2 + sw + pt);
+      const pos = [], idx = [];
+      let v = 0;
+      const put = (x, y, z) => { pos.push(x, y, z); return v++; };
+      const rows = ys.map(y => ({
+        a0: put(xStart(Math.abs(z0), y), y, z0), a1: put(xEnd(y), y, z0),
+        b0: put(xStart(Math.abs(z1), y), y, z1), b1: put(xEnd(y), y, z1),
+      }));
+      for (let i = 0; i < rows.length - 1; i++) {
+        const r = rows[i], q = rows[i + 1];
+        idx.push(r.a0, q.a0, r.a1, r.a1, q.a0, q.a1);           // inner face
+        idx.push(r.b0, r.b1, q.b0, r.b1, q.b1, q.b0);           // outer face
+        idx.push(r.a1, q.a1, r.b1, r.b1, q.a1, q.b1);           // front / step faces
+      }
+      const t = rows[rows.length - 1];
+      idx.push(t.a0, t.a1, t.b0, t.b0, t.a1, t.b1);             // top
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setIndex(idx);
+      g.computeVertexNormals();
+      g.rotateY(-d.angle);
+      out.push(g);
+    }
+    return out;
+  }
+
   // The IDEAL OUTER LAYER of a structure (Layout stage): the outer plaster
   // skin with its reveals, plus the plastered doorway extension.
   function buildIdealOuter(s, others, plasterCm) {
     const sw = s.bagWidthCm / 100, pt = (plasterCm || 3) / 100;
     const out = [];
-    const skin = buildShellGeometry(s, others, { rOff: sw / 2 + pt, hood: true, angN: 256, dy: 0.03 });
-    if (skin) out.push(skin);
     const prof = s.profile || [];
     if (!prof.length) return out;
-    buildPlasterSkins(s, others, plasterCm, { revealsOnly: true }).reveals.forEach(r => out.push(r));
-    if (s.type === 'dome' && entranceType(s) !== 'none') {
-      computeOpenings(s, prof[prof.length - 1].y).filter(o => o.kind === 'door')
-        .forEach(d => buildEntrancePlaster(entranceOptsFor(s, d), plasterCm).forEach(g => out.push(g)));
+    const H = prof[prof.length - 1].y;
+    const ops = computeOpenings(s, H);
+    const isDome = s.type === 'dome';
+    // A tunnel extension replaces its door's cut by the tunnel's OUTER outline
+    // (the dome surface inside it is inside the union).
+    const tunnels = [];
+    const shellOps = ops.map(o => {
+      if (!isDome || o.kind !== 'door') return o;
+      const tun = tunnelOutlines(s, o, plasterCm);
+      if (!tun) return o;
+      tunnels.push(o);
+      const top = Math.max(...tun.outer.map(p => p[1]));
+      return Object.assign({}, o, { poly: tun.outer, bottom: 0, top, springline: top, eyebrow: false });
+    });
+    const skin = buildShellGeometry(s, others, { rOff: sw / 2 + pt, hood: true, angN: 256, dy: 0.03, openings: shellOps });
+    if (skin) out.push(skin);
+    // reveals for openings without a tunnel
+    const rev = buildPlasterSkins(s, others, plasterCm, { revealsOnly: true }).reveals;
+    ops.forEach((o, i) => { if (!tunnels.includes(o) && rev[i]) out.push(rev[i]); });
+    if (isDome) {
+      tunnels.forEach(d => { const g = buildTunnelSurface(s, d, plasterCm); if (g) out.push(g); });
+      ops.filter(o => o.kind === 'door').forEach(d => buildWingWalls(s, d, plasterCm).forEach(g => out.push(g)));
     }
     return out;
   }
@@ -1097,7 +1276,7 @@ const SuperAdobe = (() => {
     if (!prof || prof.length < 2) return null;
     const sw = s.bagWidthCm / 100;
     const H = prof[prof.length - 1].y;
-    const openings = computeOpenings(s, H);
+    const openings = opts.openings || computeOpenings(s, H);
     const rOff = opts.rOff || 0;
     const chM = (s.courseHeightCm || 12) / 100;
     const hoodCache = {};
