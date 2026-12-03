@@ -79,10 +79,11 @@ Colombia, China) agree on a handful of things:
   (observed in the photos; the same trick as at the dome top [4]).
 
 ### 2.4 Eyebrows / hoods
-- No manual gives a rule; the photos show coils forming a raised hood over arched
-  openings, and rain protection over windows is recommended through overhangs / drip
-  edges and sloping sills [5]. The engine therefore makes the eyebrow an **optional extra
-  coil** following the outer arch coil, standing half a bag proud of the wall.
+- No manual gives a rule; the photos show the **arch coils themselves** pushed a little out of
+  the wall over the opening, each coil further out than the one below, so the head reads as a
+  hood — it is not a separate bag. Rain protection over windows is recommended through
+  overhangs / drip edges and sloping sills [5]. The engine therefore leans the arch coils out
+  (outer coil up to 0.4 × bag width), fading to the wall line where they rejoin their course.
 
 ### 2.5 Doorway extensions
 The photos show five ways the doorway is carried out of the dome: nothing at all (the framed
@@ -119,7 +120,7 @@ simply-supported beam, which a frame halves. The engine models both effects as e
 | Coils carried over the form | the first `archRings` courses above the springing are **lifted over the arch**: horizontal → follow the arch extrados (offset by ½, 1½ … bag heights) → back into the same course — `courseLifts` |
 | Spandrel courses | courses beside the arch rings are cut where they meet the outer arch coil (butt); the first course over the crown humps gently (eyebrow) |
 | Round (bull's-eye) windows | closed concentric ring coils around a round form; courses cut to the ring |
-| Eyebrow hoods | optional coil over each arch/ring, half a bag proud |
+| Eyebrows | optional: the arch coils / ring coils themselves lean out of the wall (outer more) |
 | Doorway extension | none / side arms / stepped arms / flat porch / arched vault, walls sewn to the dome; quantities from the same course paths; buttressing effect in Simulation |
 | Top | open: concrete compression ring + skylight dome; closed: spiral closing coil + cap — `buildTopClosure`; included in materials |
 | Quantities | true coil length (arch rise included), frames count & timber, top ring/cap volume |

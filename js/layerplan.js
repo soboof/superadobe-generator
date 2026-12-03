@@ -74,9 +74,10 @@ const LayerPlan = (() => {
       if (inGap) return { cut: true };
       const lifts = SuperAdobe.courseLifts(y, near, ch);
       if (lifts.length) {
-        const yy = Math.max(...lifts.map(L => L.f(0)));
+        const L = lifts.reduce((m, q) => q.f(0) > m.f(0) ? q : m, lifts[0]);
+        const yy = L.f(0), out = L.out ? L.out(0) : 0;      // eyebrow leans out
         const R = Rfn ? Rfn(yy) : null;
-        return { y: yy, r: R != null ? r + (R - Rfn(y)) : r };
+        return { y: yy, r: (R != null ? r + (R - Rfn(y)) : r) + out };
       }
       return {};
     }

@@ -344,9 +344,9 @@
 
       // Openings: the pre-made FRAME (timber form/buck) is set on a finished
       // course and appears once the courses reach its foot; round windows get
-      // their closed ring coils as the courses pass them; optional eyebrow
-      // hoods once the courses are over the head. (Arched heads need no extra
-      // bag: their arch coils are the lifted courses above.)
+      // their closed ring coils as the courses pass them. Arched heads need no
+      // extra bag: their arch coils are the lifted courses above, and the
+      // eyebrow (when on) is those same coils leaning out of the wall.
       {
         openings.forEach((o, oi) => {
           if (opts.stepMode && stepMaxY < o.bottom - 1e-6) return;   // form not set yet
@@ -359,15 +359,6 @@
           if (!(opts.stepMode && stepMaxY < ringsUpTo - 1e-6)) {
             SuperAdobe.buildOpeningRings(o, profile, bw, ch).forEach((g, k) => {
               const m = new THREE.Mesh(g, bagMaterial((oi + k) % 2));
-              m.castShadow = true; m.receiveShadow = true;
-              bagGroup.add(m);
-            });
-          }
-          const hoodY = o.top + ((o.archRings || 1) + 1) * ch / 100;
-          if (s.eyebrows && !(o.kind === 'door' && SuperAdobe.entranceType(s) !== 'none') &&
-              !(opts.stepMode && stepMaxY < hoodY - 1e-6)) {
-            SuperAdobe.buildEyebrow(o, profile, bw, ch).forEach(g => {
-              const m = new THREE.Mesh(g, bagMaterial(0));
               m.castShadow = true; m.receiveShadow = true;
               bagGroup.add(m);
             });

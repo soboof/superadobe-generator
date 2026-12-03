@@ -32,7 +32,7 @@
       doorHeadShape: 'semicircle', // 'flat' | 'semicircle' | 'arc' | 'pointed' | 'catenary'
       doorArcHeight: 0.4,          // m, rise of arc / pointed / catenary heads
       archRings: 2,                // courses carried over the arch form (woven coils)
-      eyebrows: false,             // raised hood coil over each opening
+      eyebrows: false,             // arch coils lean out over each opening (hood)
       corridor: true,        // derived: entrance !== 'none'
       entrance: 'vault',     // doorway extension: none | arms | stepped | flat | vault
       corridorLen: 1.2,      // m

@@ -433,6 +433,16 @@ const SuperAdobe = (() => {
         });
       }
     }
+    // EYEBROW (optional): the arch coils themselves are pushed a little OUT of
+    // the wall over the opening — each coil further than the one below — so
+    // they form the projecting hood seen on Cal-Earth domes. Not a separate
+    // bag. A door with an extension has none (the extension shelters it).
+    const proud = ((p.bagWidthCm || 50) / 100) * 0.4;
+    const extDoor = entranceType(p) !== 'none';
+    openings.forEach(o => {
+      o.eyebrow = !!p.eyebrows && !(o.kind === 'door' && extDoor) && (o.archRings || 0) > 0;
+      o.proud = proud;
+    });
     return openings;
   }
 
@@ -679,17 +689,23 @@ const SuperAdobe = (() => {
         const Rh = Rk + chM / 2;
         const f = s => Math.max(y, o.cy + Math.sqrt(Math.max(0, Rh * Rh - s * s)));
         const sq = Rh * Rh - (y - o.cy) * (y - o.cy);
-        if (sq > 0) lifts.push({ angle: o.angle, sMax: Math.sqrt(sq), f });
+        if (sq > 0) {
+          const peak = o.cy + Rh - y;
+          lifts.push({ angle: o.angle, sMax: Math.sqrt(sq), f,
+            out: o.eyebrow ? s => o.proud * smooth01((f(s) - y) / Math.max(1e-6, peak)) : null });
+        }
         continue;
       }
       if (o.headShape === 'flat' || K === 0) continue;
       const sl = o.springline != null ? o.springline : o.top;
       if (y <= sl + 1e-6) continue;
       const j = Math.round((y - sl) / chM - 0.5);
-      let E;
+      let E, outScale;
       if (j < K) {
         E = extrados(o, (j + 0.5) * chM);                 // arch coil j
+        outScale = (j + 1) / K;                           // eyebrow: outer coils project more
       } else {
+        outScale = 1;
         // First course clear of the outer coil (its crown under the course's
         // lower quarter) rides over it as the eyebrow hump.
         const outer = extrados(o, K * chM);
@@ -699,10 +715,17 @@ const SuperAdobe = (() => {
       }
       const sMax = E.reach(y);
       if (sMax == null) continue;
-      lifts.push({ angle: o.angle, sMax, f: s => Math.max(y, E.eval(s)) });
+      const f = s => Math.max(y, E.eval(s));
+      const peak = Math.max(1e-6, E.crown - y);
+      // Eyebrow: the coil leans out of the wall in proportion to how far it has
+      // climbed over the form (0 where it rejoins its course, full at the crown).
+      const out = o.eyebrow ? s => o.proud * outScale * smooth01((f(s) - y) / peak) : null;
+      lifts.push({ angle: o.angle, sMax, f, out });
     }
     return lifts;
   }
+
+  function smooth01(t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }
 
   // Centreline of a course span [a0, a1] (radians) at radius r and height
   // yBase, with the arch lifts applied. Points are {x,y,z} in the structure's
@@ -749,7 +772,7 @@ const SuperAdobe = (() => {
         const t = 0.5 - 0.5 * Math.cos(Math.PI * k / N);
         const s = sA + (sB - sA) * t;
         const yy = z.L.f(s);
-        const R = radAt(yy);
+        const R = radAt(yy) + (z.L.out ? z.L.out(s) : 0);
         const ang = z.c + s / Math.max(0.2, R);
         push(Math.cos(ang) * R, yy + yOff, Math.sin(ang) * R);
       }
@@ -1651,7 +1674,9 @@ const SuperAdobe = (() => {
       const rr = o.radius + (k + 0.5) * ch, N = 56, ring = [];
       for (let i = 0; i < N; i++) {
         const t = (i / N) * TWO_PI;
-        ring.push(onWall(o, Rmid, rr * Math.cos(t), o.cy + rr * Math.sin(t)));
+        // eyebrow: the upper half of each ring leans out, outer rings more
+        const dr = o.eyebrow ? o.proud * ((k + 1) / K) * smooth01(Math.sin(t)) : 0;
+        ring.push(onWall(o, Rmid, rr * Math.cos(t), o.cy + rr * Math.sin(t), dr));
       }
       const g = sweepSection3D(ring, stadiumSection(bw, ch, 5), false, true);
       if (g) out.push(g);
@@ -1703,37 +1728,6 @@ const SuperAdobe = (() => {
     for (let i = 0; i < pts.length - 1; i++) L += Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
     if (o.kind !== 'door') L += o.width;                     // sill board
     return L;
-  }
-
-  // ─── EYEBROW hood ────────────────────────────────────────────────────────
-  // An extra coil laid over the outer arch coil, standing half a bag proud of
-  // the wall, so rain is thrown off the opening (the raised "eyebrows" over
-  // Cal-Earth windows and doors). Flat heads get a straight drip coil.
-  function buildEyebrow(o, profile, bagWidthCm, courseHeightCm) {
-    if (!profile || !profile.length) return [];
-    const bw = bagWidthCm / 100, ch = courseHeightCm / 100;
-    const Rmid = wallMidRadius(profile, bw);
-    const proud = bw * 0.55;
-    const sec = stadiumSection(bw * 0.6, ch * 0.9, 4);
-    const K = Math.max(1, o.archRings || 0);
-    let pts2 = [];
-    if (o.shape === 'circle') {
-      const rr = o.radius + (K + 0.5) * ch, N = 40;
-      for (let i = 0; i <= N; i++) {
-        const t = Math.PI * (-0.08 + 1.16 * i / N);          // a little past horizontal
-        pts2.push([rr * Math.cos(t), o.cy + rr * Math.sin(t)]);
-      }
-    } else if (o.headShape === 'flat' || !o.archRings) {
-      const sl = o.springline, hw = o.width / 2 + bw;
-      for (let i = 0; i <= 8; i++) pts2.push([hw - (2 * hw * i) / 8, sl + ch]);
-    } else {
-      const sl = o.springline;
-      const poly = offsetPoly(outlinePoly(o, sl), (K + 0.5) * ch);
-      pts2 = poly.filter(p => p[1] >= sl - 1e-6);
-    }
-    const pts = pts2.map(([s, y]) => onWall(o, Rmid, s, y, proud));
-    const g = sweepSection3D(pts, sec, true, false);
-    return g ? [g] : [];
   }
 
   // ─── TOP CLOSURE ─────────────────────────────────────────────────────────
@@ -1903,7 +1897,6 @@ const SuperAdobe = (() => {
     buildOpeningRings,
     buildOpeningFrame,
     openingFrameLength,
-    buildEyebrow,
     topClosure,
     courseLength,
     courseLifts,

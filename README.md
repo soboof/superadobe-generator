@@ -147,8 +147,11 @@ outside any opening (`sliceSpans`). Both stages consume it:
 - **Round (bull's-eye) windows.** Ringed by closed **coil rings** around the round form; the
   courses are cut to the outer ring and the course above humps over it (`buildOpeningRings`).
 
-- **Eyebrow hoods (optional).** An extra coil over each arch / ring standing half a bag proud of
-  the wall to throw rain off (`buildEyebrow`).
+- **Eyebrows (optional).** Not an extra bag: the arch coils themselves lean **out of the wall**
+  over the opening — each coil further than the one below (up to 0.4 × bag width for the outer
+  one), fading back to the wall line where they rejoin their course — forming the projecting hood
+  that throws rain off. Round windows: the upper half of the ring coils leans out. Doors with an
+  extension get none (the extension shelters them). Bag length and wire follow the leaning coils.
 
 - **Quantities follow the woven geometry.** Each course's sack/fill/wire uses its **true coil
   length**, including the extra length of the coils climbing over the forms (`courseLength`);
