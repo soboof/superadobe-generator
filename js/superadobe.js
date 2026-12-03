@@ -691,8 +691,7 @@ const SuperAdobe = (() => {
         const sq = Rh * Rh - (y - o.cy) * (y - o.cy);
         if (sq > 0) {
           const peak = o.cy + Rh - y;
-          lifts.push({ angle: o.angle, sMax: Math.sqrt(sq), f,
-            out: o.eyebrow ? s => o.proud * smooth01((f(s) - y) / Math.max(1e-6, peak)) : null });
+          lifts.push({ angle: o.angle, sMax: Math.sqrt(sq), f, out: null });
         }
         continue;
       }
@@ -703,9 +702,9 @@ const SuperAdobe = (() => {
       let E, outScale;
       if (j < K) {
         E = extrados(o, (j + 0.5) * chM);                 // arch coil j
-        outScale = (j + 1) / K;                           // eyebrow: outer coils project more
+        outScale = (K - j) / K;                           // eyebrow: lowest coil projects most
       } else {
-        outScale = 1;
+        outScale = 0;                                     // course over the coils stays in the wall
         // First course clear of the outer coil (its crown under the course's
         // lower quarter) rides over it as the eyebrow hump.
         const outer = extrados(o, K * chM);
@@ -934,21 +933,164 @@ const SuperAdobe = (() => {
     return solidSpans(og.concat(ig));
   }
 
+  // How far the outer skin must stand out at (angle a, height y) to cover the
+  // eyebrow coils. Measured on the coils themselves: for every arch coil (the
+  // same lift paths the bags are swept on) find the nearest point of its
+  // centreline in the wall's elevation; within a bag height of it the skin
+  // takes that coil's lean. Round-window rings likewise. Rc = wall centreline
+  // radius at y. `cache` holds the coil lifts per opening.
+  function eyebrowOut(openings, a, y, Rc, chM, cache) {
+    let best = 0;
+    for (const o of openings) {
+      if (!o.eyebrow) continue;
+      const K = Math.max(1, o.archRings || 1);
+      const s = Math.atan2(Math.sin(a - o.angle), Math.cos(a - o.angle)) * Rc;
+      const reach = (o.shape === 'circle' ? o.radius : o.width / 2 + (o.arcHeight || 0)) + (K + 1) * chM;
+      if (Math.abs(s) > reach) continue;
+      const near = dist => dist <= 0.6 * chM ? 1 : Math.max(0, 1 - (dist - 0.6 * chM) / (0.6 * chM));
+      if (o.shape === 'circle') {
+        const rr = Math.hypot(s, y - o.cy);
+        if (y <= o.cy - chM) continue;
+        const sinT = Math.max(0, (y - o.cy) / Math.max(1e-6, rr));
+        for (let k = 0; k < K; k++) {
+          const w = near(Math.abs(rr - (o.radius + (k + 0.5) * chM)));
+          if (w > 0) best = Math.max(best, o.proud * ((K - k) / K) * smooth01(sinT) * w);
+        }
+        continue;
+      }
+      const key = o.angle.toFixed(5);
+      if (!cache[key]) {
+        const sl = o.springline != null ? o.springline : o.top;
+        cache[key] = [];
+        for (let j = 0; j < K; j++) {
+          const L = courseLifts(sl + (j + 0.5) * chM, [o], chM)[0];
+          if (L && L.out) cache[key].push(L);
+        }
+      }
+      for (const L of cache[key]) {
+        // nearest centreline sample within ±1 course of s (steep parts too)
+        let dmin = Infinity, outAt = 0;
+        for (let k = -4; k <= 4; k++) {
+          const ss = s + k * chM / 4;
+          if (Math.abs(ss) > L.sMax) continue;
+          const dd = Math.hypot(ss - s, y - L.f(ss));
+          if (dd < dmin) { dmin = dd; outAt = L.out(ss); }
+        }
+        if (dmin < Infinity) best = Math.max(best, outAt * near(dmin));
+      }
+    }
+    return best;
+  }
+
+  // Plaster skins of a dome/cylinder: the trimmed shell surface pushed out to
+  // the outer bag face + plaster (following the eyebrows) and in to the inner
+  // face − plaster — so the openings, neighbour seams and top stay open.
+  function buildPlasterSkins(s, others, plasterCm) {
+    const sw = s.bagWidthCm / 100, pt = (plasterCm || 3) / 100;
+    // Reveals: the plaster returns into each opening, lining the cut bag ends
+    // from the inner to the outer skin, up to the frame.
+    const prof = s.profile, H = prof[prof.length - 1].y;
+    const Rmid = wallMidRadius(prof, sw);
+    const lw = 0.07;                                  // lining width in the wall plane
+    const sec = rectSection(sw / 2 + pt, lw / 2);
+    const reveals = [];
+    const ops = computeOpenings(s, H), cache = {}, chM = (s.courseHeightCm || 12) / 100;
+    // eyebrow lean at an elevation point of opening o (0 without eyebrows)
+    const leanAt = (o, x, y) => o.eyebrow
+      ? eyebrowOut([o], o.angle + x / Math.max(0.2, Rmid(y)), y, Rmid(y), chM, cache) : 0;
+    for (const o of ops) {
+      let pts;
+      if (o.shape === 'circle') {
+        pts = [];
+        const rr = o.radius + lw / 2;
+        for (let i = 0; i < 48; i++) {
+          const a = (i / 48) * TWO_PI;
+          pts.push(onWall(o, Rmid, rr * Math.cos(a), o.cy + rr * Math.sin(a)));
+        }
+        const g = sweepSection3D(pts, sec, false, true);
+        if (g) reveals.push(g);
+        if (o.eyebrow) {      // second lining leaning out with the ring coils
+          const p2 = [];
+          for (let i = 0; i < 48; i++) {
+            const a = (i / 48) * TWO_PI, x = rr * Math.cos(a), y = o.cy + rr * Math.sin(a);
+            p2.push(onWall(o, Rmid, x, y, leanAt(o, x, y)));
+          }
+          const g2 = sweepSection3D(p2, sec, false, true);
+          if (g2) reveals.push(g2);
+        }
+        continue;
+      }
+      const poly = offsetPoly(outlinePoly(o, o.bottom), lw / 2);
+      if (o.kind !== 'door') poly.push(poly[0]);
+      pts = poly.map(([x, y]) => onWall(o, Rmid, x, Math.max(o.bottom, y)));
+      const g = sweepSection3D(pts, sec, true, false);
+      if (g) reveals.push(g);
+      if (o.eyebrow) {        // second lining leaning out with the arch coils
+        const p2 = poly.map(([x, y]) => { const yy = Math.max(o.bottom, y); return onWall(o, Rmid, x, yy, leanAt(o, x, yy)); });
+        const g2 = sweepSection3D(p2, sec, true, false);
+        if (g2) reveals.push(g2);
+      }
+    }
+    return {
+      // finer grid than the Layout shell so the cut edges hug the openings
+      outer: buildShellGeometry(s, others, { rOff: sw / 2 + pt, hood: true, angN: 360, dy: 0.03 }),
+      inner: buildShellGeometry(s, others, { rOff: -(sw / 2 + pt), noCap: true, angN: 360, dy: 0.03 }),
+      reveals,
+    };
+  }
+
+  // Plaster over a doorway extension: each wall / roof course and vault bag
+  // wrapped in a skin `pt` thick (stacked courses merge into a smooth wall),
+  // the porch slab likewise. Structure-local frame.
+  function buildEntrancePlaster(opts, plasterCm) {
+    const bw = opts.bagWidthCm / 100, ch = opts.courseHeightCm / 100, pt = (plasterCm || 3) / 100;
+    const out = [];
+    for (const c of corridorCoursePaths(Object.assign({}, opts, { maxY: null, wireEdge: false }))) {
+      let g = null;
+      if (c.slab) {
+        const { x0, x1, zHalf, y0, t } = c.slab;
+        g = new THREE.BoxGeometry(Math.max(0.05, x1 - x0) + pt, t + 2 * pt, 2 * zHalf + 2 * pt);
+        g.translate((x0 + x1 + pt) / 2, y0 + t / 2, 0);
+      } else if (c.pts3) {
+        g = sweepSection3D(c.pts3, rectSection(bw / 2 + 0.002, ch / 2 + pt), true, false, { x: 1, y: 0, z: 0 });
+      } else {
+        const p0 = c.path[0], p1 = c.path[c.path.length - 1];
+        const L = Math.hypot(p1.x - p0.x, p1.z - p0.z);
+        if (L < 0.02) continue;
+        g = new THREE.BoxGeometry(L + pt, ch + 0.002, bw + 2 * pt);
+        g.rotateY(-Math.atan2(p1.z - p0.z, p1.x - p0.x));
+        g.translate((p0.x + p1.x + pt) / 2, c.y, (p0.z + p1.z) / 2);
+      }
+      if (g) out.push(g);
+    }
+    out.forEach(g => g.rotateY(-opts.angle));
+    return out;
+  }
+
   // ─── LAYOUT shell: loft the slice-curves into one unified surface ─────────
   // Stage 1 of the engine. The dome profile is revolved about the y axis
   // (Blender "spin"); the surface is trimmed where it enters a neighbouring
   // dome or a doorway, and all domes share the union boundary so the result
   // reads as a single welded monolith. Built in the structure's LOCAL frame
   // (the scene group applies its position/rotation).
-  function buildShellGeometry(s, others) {
+  // `opts` (optional) turns the same trimmed surface into a PLASTER skin:
+  //   rOff  — radial offset from the bag centreline (+ outer face, − inner face)
+  //   hood  — follow the eyebrow coils leaning out over the openings
+  //   noCap — no rounded cap over a closed top (inner skin)
+  function buildShellGeometry(s, others, opts) {
+    opts = opts || {};
     const prof = s.profile;
     if (!prof || prof.length < 2) return null;
     const sw = s.bagWidthCm / 100;
     const H = prof[prof.length - 1].y;
     const openings = computeOpenings(s, H);
+    const rOff = opts.rOff || 0;
+    const chM = (s.courseHeightCm || 12) / 100;
+    const hoodCache = {};
+    const hoodAt = opts.hood ? (a, y, Rc) => eyebrowOut(openings, a, y, Rc, chM, hoodCache) : null;
 
-    const angN = 128;                         // angular resolution
-    const dy = 0.05;                          // vertical sampling (m)
+    const angN = opts.angN || 128;            // angular resolution
+    const dy = opts.dy || 0.05;               // vertical sampling (m)
     const hN = Math.max(4, Math.ceil(H / dy));
     const weld = TWO_PI / angN;               // one facet of overlap at seams
 
@@ -958,9 +1100,10 @@ const SuperAdobe = (() => {
     const levels = [];
     for (let i = 0; i <= hN; i++) {
       const y = (i / hN) * H;
-      const R = outerRadiusAt(prof, sw / 2, y);
-      if (R == null) { levels.push(null); continue; }
-      levels.push({ y, R, spans: sliceSpans(s, others, y, R, openings, weld) });
+      const Rc = outerRadiusAt(prof, sw / 2, y);
+      if (Rc == null || Rc + rOff <= 0.02) { levels.push(null); continue; }
+      const R = Rc + rOff;
+      levels.push({ y, R, Rc, spans: sliceSpans(s, others, y, R, openings, weld) });
     }
 
     const inSpans = (spans, a) => {
@@ -981,7 +1124,8 @@ const SuperAdobe = (() => {
       for (let j = 0; j <= angN; j++) {
         const a = (j / angN) * TWO_PI;
         if (lv && inSpans(lv.spans, a % TWO_PI)) {
-          positions.push(Math.cos(a) * lv.R, lv.y, Math.sin(a) * lv.R);
+          const r = lv.R + (hoodAt ? hoodAt(a, lv.y, lv.Rc) : 0);
+          positions.push(Math.cos(a) * r, lv.y, Math.sin(a) * r);
           idx[i][j] = v++;
         } else idx[i][j] = -1;
       }
@@ -997,7 +1141,7 @@ const SuperAdobe = (() => {
     }
 
     // Closed top: cap the apex with a smooth rounded dome over the opening.
-    if (s.closedTop && levels[hN]) {
+    if (s.closedTop && levels[hN] && !opts.noCap) {
       const topR = levels[hN].R, capRise = topR, capN = 6;
       const ring = [];
       for (let c = 0; c < capN; c++) {
@@ -1674,8 +1818,8 @@ const SuperAdobe = (() => {
       const rr = o.radius + (k + 0.5) * ch, N = 56, ring = [];
       for (let i = 0; i < N; i++) {
         const t = (i / N) * TWO_PI;
-        // eyebrow: the upper half of each ring leans out, outer rings more
-        const dr = o.eyebrow ? o.proud * ((k + 1) / K) * smooth01(Math.sin(t)) : 0;
+        // eyebrow: the upper half of each ring leans out, the innermost most
+        const dr = o.eyebrow ? o.proud * ((K - k) / K) * smooth01(Math.sin(t)) : 0;
         ring.push(onWall(o, Rmid, rr * Math.cos(t), o.cy + rr * Math.sin(t), dr));
       }
       const g = sweepSection3D(ring, stadiumSection(bw, ch, 5), false, true);
@@ -1820,23 +1964,6 @@ const SuperAdobe = (() => {
     return L;
   }
 
-  // ─── Plaster shells ──────────────────────────────────────────────────────
-  function buildPlasterGeometry(profile, bagWidthCm, plasterThicknessCm) {
-    if (!profile || profile.length < 2) return null;
-    const pt = plasterThicknessCm / 100;
-    const bw = bagWidthCm / 100;
-    const outerPts = profile.map(c => new THREE.Vector2(c.r + bw / 2 + pt, c.y));
-    return new THREE.LatheGeometry(outerPts, 64);
-  }
-
-  function buildInnerPlasterGeometry(profile, bagWidthCm, plasterThicknessCm) {
-    if (!profile || profile.length < 2) return null;
-    const pt = plasterThicknessCm / 100;
-    const bw = bagWidthCm / 100;
-    const innerPts = profile.map(c => new THREE.Vector2(Math.max(0.01, c.r - bw / 2 - pt), c.y));
-    return new THREE.LatheGeometry(innerPts, 64);
-  }
-
   // ─── Shared ground terrain ───────────────────────────────────────────────
   function buildTerrainGeometry(extent) {
     const size = Math.max(20, extent);
@@ -1907,8 +2034,8 @@ const SuperAdobe = (() => {
     defaultRise,
     clampRise,
     HEAD_SHAPES,
-    buildPlasterGeometry,
-    buildInnerPlasterGeometry,
+    buildPlasterSkins,
+    buildEntrancePlaster,
     buildTerrainGeometry,
     buildFoundationGeometry,
   };

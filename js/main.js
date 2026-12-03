@@ -130,6 +130,7 @@
   const wireMat = new THREE.LineBasicMaterial({ color: 0x1c1c1e });
   const plasterOuterMat = new THREE.MeshStandardMaterial({ color: 0xd4c5a0, roughness: 0.9, transparent: true, opacity: 0.9, side: THREE.FrontSide });
   const plasterInnerMat = new THREE.MeshStandardMaterial({ color: 0xe8dfc0, roughness: 0.95, side: THREE.BackSide });
+  const plasterWallMat = new THREE.MeshStandardMaterial({ color: 0xd4c5a0, roughness: 0.9, side: THREE.DoubleSide });
   const terrainMat = new THREE.MeshStandardMaterial({ color: 0x3d5a2e, roughness: 0.95, metalness: 0 });
   const foundMat = new THREE.MeshStandardMaterial({ color: 0x6b5a3e, roughness: 0.9 });
   const selectMat = new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.5, side: THREE.DoubleSide });
@@ -377,11 +378,21 @@
         }
       }
 
-      // Plaster shells
-      const outerGeom = SuperAdobe.buildPlasterGeometry(profile, bw, 3);
-      if (outerGeom) { const m = new THREE.Mesh(outerGeom, plasterOuterMat); m.castShadow = true; plasterGroup.add(m); }
-      const innerGeom = SuperAdobe.buildInnerPlasterGeometry(profile, bw, 3);
-      if (innerGeom) plasterGroup.add(new THREE.Mesh(innerGeom, plasterInnerMat));
+      // Plaster (3 cm): skins of the same trimmed surface as the Layout shell,
+      // so doors, windows and neighbour seams stay open and the outer skin
+      // follows the eyebrows; the doorway extension is plastered too.
+      // Built only while the Plaster layer is on (it is a fine mesh).
+      const skins = layerVisible.plaster ? SuperAdobe.buildPlasterSkins(s, others, 3) : { reveals: [] };
+      if (skins.outer) { const m = new THREE.Mesh(skins.outer, plasterOuterMat); m.castShadow = true; plasterGroup.add(m); }
+      if (skins.inner) plasterGroup.add(new THREE.Mesh(skins.inner, plasterInnerMat));
+      skins.reveals.forEach(r => plasterGroup.add(new THREE.Mesh(r, plasterWallMat)));
+      if (layerVisible.plaster && s.type === 'dome' && SuperAdobe.entranceType(s) !== 'none') {
+        openings.filter(o => o.kind === 'door').forEach(d => {
+          SuperAdobe.buildEntrancePlaster(SuperAdobe.entranceOptsFor(s, d), 3).forEach(g => {
+            const m = new THREE.Mesh(g, plasterWallMat); m.castShadow = true; plasterGroup.add(m);
+          });
+        });
+      }
     }
 
     if (s.type === 'vault') {
@@ -572,6 +583,8 @@
       if (name === 'wire' && wireGroup) wireGroup.visible = on;
       if (name === 'plaster' && plasterGroup) plasterGroup.visible = on;
     });
+    // The plaster mesh is only built while visible: build it now.
+    if (name === 'plaster' && on && _lastStructures.length) buildComplex(_lastStructures, _lastOpts);
   }
   document.getElementById('layer-bags').addEventListener('change', e => applyLayer('bags', e.target.checked));
   document.getElementById('layer-wire').addEventListener('change', e => applyLayer('wire', e.target.checked));
