@@ -33,7 +33,8 @@
       doorArcHeight: 0.4,          // m, rise of arc / pointed / catenary heads
       archRings: 2,                // courses carried over the arch form (woven coils)
       eyebrows: false,             // raised hood coil over each opening
-      corridor: true,        // entrance hall guided by a deep door mold
+      corridor: true,        // derived: entrance !== 'none'
+      entrance: 'vault',     // doorway extension: none | arms | stepped | flat | vault
       corridorLen: 1.2,      // m
       buttress: false,       // §3.6.8–9 extra sack wall to 50 cm over springline
       x: 0,
@@ -128,10 +129,17 @@
   bindStepper('doors', 0, 4);
   bindStepper('windows', 0, 4);
 
-  document.getElementById('chk-corridor').addEventListener('change', e => {
-    selected().corridor = e.target.checked;
-    document.getElementById('row-corrlen').style.display = e.target.checked ? '' : 'none';
-    update();
+  // Doorway extension type (none / side arms / stepped / flat porch / vault)
+  document.querySelectorAll('#entrance-type .radio-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const s = selected();
+      s.entrance = card.dataset.entrance;
+      s.corridor = s.entrance !== 'none';
+      document.querySelectorAll('#entrance-type .radio-card').forEach(c =>
+        c.classList.toggle('active', c === card));
+      document.getElementById('row-corrlen').style.display = s.corridor ? '' : 'none';
+      update();
+    });
   });
 
   document.getElementById('chk-buttress').addEventListener('change', e => {
@@ -235,7 +243,7 @@
       bagWidthCm: s.bagWidthCm,
       courseHeightCm: s.courseHeightCm,
       doors: 0,     // domes after the first need no door; user adds one if wanted
-      corridor: false,
+      corridor: false, entrance: 'none',
       rotDeg: 180,  // face back toward the previous dome by default
     });
     structures.push(n);
@@ -262,7 +270,7 @@
       skylightRadius: Math.max(0.1, Math.min(0.35, apse.baseRadius * 0.3)),
       bagWidthCm: s.bagWidthCm,
       courseHeightCm: s.courseHeightCm,
-      doors: 0, windows: 1, corridor: false,
+      doors: 0, windows: 1, corridor: false, entrance: 'none',
       x: Math.round((s.x + Math.cos(worldAng) * apse.dist) * 4) / 4,
       z: Math.round((s.z + Math.sin(worldAng) * apse.dist) * 4) / 4,
       rotDeg: s.rotDeg,
@@ -341,8 +349,10 @@
     setVal('s-rot', 'n-rot', s.rotDeg);
     document.getElementById('val-doors').textContent = s.doors;
     document.getElementById('val-windows').textContent = s.windows;
-    document.getElementById('chk-corridor').checked = !!s.corridor;
-    document.getElementById('row-corrlen').style.display = s.corridor ? '' : 'none';
+    const ent = SuperAdobe.entranceType(s);
+    document.querySelectorAll('#entrance-type .radio-card').forEach(c =>
+      c.classList.toggle('active', c.dataset.entrance === ent));
+    document.getElementById('row-corrlen').style.display = ent !== 'none' ? '' : 'none';
     document.getElementById('chk-closedtop').checked = !!s.closedTop;
     document.getElementById('chk-buttress').checked = !!s.buttress;
     const hs = s.doorHeadShape || 'semicircle';
@@ -635,6 +645,13 @@
       openings: (selected().type === 'dome' || selected().type === 'cylinder') && selected().profile.length
         ? SuperAdobe.computeOpenings(selected(), selected().profile[selected().profile.length - 1].y) : [],
       closedTop: !!selected().closedTop,
+      entranceOpts: (() => {
+        const s = selected();
+        if (s.type !== 'dome' || !s.profile.length || SuperAdobe.entranceType(s) === 'none') return null;
+        const door = SuperAdobe.computeOpenings(s, s.profile[s.profile.length - 1].y).find(o => o.kind === 'door');
+        return door && Math.abs(door.angle - SuperAdobe.computeOpenings(s, s.profile[s.profile.length - 1].y)[0].angle) < 1e-9
+          ? SuperAdobe.entranceOptsFor(s, door) : null;
+      })(),
     });
 
     drawDoorPreview();
@@ -664,7 +681,7 @@
       ['Floor area (all)', r.floorAreaM2, 'm²'],
       r.framesCount > 0 ? ['Opening forms / bucks', r.framesCount, 'frames'] : null,
       r.frameTimberM > 0 ? ['Frame timber (jambs + head + sill)', r.frameTimberM, 'm'] : null,
-      r.topConcreteM3 > 0 ? ['Top ring / cap (concrete)', r.topConcreteM3, 'm³'] : null,
+      r.topConcreteM3 > 0 ? ['Concrete (top ring / cap, porch slab)', r.topConcreteM3, 'm³'] : null,
       r.skylights > 0 ? ['Skylight domes', r.skylights, 'pcs'] : null,
     ].filter(Boolean);
     tbody.innerHTML = rows.map(([label, val, unit]) =>
@@ -745,7 +762,7 @@
     lines.push(`Inner plaster   : ${r.plasterInnerM2} m² (${r.plasterInnerKg} kg mix)`);
     lines.push(`Floor area      : ${r.floorAreaM2} m²`);
     if (r.framesCount) lines.push(`Opening forms   : ${r.framesCount} frames, ${r.frameTimberM} m timber`);
-    if (r.topConcreteM3) lines.push(`Top ring / cap  : ${r.topConcreteM3} m³ concrete${r.skylights ? ', ' + r.skylights + ' skylight(s)' : ''}`);
+    if (r.topConcreteM3) lines.push(`Concrete        : ${r.topConcreteM3} m³ concrete${r.skylights ? ', ' + r.skylights + ' skylight(s)' : ''}`);
     lines.push('');
     lines.push('── TIME ESTIMATE (one crew, whole complex) ─────');
     lines.push(`Crew            : ${shared.workers} workers @ ${shared.hoursPerDay}h/day (${shared.skillLevel})`);
@@ -962,7 +979,7 @@
       const pass = g.ratio >= 1;
       const fill = Math.min(100, 100 / Math.max(0.05, g.ratio));
       const col = pass ? 'var(--accent)' : 'var(--red)';
-      const ratioTxt = g.ratio >= 99 ? 'n/a' : g.ratio.toFixed(2) + '×';
+      const ratioTxt = g.ratio === 99 ? 'n/a' : g.ratio >= 99 ? '≥ 99×' : g.ratio.toFixed(2) + '×';
       return `<div class="sim-check ${pass ? 'pass' : 'fail'}">
         <span class="sim-check-icon">${pass ? '✓' : '✗'}</span>
         <span class="sim-check-name">${g.name}</span>
@@ -970,6 +987,17 @@
         <span class="sim-check-val">${ratioTxt}</span>
       </div>`;
     }).join('');
+
+    // Doorway extension vs none — the buttressing effect on the springings.
+    const en = res.entrance;
+    if (en) {
+      const names = { none: 'no extension', arms: 'side arms', stepped: 'stepped arms', flat: 'flat-roof porch', vault: 'arched vault' };
+      const fmt = v => v >= 99 ? 'n/a' : v.toFixed(2) + '×';
+      document.getElementById('sim-global').innerHTML +=
+        `<p class="hint" style="margin-top:6px">Entrance (${names[en.type] || en.type}): springing thrust reserve ${fmt(en.thrustRatio)}` +
+        (en.type !== 'none' && en.thrustRatioNone < 99 ? ` vs ${fmt(en.thrustRatioNone)} with no extension` : '') +
+        `; head course ${fmt(en.headRatio)}. Estimates (load triangle + arch thrust), not FEA.</p>`;
+    }
 
     // Peak stresses vs thesis FEA envelope
     const b = res.bench;

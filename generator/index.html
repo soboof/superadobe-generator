@@ -453,11 +453,19 @@
           <label>Door Head Preview <span class="unit" id="lbl-doorpreview">drag the crown ●</span></label>
           <div id="door-head-preview"></div>
         </div>
-        <div class="control-row">
-          <label class="chk-row"><input type="checkbox" id="chk-corridor" checked /> Entrance corridor (door hall)</label>
+        <div class="control-row" id="row-entrance">
+          <label>Doorway Extension</label>
+          <div class="radio-grid" id="entrance-type" style="margin-top:4px">
+            <label class="radio-card" data-entrance="none"><span class="rc-icon">▯</span><span>None</span></label>
+            <label class="radio-card" data-entrance="arms"><span class="rc-icon">‖</span><span>Side arms</span></label>
+            <label class="radio-card" data-entrance="stepped"><span class="rc-icon">⌸</span><span>Stepped</span></label>
+            <label class="radio-card" data-entrance="flat"><span class="rc-icon">⊓</span><span>Flat porch</span></label>
+            <label class="radio-card active" data-entrance="vault"><span class="rc-icon">∩</span><span>Arched vault</span></label>
+          </div>
+          <p class="hint" style="margin-top:4px">The extension's walls are sewn to the dome and buttress the doorway against the arch's outward thrust — compare the entrance checks in Simulation.</p>
         </div>
         <div class="control-row" id="row-corrlen">
-          <label>Corridor Length <span class="unit">m</span></label>
+          <label>Extension Length <span class="unit">m</span></label>
           <div class="slider-row">
             <input type="range" id="s-corrlen" min="0.6" max="3" step="0.1" value="1.2" />
             <input type="number" id="n-corrlen" min="0.6" max="3" step="0.1" value="1.2" class="num-input" />

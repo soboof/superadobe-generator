@@ -378,7 +378,7 @@ const SuperAdobe = (() => {
         arcHeight: archH,
         archRings: doorK,
         bagWidthCm: p.bagWidthCm,  // for the alternating door-jamb seam
-        corridor: !!p.corridor,    // jambs pass through the wall → cut the dome
+        corridor: entranceType(p) !== 'none',   // extension walls pass through → jamb notch
       });
     }
 
@@ -1290,24 +1290,46 @@ const SuperAdobe = (() => {
     return geoms;
   }
 
-  // ─── Door corridor / entrance hall (§3.6.7–3.6.8 "deep door mold") ───────
-  // The corridor is laid in FLAT HORIZONTAL COURSES, exactly like the dome
-  // bags: each course is a straight stadium-bag run on each side of the
-  // opening, protruding radially outward at the door azimuth. The head curve
-  // (flat / semicircle / arc) is realised by CORBELLING — every course above
-  // the springline the two jamb runs step inward, following the head profile,
-  // until they close at the crown. Where each course meets the dome it obeys
-  // the INTERSECTION RULE: the inner end alternates COVER (tucks into the dome
-  // wall) / BUTT (stops at the face), diagonally between the two sides and
-  // flipping every course, so the corridor and dome courses interlock.
-  // Returns an array of geometries in the structure's LOCAL frame.
+  // ─── Doorway EXTENSIONS (entrance types) ─────────────────────────────────
+  // How the doorway projects from the dome (see docs/OPENINGS-AND-TOP-RESEARCH.md
+  // §2.5 and the reference photos):
+  //   none    — the door is just the framed opening in the dome wall
+  //   arms    — two straight wing walls flanking the door, no roof
+  //   stepped — wing walls that step DOWN outward, two courses per step
+  //   flat    — side walls up to the door crown, a lintel slab and a bag course
+  //             on top (a flat-roofed porch)
+  //   vault   — side walls to the springing, then an ARCHED VAULT: arch-shaped
+  //             bags (K rings) laid side by side along the depth, resting on
+  //             the walls (the Cal-Earth entrance vault)
+  // The side walls are laid in flat courses like the dome and obey the
+  // intersection rule where they meet it (cover / butt, alternating), so they
+  // are sewn to the dome and BUTTRESS the opening — see Simulation.
+  const ENTRANCE_TYPES = ['none', 'arms', 'stepped', 'flat', 'vault'];
+  function entranceType(s) {
+    if (s && ENTRANCE_TYPES.includes(s.entrance)) return s.entrance;
+    return s && s.corridor ? 'vault' : 'none';
+  }
+
+  // Returns geometries in the structure's LOCAL frame. A geometry whose
+  // userData.kind === 'slab' is the flat porch's lintel slab (not a bag).
   function buildCorridorGeometries(opts) {
     const bw = opts.bagWidthCm / 100;
     const ch = opts.courseHeightCm / 100;
     const section = stadiumSection(bw, ch, 5);
     const geoms = [];
-    for (const { y, path } of corridorCoursePaths(opts)) {
-      const g = sweepSection(path, y, section, true);
+    for (const c of corridorCoursePaths(opts)) {
+      let g = null;
+      if (c.slab) {
+        const { x0, x1, zHalf, y0, t } = c.slab;
+        g = new THREE.BoxGeometry(Math.max(0.05, x1 - x0), t, 2 * zHalf);
+        g.translate((x0 + x1) / 2, y0 + t / 2, 0);
+        g.userData = { kind: 'slab' };
+      } else if (c.pts3) {
+        // An arch-shaped bag: width along the vault's depth (x), height radial.
+        g = sweepSection3D(c.pts3, section, true, false, { x: 1, y: 0, z: 0 });
+      } else {
+        g = sweepSection(c.path, c.y, section, true);
+      }
       if (g) geoms.push(g);
     }
     // Rotate corridor to door azimuth in the structure's local frame.
@@ -1328,25 +1350,22 @@ const SuperAdobe = (() => {
     return out;
   }
 
-  // Barbed wire for the corridor: the §3.6.6 DOUBLE strand laid astride the bag
-  // centreline in the bedding joint on top of every corridor course, exactly
-  // like the dome rings. Built from the SAME course paths as the bags, so the
-  // wire and the bags always coincide. Returns LineSegments-ready geometries.
+  // Barbed wire for the extension walls: the §3.6.6 DOUBLE strand on top of
+  // every wall course above the springing (the jamb courses below it are wired
+  // by the dome-ring bridges, so dome and wall wires are one line). Vault
+  // bags and the porch roof get none.
   function buildCorridorWireGeometries(opts) {
     const ch = opts.courseHeightCm / 100;
     const bw = opts.bagWidthCm / 100;
-    const bl = ch * 0.35;                 // barb half-size (matches the dome wire)
-    const sp = Math.min(0.05, Math.max(0.015, (bw - ch) / 4)); // strand half-separation
+    const bl = ch * 0.35;
+    const sp = Math.min(0.05, Math.max(0.015, (bw - ch) / 4));
     const doorTop = opts.doorTop;
     const geoms = [];
-    // Wire mode (ends on the dome centreline). The JAMB courses (y ≤ springline)
-    // are drawn by the dome-ring bridges instead, so only the head/lintel courses
-    // above the springline are built here.
-    for (const { y, path } of corridorCoursePaths(Object.assign({}, opts, { wireEdge: true }))) {
-      if (y <= doorTop + 1e-6) continue;
-      const wy = y + ch / 2 + 0.004;      // joint height, nudged just proud
-      for (const off of [-sp, sp]) {      // the double line
-        const pts = offsetPathXZ(path, off).map(p => new THREE.Vector3(p.x, wy, p.z));
+    for (const c of corridorCoursePaths(Object.assign({}, opts, { wireEdge: true }))) {
+      if (c.kind !== 'wall' || c.y <= doorTop + 1e-6) continue;
+      const wy = c.y + ch / 2 + 0.004;
+      for (const off of [-sp, sp]) {
+        const pts = offsetPathXZ(c.path, off).map(p => new THREE.Vector3(p.x, wy, p.z));
         const g = barbedStrand(pts, 0.2, bl);
         if (g) geoms.push(g);
       }
@@ -1355,127 +1374,151 @@ const SuperAdobe = (() => {
     return geoms;
   }
 
-  // The corridor course CENTRELINES — each entry { y, path } is one course laid
-  // at constant height y along the {x,z} samples in `path` (a straight jamb run,
-  // a corbel capstone, or a flat-head lintel rib). Both the bag meshes and the
-  // barbed wire derive from these, so they always agree.
+  // The extension's course CENTRELINES (corridor-local frame: x outward along
+  // the door axis, z across). Entries:
+  //   { y, path, kind: 'wall' | 'roof' }  — a straight run at height y
+  //   { pts3, kind: 'vault' }             — one arch-shaped vault bag
+  //   { slab, kind: 'slab' }              — the flat porch's lintel slab
+  // Bags, wire, quantities and statics all derive from these.
   function corridorCoursePaths(opts) {
     const {
       startR,          // radial start (outer face of dome wall at base)
       profile,         // dome profile → each course begins on the dome surface
-      length,          // corridor length (m)
-      doorWidth,       // interior width (m)
-      doorTop,         // springline height (m) — head curve begins here
-      headShape,       // 'flat' | 'semicircle' | 'arc'
-      arcHeight,       // m, only used for 'arc'
+      length,          // extension length (m)
+      doorWidth,       // clear width (m)
+      doorTop,         // springline height (m)
+      headShape, arcHeight,
       bagWidthCm, courseHeightCm,
-      maxY,            // optional: build only courses up to this height (Step view)
+      maxY,            // optional: build only up to this height (Step view)
     } = opts;
-
-    const hs = headShape || 'flat';
+    const type = opts.entrance || 'vault';
+    if (type === 'none') return [];
     const bw = bagWidthCm / 100;
     const ch = courseHeightCm / 100;
-    const cap = maxY != null ? maxY : Infinity;   // the door builds up with the steps
-    const Lout = startR + length;                 // outer end of the corridor (x)
-
-    // Where a course centreline at height y and lateral offset zc meets the
-    // dome SURFACE (the green junction curve). The dome is a surface of
-    // revolution of outer radius Rd(y); a point off-axis by zc sits on it at
-    // x = √(Rd² − zc²). As courses rise the dome curves in (Rd shrinks) and as
-    // the head corbels (zc shrinks), so the inner ends trace the dome curve.
-    function domeStartX(y, zc) {
-      let Rd = profile ? outerRadiusAt(profile, bw, y) : null;
-      if (Rd == null) Rd = startR;                  // above the dome → base face
-      const inside = Rd * Rd - zc * zc;
-      return inside > 0 ? Math.sqrt(inside) : Math.max(0.05, Rd - zc);
-    }
-    // Same, but the INNER dome face (radius Ri(y) = profile inner, sw=0). A
-    // COVER course runs all the way to here, spanning the whole wall thickness
-    // so the stick-out bag reaches the inside of the dome.
-    function domeInnerX(y, zc) {
-      let Ri = profile ? outerRadiusAt(profile, 0, y) : null;
-      if (Ri == null) Ri = Math.max(0.1, startR - bw);
-      const inside = Ri * Ri - zc * zc;
-      return inside > 0 ? Math.sqrt(inside) : Math.max(0.05, Ri - zc);
-    }
-    // The dome CENTRELINE crossing (radius Rc = inner + sw/2). In wire mode the
-    // head/lintel courses end here so they meet the dome ring wire (which runs on
-    // the centreline) — keeping the corridor and dome wires connected.
-    function domeCentreX(y, zc) {
-      let Rc = profile ? outerRadiusAt(profile, bw / 2, y) : null;
-      if (Rc == null) Rc = Math.max(0.1, startR - bw / 2);
-      const inside = Rc * Rc - zc * zc;
-      return inside > 0 ? Math.sqrt(inside) : Math.max(0.05, Rc - zc);
-    }
-    // Wire mode: inner ends sit on the dome centreline (so the wire connects),
-    // not on the cover/butt bag faces.
+    const cap = maxY != null ? maxY : Infinity;
+    const Lout = startR + length;
     const wireEdge = !!opts.wireEdge;
 
-    // Interior half-width of the opening at height y (null above a closed crown).
-    const headO = { width: doorWidth, springline: doorTop, headShape: hs,
-      arcHeight: clampRise(hs, doorWidth, arcHeight) };
-    headO.top = doorTop + headO.arcHeight;
-    function halfWidthAt(y) {
-      if (y <= doorTop + 1e-9) return doorWidth / 2;
-      if (hs === 'flat' || y >= headO.top - 1e-9) return null;
-      return headHalfAt(headO, y);
-    }
+    const radAt = (sw, fallback) => y => {
+      const R = profile ? outerRadiusAt(profile, sw, y) : null;
+      return R == null ? fallback : R;
+    };
+    const crossX = (Rf, y, zc) => {
+      const Rd = Rf(y), inside = Rd * Rd - zc * zc;
+      return inside > 0 ? Math.sqrt(inside) : Math.max(0.05, Rd - zc);
+    };
+    const domeStartX = (y, zc) => crossX(radAt(bw, startR), y, zc);                       // outer face
+    const domeInnerX = (y, zc) => crossX(radAt(0, Math.max(0.1, startR - bw)), y, zc);    // inner face
+    const domeCentreX = (y, zc) => crossX(radAt(bw / 2, Math.max(0.1, startR - bw / 2)), y, zc);
 
-    const topY = headO.top;
+    // The head the extension is built around (a flat door head under a vault
+    // gets a semicircular vault).
+    const hs = (type === 'vault' && (headShape || 'flat') === 'flat') ? 'semicircle' : (headShape || 'flat');
+    const headO = { width: doorWidth, springline: doorTop, headShape: hs,
+      arcHeight: clampRise(hs, doorWidth, hs === 'semicircle' ? null : arcHeight) };
+    headO.top = doorTop + headO.arcHeight;
+
+    const wallTop = type === 'flat' ? Math.max(doorTop, headO.top) : doorTop;
+    const zc = doorWidth / 2 + bw / 2;               // wall centreline offset
+    const nJ = Math.max(1, Math.floor((wallTop - ch / 2) / ch + 1e-6) + 1);
+    const nSteps = Math.ceil(nJ / 2);
+    const outX = ci => type === 'stepped'
+      ? startR + Math.max(bw, length * (1 - Math.floor(ci / 2) / nSteps))
+      : Lout;
 
     const courses = [];
-
-    // Stack the corridor courses bottom → top (only up to the step height).
     let ci = 0;
-    for (let y = ch / 2; y <= topY + 1e-6; y += ch, ci++) {
+    for (let y = ch / 2; y <= wallTop + 1e-6; y += ch, ci++) {
       if (y > cap + 1e-6) break;
-      const hw = halfWidthAt(y);
-      if (hw === null) continue;
-
-      if (hw + bw / 2 <= bw * 0.55) {
-        // Corbel closed: a single capstone course across the centreline,
-        // starting on the dome (surface for bags, centreline for the wire).
-        const cx = wireEdge ? domeCentreX(y, 0) : domeStartX(y, 0);
-        courses.push({ y, path: [{ x: cx, z: 0 }, { x: Lout, z: 0 }] });
-        continue;
-      }
-
-      const zc = hw + bw / 2;   // jamb bag centreline
-      const isJamb = y <= doorTop + 1e-6;   // straight side (below the head)
+      const xo = outX(ci);
+      const isJamb = y <= doorTop + 1e-6;
       for (const side of [-1, 1]) {
-        // Diagonal alternation (+z side covers on odd courses, −z on even),
-        // complementary to the dome's opening edges. In the straight jamb a
-        // COVER course runs the whole wall thickness to the INNER dome face
-        // (the stick-out bag), a BUTT course stops on the outer face. The head
-        // courses just begin on the dome surface (they form the arch).
+        // Intersection rule with the dome (diagonal alternation, flips every
+        // course): COVER runs through the wall to the inner face, BUTT stops on
+        // the outer face. Wire mode ends on the dome centreline.
         const covers = side > 0 ? (ci % 2 === 1) : (ci % 2 === 0);
-        const xInner = wireEdge
-          ? domeCentreX(y, zc)                   // wire meets the dome ring centreline
-          : isJamb
-            ? (covers ? domeInnerX(y, zc) : domeStartX(y, zc))
-            : domeStartX(y, zc);
-        courses.push({ y, path: [{ x: xInner, z: side * zc }, { x: Lout, z: side * zc }] });
+        const xIn = wireEdge ? domeCentreX(y, zc)
+          : (isJamb && covers) ? domeInnerX(y, zc) : domeStartX(y, zc);
+        if (xo <= xIn + bw * 0.25) continue;
+        courses.push({ y, path: [{ x: xIn, z: side * zc }, { x: xo, z: side * zc }], kind: 'wall', ci, outX: xo });
       }
     }
 
-    // Flat head: a lintel of horizontal bag runs spanning the opening, laid
-    // across the corridor just above the springline (a flat-roofed door). The
-    // inner rib begins on the dome surface at the lintel height.
-    if (hs === 'flat' && doorTop + ch / 2 <= cap + 1e-6) {
-      const span = doorWidth / 2 + bw / 2;
-      const lintelY = doorTop + ch / 2;
-      const inX = wireEdge ? domeCentreX(lintelY, span) : domeStartX(lintelY, span);
-      const ribs = Math.max(2, Math.round((Lout - inX) / ch));
-      for (let r = 0; r < ribs; r++) {
-        const xc = inX + (r + 0.5) * ((Lout - inX) / ribs);
-        const segs = 4;
-        const path = [];
-        for (let k = 0; k <= segs; k++) path.push({ x: xc, z: -span + (k / segs) * 2 * span });
-        courses.push({ y: lintelY, path });
+    if (type === 'flat') {
+      // Lintel slab across the walls, then a bag course on it along the axis.
+      const t = 0.1, zHalf = zc + bw / 2, y0 = wallTop + ch / 2;
+      if (y0 <= cap + 1e-6) {
+        const x0 = domeStartX(y0, zHalf * 0.6);
+        courses.push({ slab: { x0, x1: Lout, zHalf, y0, t }, kind: 'slab' });
+        const yr = y0 + t + ch / 2;
+        if (yr <= cap + ch + 1e-6) {
+          const n = Math.max(2, Math.round((2 * zHalf) / bw));
+          for (let k = 0; k < n; k++) {
+            const z = -zHalf + (k + 0.5) * (2 * zHalf / n);
+            courses.push({ y: yr, path: [{ x: domeStartX(yr, Math.abs(z)), z }, { x: Lout, z }], kind: 'roof' });
+          }
+        }
       }
     }
 
+    if (type === 'vault' && !wireEdge) {
+      // Arch bags: K concentric rings (extrados offsets) per slice, one slice
+      // per bag width along the depth, standing on the side walls.
+      const K = Math.max(1, Math.min(3, Math.round(opts.archRings || 2)));
+      const x0 = domeStartX(doorTop, zc);
+      const nS = Math.max(1, Math.round((Lout - x0) / bw));
+      for (let k = 0; k < K; k++) {
+        const d = (k + 0.5) * ch;
+        if (doorTop + d > cap + 1e-6) break;          // Step view: not yet laid
+        const curve = offsetPoly(outlinePoly(headO, doorTop - 0.3), d).filter(p => p[1] >= doorTop - 1e-6);
+        if (curve.length < 2) continue;
+        for (let j = 0; j < nS; j++) {
+          const xc = x0 + (j + 0.5) * (Lout - x0) / nS;
+          courses.push({ pts3: curve.map(([s, yy]) => ({ x: xc, y: yy, z: s })), kind: 'vault' });
+        }
+      }
+    }
     return courses;
+  }
+
+  // Quantities of a doorway extension, measured on the very course paths the
+  // 3-D model is built from: sack metres, runs (cuts), double-wire metres,
+  // fill (m³), slab concrete (m³) and the earth mass (kg, for statics).
+  function entranceQuantities(opts, density) {
+    const bw = opts.bagWidthCm / 100, ch = opts.courseHeightCm / 100;
+    const A = (bw >= ch) ? (bw - ch) * ch + Math.PI * (ch / 2) ** 2 : (Math.PI / 4) * bw * ch;
+    const q = { bagM: 0, runs: 0, wireM: 0, fillM3: 0, slabM3: 0, massKg: 0, wallMassKg: 0, roofMassKg: 0 };
+    const len = pts => { let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i].x - pts[i - 1].x, (pts[i].y || 0) - (pts[i - 1].y || 0), pts[i].z - pts[i - 1].z); return L; };
+    for (const c of corridorCoursePaths(Object.assign({}, opts, { maxY: null }))) {
+      if (c.slab) { q.slabM3 += (c.slab.x1 - c.slab.x0) * 2 * c.slab.zHalf * c.slab.t; continue; }
+      const L = c.pts3 ? len(c.pts3) : len(c.path);
+      q.bagM += L; q.runs += 1;
+      if (c.kind === 'wall') { q.wireM += 2 * L; q.wallMassKg += A * L * (density || 1800); }
+      else q.roofMassKg += A * L * (density || 1800);
+    }
+    q.fillM3 = A * q.bagM;
+    q.massKg = q.wallMassKg + q.roofMassKg + q.slabM3 * 2300;
+    return q;
+  }
+
+  // Corridor options for an opening of structure s (shared by the 3-D view,
+  // the calculator and the simulation so they all see the same extension).
+  function entranceOptsFor(s, d) {
+    const prof = s.profile || [];
+    const bwM = (s.bagWidthCm || 50) / 100;
+    return {
+      entrance: entranceType(s),
+      angle: d.angle,
+      startR: (prof[0] ? prof[0].inner : s.diameter / 2) + bwM,
+      profile: prof,
+      length: s.corridorLen || 1.2,
+      doorWidth: d.width,
+      doorTop: d.springline != null ? d.springline : d.top,
+      headShape: d.headShape || 'flat',
+      arcHeight: d.arcHeight || 0,
+      archRings: d.archRings || s.archRings || 2,
+      bagWidthCm: s.bagWidthCm, courseHeightCm: s.courseHeightCm,
+    };
   }
 
   // ─── Door collision check: a door must not open into another dome ─────────
@@ -1515,7 +1558,7 @@ const SuperAdobe = (() => {
   // over the opening while its flat faces stay radial). `capEnds` closes the
   // two ends; `closed` instead joins the last ring back to the first (a loop,
   // e.g. a round window frame). Returns a BufferGeometry or null.
-  function sweepSection3D(pts, section, capEnds, closed) {
+  function sweepSection3D(pts, section, capEnds, closed, fixedU) {
     const n = pts.length;
     if (n < 2) return null;
     const M = section.length;
@@ -1530,7 +1573,8 @@ const SuperAdobe = (() => {
                             pts[Math.min(n - 1, i + 1)].z - pts[Math.max(0, i - 1)].z);
       if (T.lengthSq() < 1e-12) T.set(0, 1, 0);
       T.normalize();
-      const U = new THREE.Vector3(p.x, 0, p.z);        // horizontal radial (width)
+      const U = fixedU ? new THREE.Vector3(fixedU.x, fixedU.y, fixedU.z)
+                       : new THREE.Vector3(p.x, 0, p.z);        // horizontal radial (width)
       if (U.lengthSq() < 1e-12) U.set(1, 0, 0);
       U.addScaledVector(T, -U.dot(T));                 // orthogonalise to the tangent
       if (U.lengthSq() < 1e-9) { U.set(1, 0, 0); U.addScaledVector(T, -U.dot(T)); }
@@ -1850,6 +1894,11 @@ const SuperAdobe = (() => {
     barbedStrand,
     buildCorridorGeometries,
     buildCorridorWireGeometries,
+    corridorCoursePaths,
+    entranceQuantities,
+    entranceOptsFor,
+    entranceType,
+    ENTRANCE_TYPES,
     buildOpeningHeadBag,
     buildOpeningRings,
     buildOpeningFrame,

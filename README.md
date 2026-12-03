@@ -158,8 +158,25 @@ outside any opening (`sliceSpans`). Both stages consume it:
   over the crown, the frame head/sill and the round-window rings are shown, and the top closure is
   drawn above the last ring.
 
-- **Door corridor (§3.6.7).** Optional entrance hall guided by a deep door mold: stadium-bag
-  jambs + a corbelled head following the chosen head shape. `buildCorridorGeometries`.
+- **Doorway extension (`entrance`, `corridorCoursePaths`).** Choose how the doorway projects:
+  **None** · **Side arms** (two straight wing walls, no roof) · **Stepped arms** (wing walls stepping
+  down outward, two courses per step) · **Flat porch** (side walls to the door crown, a 10 cm lintel
+  slab and a bag course on top) · **Arched vault** (side walls to the springing, then arch-shaped
+  bags laid side by side along the depth, *Arch Coils* rings thick). The side walls are laid in
+  flat courses and obey the intersection rule with the dome (cover/butt, alternating), so they are
+  sewn to it; their wire joins the dome ring wire. Quantities are measured on the same course paths
+  (`entranceQuantities`), so sack, wire, fill and slab concrete always match the model.
+
+- **Entrance statics (Simulation, estimates — not FEA).** The thesis FEA puts the peak tensile
+  stress in the course over the main entrance (a simply-supported beam). Two checks are added:
+  *Entrance head (beam)* — load triangle above the opening, M = W·L/6, reduced by the arch action of
+  the head (κ = 1/(1 + 4·rise/span), catenary ×0.6, flat κ = 1), carried by bag + double wire (a
+  flat porch over a flat door counts its slab as a reinforced lintel); and *Arch springing thrust* —
+  H ≈ W·span/(8·rise) pushing the jambs apart, resisted by the wall band beside each jamb **plus the
+  extension's side walls acting as buttresses** (a vault adds its own thrust). The panel compares
+  the result with "no extension". The extension's weight and footprint also enter the global
+  sliding / overturning checks. Typical Ø 5 m dome, 0.9 m semicircular door: springing reserve
+  4.2× with no extension → 15× stepped, 18× side arms, 23× flat porch, 11× vault.
 
 - **No-door default.** Only the first dome gets a door; domes added after it default to none.
 

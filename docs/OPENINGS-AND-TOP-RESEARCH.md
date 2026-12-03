@@ -84,6 +84,18 @@ Colombia, China) agree on a handful of things:
   edges and sloping sills [5]. The engine therefore makes the eyebrow an **optional extra
   coil** following the outer arch coil, standing half a bag proud of the wall.
 
+### 2.5 Doorway extensions
+The photos show five ways the doorway is carried out of the dome: nothing at all (the framed
+opening only); two straight **side arms** (wing walls) with no roof; **stepped arms** that drop
+course by course outward; a **flat-roofed porch** (posts/side walls, a header beam or slab and bags
+on top); and an **arched entrance vault** whose arch-shaped bags stand on the side walls. Builders
+use wing walls and door halls as buttresses: an opening interrupts the hoop ring exactly where an
+arched head pushes its springings apart, and walls sewn to the dome at the jambs take that thrust
+(thesis §3.6.7–3.6.9: wider openings need a lintel or buttress; corridors/apses buttress the dome).
+The thesis FEA also places the peak tension in the course over the entrance, behaving as a
+simply-supported beam, which a frame halves. The engine models both effects as estimates
+(Simulation: *Entrance head*, *Arch springing thrust*).
+
 ## 3. The top of the dome
 - The rings shrink until the last ring's inside is small enough for a **skylight/oculus**
   [8][9]. Our profile already stops at the last ring that still rests on the one below
@@ -108,7 +120,7 @@ Colombia, China) agree on a handful of things:
 | Spandrel courses | courses beside the arch rings are cut where they meet the outer arch coil (butt); the first course over the crown humps gently (eyebrow) |
 | Round (bull's-eye) windows | closed concentric ring coils around a round form; courses cut to the ring |
 | Eyebrow hoods | optional coil over each arch/ring, half a bag proud |
-| Door projection | existing entrance corridor (corbelled head, intersection-rule jambs) |
+| Doorway extension | none / side arms / stepped arms / flat porch / arched vault, walls sewn to the dome; quantities from the same course paths; buttressing effect in Simulation |
 | Top | open: concrete compression ring + skylight dome; closed: spiral closing coil + cap — `buildTopClosure`; included in materials |
 | Quantities | true coil length (arch rise included), frames count & timber, top ring/cap volume |
 

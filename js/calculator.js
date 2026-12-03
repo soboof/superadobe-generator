@@ -99,30 +99,30 @@ const Calculator = (() => {
       floorAreaM2 = Math.PI * innerR ** 2;
     }
 
-    // ── Entrance corridor (door hall, §3.6.7-3.6.8) ───────────────────────
-    if (type === 'dome' && params.corridor && doors > 0) {
-      const corrLen = params.corridorLen || 1.2;
-      const w = doorWidthCm / 100;
-      // Walls to the arch springline = threshold courses (§3.6.7 mold at
-      // 0.2–0.6 m) + the ideal 1.8 m clear height.
-      const wallH = Math.ceil(0.2 / ch) * ch + 1.8;
-      const wallCourses = Math.ceil(wallH / ch);
-      // Head ring of each corridor slice: half-ellipse through the springings
-      // and the crown of the chosen head shape (semicircle → π·r exactly).
-      const hs = params.doorHeadShape || 'semicircle';
-      const rise = (typeof SuperAdobe !== 'undefined')
-        ? SuperAdobe.clampRise(hs, Math.min(1.5, w), params.doorArcHeight) : w / 2;
-      const ea = w / 2 + bw / 2, eb = (hs === 'flat' ? 0 : rise) + bw / 2;
-      const archArc = hs === 'flat' ? w + bw : Math.PI * Math.sqrt((ea * ea + eb * eb) / 2);
-      const archSlices = Math.ceil(corrLen / bw);
-      const corrBagLen = doors * (2 * wallCourses * corrLen + archSlices * archArc);
-      totalBagCount += doors * (2 * wallCourses + archSlices);   // one cut per run
-      totalBagLengthM += corrBagLen;
-      totalWireM += doors * 2 /*sides*/ * 2 /*double line*/ * wallCourses * corrLen;
-      totalFillM3 += bagSectionArea * corrBagLen;
-      surfaceAreaOuterM2 += doors * corrLen * (2 * wallH + archArc);
-      surfaceAreaInnerM2 += doors * corrLen * (2 * wallH + Math.PI * w / 2);
-      floorAreaM2 += doors * corrLen * w;
+    // ── Doorway extension (side arms / stepped / flat porch / vault) ───────
+    // Measured on the very course paths the 3-D model is built from
+    // (SuperAdobe.entranceQuantities): sack, cuts, double wire, fill, the flat
+    // porch's slab; plaster ≈ both faces of the walls + the roof/vault soffit.
+    let entranceSlabM3 = 0;
+    const entType = (typeof SuperAdobe !== 'undefined') ? SuperAdobe.entranceType(params) : 'none';
+    if (type === 'dome' && entType !== 'none' && doors > 0 && profile && profile.length) {
+      const H = profile[profile.length - 1].y;
+      SuperAdobe.computeOpenings(params, H).filter(o => o.kind === 'door').forEach(d => {
+        const q = SuperAdobe.entranceQuantities(SuperAdobe.entranceOptsFor(params, d), 1800);
+        totalBagCount += q.runs;
+        totalBagLengthM += q.bagM;
+        totalWireM += q.wireM;
+        totalFillM3 += q.fillM3;
+        entranceSlabM3 += q.slabM3;
+        const L = params.corridorLen || 1.2;
+        const wallH = (d.springline || 1.8) + (entType === 'flat' ? (d.arcHeight || 0) : 0);
+        const wallFace = entType === 'stepped' ? 0.5 : 1;     // stepped walls ≈ half the area
+        const soffit = entType === 'vault' ? Math.PI * (d.width / 2 + bw / 2) * L
+                     : entType === 'flat' ? (d.width + 2 * bw) * L : 0;
+        surfaceAreaOuterM2 += 2 * 2 * L * wallH * wallFace + soffit;
+        surfaceAreaInnerM2 += 0;
+        if (entType === 'flat' || entType === 'vault') floorAreaM2 += L * d.width;
+      });
     }
 
     // ── Top closure (docs/OPENINGS-AND-TOP-RESEARCH.md §3) ──────────────
@@ -302,7 +302,7 @@ const Calculator = (() => {
       frameTimberM: parseFloat(frameTimberM.toFixed(1)),
 
       // Top closure
-      topConcreteM3: parseFloat(topConcreteM3.toFixed(3)),
+      topConcreteM3: parseFloat((topConcreteM3 + entranceSlabM3).toFixed(3)),
       skylights,
 
       // Eco

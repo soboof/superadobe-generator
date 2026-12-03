@@ -23,6 +23,7 @@ const LayerPlan = (() => {
       selectedCourse, // null = all
       openings,       // optional: SuperAdobe.computeOpenings(...) of this structure
       closedTop,      // dome top: true = spiral coil + cap, false = oculus ring
+      entranceOpts,   // optional: SuperAdobe.entranceOptsFor(...) of the door on the section axis
     } = params;
     const ops = (type === 'dome' || type === 'cylinder') && openings ? openings : [];
     const axis = ops.length ? ops[0].angle : 0;          // section plane azimuth
@@ -46,7 +47,8 @@ const LayerPlan = (() => {
 
     // Padding + scale
     const pad = 24;
-    const scaleX = (W / 2 - pad) / (maxR + bw);
+    const extReach = entranceOpts && entranceOpts.entrance !== 'none' ? (entranceOpts.length || 0) : 0;
+    const scaleX = (W / 2 - pad) / (maxR + bw + extReach);
     const scaleY = (H - pad * 2 - 20) / (maxY + ch);
     const scale = Math.min(scaleX, scaleY);
 
@@ -205,6 +207,38 @@ const LayerPlan = (() => {
               ctx.fillRect(xc - bw / 2 * scale, ty(b), bw * scale, (b - a) * scale);
             });
           });
+      });
+    }
+
+    // ── Doorway extension (right half = door side) ────────────────────────
+    // Its side walls stand beside the section plane: drawn as a light
+    // elevation. The vault bags / porch roof cross the plane: drawn as cut.
+    if (hasSA && entranceOpts && entranceOpts.entrance !== 'none') {
+      const paths = SuperAdobe.corridorCoursePaths(entranceOpts);
+      paths.forEach(p => {
+        if (p.kind === 'wall' && p.path[0].z > 0) {
+          ctx.fillStyle = 'rgba(200,155,80,0.28)';
+          ctx.strokeStyle = 'rgba(255,200,100,0.35)';
+          const x0 = tx(p.path[0].x), x1 = tx(p.outX);
+          ctx.beginPath();
+          ctx.roundRect(x0, ty(p.y + ch / 2), Math.max(1, x1 - x0), ch * scale, ch * scale / 2);
+          ctx.fill(); ctx.stroke();
+        } else if (p.kind === 'slab') {
+          ctx.fillStyle = 'rgba(169,164,154,0.9)';
+          ctx.fillRect(tx(p.slab.x0), ty(p.slab.y0 + p.slab.t), (p.slab.x1 - p.slab.x0) * scale, p.slab.t * scale);
+        } else if (p.kind === 'roof' && Math.abs(p.path[0].z) < bw) {
+          ctx.fillStyle = 'rgba(200,155,80,0.85)';
+          const x0 = tx(p.path[0].x), x1 = tx(p.path[1].x);
+          ctx.beginPath(); ctx.roundRect(x0, ty(p.y + ch / 2), x1 - x0, ch * scale, ch * scale / 2); ctx.fill();
+        } else if (p.kind === 'vault') {
+          // crown of this arch bag, cut by the section plane
+          const top = p.pts3.reduce((m, q) => q.y > m.y ? q : m, p.pts3[0]);
+          ctx.fillStyle = 'rgba(200,155,80,0.85)';
+          ctx.strokeStyle = 'rgba(255,200,100,0.45)';
+          ctx.beginPath();
+          ctx.roundRect(tx(top.x) - bw / 2 * scale, ty(top.y + ch / 2), bw * scale, ch * scale, ch * scale / 2);
+          ctx.fill(); ctx.stroke();
+        }
       });
     }
 

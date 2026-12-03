@@ -266,6 +266,71 @@ const Simulation = (() => {
     }
     peak.deflect = shorten;                              // m
 
+    // ── Entrance: head course + arch springing + doorway extension ──────────
+    // The thesis FEA (ch.7) finds the peak tensile stress in the course over
+    // the main entrance, behaving like a simply-supported beam, and a door
+    // frame halves it. Two engineering estimates (not FEA):
+    //  • HEAD: the wall above the opening loads the head within a 60° load
+    //    triangle (masonry arching). M = W·L/6. An arched head turns most of it
+    //    into compression — residual bending factor κ = 1/(1 + 4·rise/span)
+    //    (catenary ×0.6, flat κ = 1) — and its coils deepen the section. The
+    //    tension T = κ·M / (0.9·depth) is carried by the bag + double wire.
+    //  • SPRINGING THRUST: an arch pushes its springings apart with
+    //    H ≈ W·span / (8·rise). The opening interrupts the hoop ring, so this is
+    //    resisted by friction/cohesion of the wall band beside each jamb — and by
+    //    the extension's side walls, which are sewn to the dome (intersection
+    //    rule) and act as BUTTRESSES. A vault adds its own thrust.
+    // The extension's weight and footprint also join the global checks.
+    const entrance = entranceStatics();
+    function entranceStatics() {
+      if (typeof SuperAdobe === 'undefined' || s.type !== 'dome') return null;
+      const door = SuperAdobe.computeOpenings(s, H).find(o => o.kind === 'door');
+      if (!door) return null;
+      const type = SuperAdobe.entranceType(s);
+      const span = door.width, L0 = span + w;
+      const sl = door.springline != null ? door.springline : door.top;
+      const hT = Math.max(hs, Math.min(0.866 * L0, H - door.top));
+      const Wh = den * G * w * (L0 * hT / 2);                         // N, load triangle
+      const M = Wh * L0 / 6;
+      const flat = door.headShape === 'flat';
+      const rise = Math.max(0.02, door.arcHeight || 0);
+      let kappa = flat ? 1 : 1 / (1 + 4 * rise / span);
+      if (door.headShape === 'catenary') kappa *= 0.6;
+      const depth = hs * (flat ? 1 : Math.max(1, door.archRings || 1));
+      const Thead = kappa * M / (0.9 * depth);
+      const wireStrand = 4000;                                        // N, barbed-wire break load (typ. 4 kN)
+      const Tcap = mat.tbag * 2 * (w + hs) / mat.gammaBag + 2 * wireStrand / mat.gammaWire;
+      let headRatio = Thead > 1e-6 ? Tcap / Thead : 99;
+      // A flat porch over a flat door: its slab IS a reinforced lintel over the
+      // opening (assumed 10 cm, 2 Ø10 bars, fy 400 MPa → Mcap = 0.87·fy·As·0.9·d).
+      if (flat && type === 'flat') {
+        const Mcap = 0.87 * 400e6 * 157e-6 * 0.9 * 0.07;
+        headRatio = Math.max(headRatio, M > 1e-6 ? Mcap / M : 99);
+      }
+
+      // Springing thrust (arched heads only), per side.
+      const Hs = flat ? 0 : Wh * span / (8 * rise);
+      const band = Math.max(w, 0.6);                                  // wall band beside the jamb
+      const Wband = den * G * w * band * Math.max(hs, H - sl) * 0.6;  // dome curves in: ~60 %
+      const Rdome = mat.mu * Wband + mat.cbw * band * w / mat.gammaWire;
+      let Rext = 0, Hvault = 0, q = null;
+      if (type !== 'none') {
+        q = SuperAdobe.entranceQuantities(SuperAdobe.entranceOptsFor(s, door), den);
+        const perSide = (q.wallMassKg + q.roofMassKg + q.slabM3 * 2300) / 2 * G;
+        const foot = (s.corridorLen || 1.2) * w;                       // wall footprint per side
+        Rext = mat.mu * perSide + mat.cbw * foot / mat.gammaWire;
+        if (type === 'vault') Hvault = (q.roofMassKg * G) * span / (8 * rise) / 2;
+      }
+      const thrustRatio = Hs > 1e-6 ? (Rdome + Rext) / (Hs + Hvault) : 99;
+      const thrustRatioNone = Hs > 1e-6 ? Rdome / Hs : 99;
+      return {
+        type, headRatio, thrustRatio, thrustRatioNone,
+        Thead, Tcap, Hs, Hvault, Rdome, Rext,
+        massKg: q ? q.massKg : 0,
+        footprint: type === 'none' ? 0 : 2 * (s.corridorLen || 1.2) * w,
+      };
+    }
+
     // ── Global stability checks (thesis 6.3.1–6.3.4) ────────────────────────
     // Wind: silhouette (projected) area + drag → total horizontal force.
     let Aproj = 0, ywSum = 0;
@@ -273,8 +338,11 @@ const Simulation = (() => {
     const yWind = Aproj > 0 ? ywSum / Aproj : H / 2;
     const Fwind = load.windPressure * load.windCf * Aproj;       // N
     const baseR = R[0].RE;
-    const baseArea = TWO_PI * R[0].RC * w * R[0].frac;
-    const Wforce = totalMass * G;
+    // The doorway extension is sewn to the dome: its weight and footprint
+    // help resist sliding / overturning of the whole structure.
+    const extMass = entrance ? entrance.massKg : 0;
+    const baseArea = TWO_PI * R[0].RC * w * R[0].frac + (entrance ? entrance.footprint : 0);
+    const Wforce = (totalMass + extMass) * G;
 
     const Mstab = Wforce * baseR;
     const Mover = Fwind * yWind * F.gq;
@@ -285,6 +353,10 @@ const Simulation = (() => {
       windOverturn: { name: 'Wind roll-over', ratio: Mover > 1e-6 ? Mstab / Mover : 99, demand: Mover, capacity: Mstab, unit: 'kN·m', scale: 1e-3 },
       windSlide:    { name: 'Wind sliding',   ratio: Fwind > 1e-6 ? (mat.cbw * baseArea + Wforce * mat.mu) / Fwind : 99, demand: Fwind, capacity: mat.cbw * baseArea + Wforce * mat.mu, unit: 'kN', scale: 1e-3 },
       ground:       { name: 'Ground bearing', ratio: sigGround > 1e-6 ? load.groundBearing / sigGround : 99, demand: sigGround, capacity: load.groundBearing, unit: 'kPa', scale: 1e-3 },
+      ...(entrance ? {
+        entranceHead: { name: 'Entrance head (beam)', ratio: entrance.headRatio, demand: entrance.Thead, capacity: entrance.Tcap, unit: 'kN', scale: 1e-3 },
+        springThrust: { name: 'Arch springing thrust', ratio: entrance.thrustRatio, demand: entrance.Hs + entrance.Hvault, capacity: entrance.Rdome + entrance.Rext, unit: 'kN', scale: 1e-3 },
+      } : {}),
       buckling:     { name: 'Wall buckling',  ratio: (sigVmax * 4 * H) > 1e-6 ? (mat.E * w) / (sigVmax * 4 * H) : 99, demand: sigVmax * 4 * H, capacity: mat.E * w, unit: 'MN/m', scale: 1e-6 },
     };
 
@@ -334,7 +406,7 @@ const Simulation = (() => {
     return {
       ok: true, type: s.type, name: s.name,
       geom: { H, rb, rr, a, w, hs, nRings: n, totalMass, Aproj, baseR, yCg, Asec },
-      rings, peak, global, seismic, thermal, bench,
+      rings, peak, global, seismic, thermal, bench, entrance,
       verdict, verdictClass, overallUtil, minGlobal,
       env,
     };

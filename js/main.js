@@ -283,13 +283,18 @@
           // dome and corridor wires are ONE connected line through the layer
           // (broken only at windows and the open corridor mouth). Jamb region only.
           let bridges = null;
-          if (s.type === 'dome' && s.corridor && s.doors > 0) {
+          if (s.type === 'dome' && SuperAdobe.entranceType(s) !== 'none' && s.doors > 0) {
             const bwM = bw / 100;
-            const startR = (profile[0] ? profile[0].inner : innerR) + bwM;
-            const Lout = startR + (s.corridorLen || 1.2);
             bridges = [];
             openings.forEach(d => {
               if (d.kind !== 'door') return;
+              // The extension wall's outer end at this course (stepped arms
+              // shorten as they rise); no wall here → the ring wire just ends.
+              const wall = SuperAdobe.corridorCoursePaths(Object.assign(
+                SuperAdobe.entranceOptsFor(s, d), { wireEdge: true }))
+                .find(p => p.kind === 'wall' && Math.abs(p.y - c.y) < 1e-4);
+              if (!wall) return;
+              const Lout = wall.outX;
               const sl = d.springline != null ? d.springline : d.top;
               if (c.y > sl + 1e-6) return;                   // jamb region only
               if (c.y < (d.bottom || 0) - 1e-6) return;      // below the threshold: ring is unbroken
@@ -317,27 +322,16 @@
         }
       });
 
-      // Entrance corridor: a hall guided by a deep door mold (§3.6.7-3.6.8).
-      // It builds up with the Step view — only courses up to the current step
-      // height are laid, so the door rises along with the dome.
-      if (s.type === 'dome' && s.corridor && s.doors > 0) {
+      // Doorway extension (none / side arms / stepped arms / flat-roof porch /
+      // arched vault). It builds up with the Step view — only courses up to
+      // the current step height are laid, so it rises along with the dome.
+      if (s.type === 'dome' && SuperAdobe.entranceType(s) !== 'none' && s.doors > 0) {
         const doorOpenings = openings.filter(o => o.kind === 'door');
         doorOpenings.forEach(d => {
-          const startR = (profile[0] ? profile[0].inner : innerR) + bw / 100; // outer face of dome wall
-          const corridorOpts = {
-            angle: d.angle,
-            startR,
-            profile,                       // dome profile → courses begin on the dome surface
-            length: s.corridorLen || 1.2,
-            doorWidth: d.width,
-            doorTop: d.springline != null ? d.springline : d.top,
-            headShape: d.headShape || 'flat',
-            arcHeight: d.arcHeight || 0,
-            bagWidthCm: bw, courseHeightCm: ch,
-            maxY: stepMaxY,
-          };
+          const corridorOpts = Object.assign(SuperAdobe.entranceOptsFor(s, d), { maxY: stepMaxY });
           SuperAdobe.buildCorridorGeometries(corridorOpts).forEach((g, gi) => {
-            const m = new THREE.Mesh(g, bagMaterial(gi % 2));
+            const isSlab = g.userData && g.userData.kind === 'slab';
+            const m = new THREE.Mesh(g, isSlab ? concreteMat : bagMaterial(gi % 2));
             m.castShadow = true; m.receiveShadow = true;
             bagGroup.add(m);
           });
@@ -370,7 +364,7 @@
             });
           }
           const hoodY = o.top + ((o.archRings || 1) + 1) * ch / 100;
-          if (s.eyebrows && !(o.kind === 'door' && s.corridor) &&
+          if (s.eyebrows && !(o.kind === 'door' && SuperAdobe.entranceType(s) !== 'none') &&
               !(opts.stepMode && stepMaxY < hoodY - 1e-6)) {
             SuperAdobe.buildEyebrow(o, profile, bw, ch).forEach(g => {
               const m = new THREE.Mesh(g, bagMaterial(0));
