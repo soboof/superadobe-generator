@@ -1,0 +1,55 @@
+{
+  "IL": [
+    {"label": "Planning and Building Law 5725-1965 (English text, FAOLEX)", "url": "https://faolex.fao.org/docs/pdf/isr19146.pdf", "type": "law", "official": false},
+    {"label": "Planning and Building Regulations (Works and Structures Exempt from a Permit) 5774-2014 - Hebrew text (shed: light materials only)", "url": "https://www.architecture.org.il/wp-content/uploads/2022/12/תקנות-התכנון-והבניה_-עבודות-ומבנים-הפטורים-מהיתר_התשעד-2014.pdf", "type": "law", "official": false},
+    {"label": "gov.il - Reporting works and structures exempt from a permit", "url": "https://www.gov.il/he/service/report_building_exempt_from_permit", "type": "portal", "official": true},
+    {"label": "World Bank Building Green - Israel (SI 5281, SI 5282)", "url": "https://www.worldbank.org/en/building-green/explorecountries/israel", "type": "guide", "official": false}
+  ],
+  "PS": [
+    {"label": "Cabinet Decision 6/2011 - Building and Planning Regulations for Local Authorities (Al-Muqtafi/Maqam)", "url": "https://maqam.najah.edu/legislation/541/", "type": "law", "official": false},
+    {"label": "NRC - Guide to housing, land and property law in Area C", "url": "https://www.nrc.no/globalassets/pdf/reports/a-guide-to-housing-land-and-property-law-in-area-c-of-the-west-bank.pdf", "type": "guide", "official": false},
+    {"label": "OCHA - Most Palestinian plans to build in Area C not approved", "url": "https://ochaopt.org/content/most-palestinian-plans-build-area-c-not-approved", "type": "guide", "official": true},
+    {"label": "Ramallah Municipality - building regulations", "url": "https://ramallah.ps/userfiles/server/انظمة/4.pdf", "type": "law", "official": true}
+  ],
+  "LB": [
+    {"label": "Decree 14293/2005 - public safety requirements in buildings (LEAP/FAOLEX)", "url": "https://leap.unep.org/en/countries/lb/national-legislation/decree-no-14293-2005-issuing-requirements-and-conditions", "type": "seismic", "official": false},
+    {"label": "Lebanon 2004 Construction Law (646/2004): parliamentary debates", "url": "https://civilsociety-centre.org/node/28340", "type": "law", "official": false},
+    {"label": "Legislative Decree 69/1983 - Urban Planning Code (FAOLEX)", "url": "https://faolex.fao.org/docs/pdf/leb225509.pdf", "type": "law", "official": false},
+    {"label": "Public Works Studio - building permit guide", "url": "https://publicworksstudio.com/en/building-permit-guide-2/", "type": "guide", "official": false}
+  ],
+  "SY": [
+    {"label": "Legislative Decree 5/1982 - Urban Planning (Arabic text)", "url": "https://www.mohamah.net/law/?p=54830", "type": "law", "official": false},
+    {"label": "GLTN Arab Land Initiative - Analysis of Syrian urban law", "url": "https://arablandinitiative.gltn.net/sites/default/files/2023-09/docs/analysis-of-syrian-urban-law.pdf", "type": "guide", "official": false},
+    {"label": "GLTN - HLP rights in informal settlements (lists Decree 40/2012 on building violations)", "url": "https://arablandinitiative.gltn.net/sites/default/files/2023-09/docs/hlp-rights-and-security-of-tenure-in-informal-settlements-legal-thematic-paper.pdf", "type": "guide", "official": false}
+  ],
+  "IQ": [
+    {"label": "National Investment Commission - legal guide (building permits)", "url": "https://investpromo.gov.iq/nic_flash/leg/files/basic-html/page51.html", "type": "guide", "official": true},
+    {"label": "ICC Global - Iraq building code status", "url": "https://www.iccsafe.org/?p=241040", "type": "guide", "official": false},
+    {"label": "Tikrit University law journal - building permit regulation (Law 165/1964, Reg. 44/1935, Reg. 2/2016)", "url": "https://iasj.rdd.edu.iq/journals/uploads/2026/06/10/3fb483506bfce50fa177fb57e25b3745.pdf", "type": "guide", "official": false}
+  ],
+  "KW": [
+    {"label": "e.gov.kw - Engineering offices regulation (Kuwait Municipality)", "url": "https://e.gov.kw/sites/kgoenglish/Pages/eServices/KM/EngineeringOfficesRegulation.aspx", "type": "portal", "official": true},
+    {"label": "e.gov.kw - Building management", "url": "https://e.gov.kw/sites/kgoenglish/Pages/Business/InfoSubPages/BuildingManagement.aspx", "type": "portal", "official": true},
+    {"label": "Arab Times - Resolution 601/2025 amends Resolution 206/2009", "url": "https://www.arabtimesonline.com/news/new-regulations-announced-for-investment-residential-buildings-and-basements", "type": "law", "official": false}
+  ],
+  "QA": [
+    {"label": "QNA - Ministry of Municipality building permits requirements guidebook (2022)", "url": "https://www.qna.org.qa/en/News-Area/News/2022-08/07/0037-ministry-of-municipality-issues-requirements-and-services-guidebook-for-building-permits-system", "type": "guide", "official": true},
+    {"label": "The Peninsula - Minister issues Qatar Construction Specifications 2014", "url": "https://thepeninsulaqatar.com/article/04/02/2015/minister-issues-construction-specifications-2014", "type": "code", "official": false},
+    {"label": "The Peninsula - fines under Law 4/1985 as amended by Law 8/2014", "url": "https://thepeninsulaqatar.com/article/12/11/2015/QR10,000-to-QR100,000-fines-for-violating-contractors", "type": "law", "official": false}
+  ],
+  "BH": [
+    {"label": "LLOC - Legislative Decree 13/1977 promulgating the Building Regulation Law", "url": "https://lloc.gov.bh/En/Legislation/id/L1377", "type": "law", "official": true},
+    {"label": "Bahrain.bh service directory - building permit (Benayat)", "url": "https://www.bahrain.bh/wps/portal/en/BNP/ServicesCatalogue/GSX-UI-PServiceDetails?psID=1606", "type": "portal", "official": true},
+    {"label": "Al Tamimi - The new Bahrain building law (draft)", "url": "https://www.tamimi.com/our-knowledge/publications/eyes-on-2026/articles/the-new-bahrain-building-law-a-comprehensive-modernisation-of-construction-regulation-2/", "type": "guide", "official": false}
+  ],
+  "OM": [
+    {"label": "Building Regulations (Ministry of Regional Municipalities), English, 2017 consolidated", "url": "https://nsg.gov.om/data/Building Regulations 2017 En.pdf", "type": "law", "official": true},
+    {"label": "Oman Observer - new regulations for building permits", "url": "https://www.omanobserver.om/article/89507/LATEST NEWS/new-regulations-for-building-permits", "type": "guide", "official": false},
+    {"label": "Lexis Middle East - Oman tightens building permit enforcement (2025)", "url": "https://www.lexis.ae/2025/08/08/oman-tightens-enforcement-of-building-permit-requirements/", "type": "guide", "official": false}
+  ],
+  "YE": [
+    {"label": "Building Law No. 19 of 2002 (Arabic text; Art. 3, 5, 19, 24, 72)", "url": "https://www.mohamah.net/law/?p=61029", "type": "law", "official": false},
+    {"label": "UMN Human Rights Library - Yemeni laws collection", "url": "https://hrlibrary.law.umn.edu/arabic/Yemeni_Laws/Yemeni_Laws36.pdf", "type": "law", "official": false},
+    {"label": "ICC Global - Yemen (Ministry of Public Works; no code online)", "url": "https://www.iccsafe.org/?p=240966", "type": "guide", "official": false}
+  ]
+}

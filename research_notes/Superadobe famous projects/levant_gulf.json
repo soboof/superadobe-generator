@@ -1,0 +1,24 @@
+{
+  "IL": [],
+  "PS": [
+    {"name": "Moon house (superadobe dome home for Ahmad Daoud)", "place": "Jericho, West Bank", "year": "c. 2013", "type": "Private superadobe dome dwelling", "builder": "ShamsArd Design Studio (Danna Masad, Rami Kasbari, Lina Saleh)", "permit": "Not documented", "source_url": "https://www.greenprophet.com/2022/03/super-adobe-jericho", "image_url": "https://www.greenprophet.com/wp-content/uploads/moon-cocoon-super-adobe-jericho-palestine-home.jpg", "image_credit": "ShamsArd Design Studio / Green Prophet", "image_license": "unknown — link only"},
+    {"name": "SuperAdobe housing in Gaza (planned first home)", "place": "Gaza Strip", "year": "c. 2025 (campaign; not confirmed built)", "type": "Planned superadobe home using flour bags, clay and sand", "builder": "Veranda Design with Nushoor Institute and Hidden Humanity", "permit": "Not applicable / unknown (no functioning permit system)", "source_url": "https://donorbox.org/superadobe-housing-in-gaza", "image_url": "", "image_credit": "", "image_license": "unknown — link only"}
+  ],
+  "LB": [
+    {"name": "Dome for a Playground", "place": "Jusoor School, Jeb Jenin, West Bekaa", "year": "2019", "type": "Superadobe play dome built in a two-week workshop", "builder": "Emergency Architecture & Human Rights with Jusoor, Les Architectes Workshop, IWLab", "permit": "Not documented", "source_url": "https://ea-hr.com/dome-for-a-playground/", "image_url": "https://ea-hr.com/wp-content/uploads/2020/08/Bekaa9.jpg", "image_credit": "Emergency Architecture & Human Rights", "image_license": "unknown — link only"}
+  ],
+  "SY": [],
+  "IQ": [
+    {"name": "Habibi Community Centre (superadobe community hall)", "place": "Bersive 2 IDP camp, Zakho, Duhok, Kurdistan Region", "year": "2022", "type": "Superadobe community hall in a 350 m2 health/community complex for Yazidi IDPs", "builder": "Insitu Project with ABCD Collaborative; built by Vide Terra; funded by HIS Foundation and Habibi International", "permit": "Not documented", "source_url": "https://www.azuremagazine.com/article/bersive-2-idp-camp-habibi-community-centre-insitu-project/", "image_url": "https://www.azuremagazine.com/wp-content/uploads/2023/08/Azure-Insitu-Project-Bersive-2-IDP-Camp-Habibi-Community-Centre-07.jpg", "image_credit": "Habibi Community Centre / Azure", "image_license": "unknown — link only"},
+    {"name": "Prototype superadobe dwelling (IDP camp)", "place": "An IDP camp in Kurdistan Region (not named)", "year": "c. 2022-2023", "type": "Prototype superadobe house built with community participation", "builder": "Insitu Project team (per project reports)", "permit": "Not documented", "source_url": "https://urbannext.net/habibi-community-center/", "image_url": "", "image_credit": "", "image_license": "unknown — link only"}
+  ],
+  "KW": [],
+  "QA": [],
+  "BH": [],
+  "OM": [
+    {"name": "Junoot (Gunoot) eco-resort", "place": "Dhofar coast, southern Oman", "year": "2012 (WAF award; build status partly unclear)", "type": "Superadobe resort chalets", "builder": "Cal-Earth (Hooman Fazly) with URC and SSH", "permit": "Not documented", "source_url": "https://calearth.org/blogs/superadobe-worldwide/oman", "image_url": "https://calearth.org/cdn/shop/articles/Oman.png?v=1686070176&width=1500", "image_credit": "CalEarth", "image_license": "unknown — link only"},
+    {"name": "Diyar-e-Rumi eco-resort", "place": "Dhofar, Oman", "year": "c. 2022-2023", "type": "Three-dome off-grid superadobe demonstration unit", "builder": "Alexander O'Brien and Zahid Iqbal (OVAL Engineering), CalEarth apprentices, 10 local workers", "permit": "Not documented", "source_url": "https://www.calearth.org/blog/diyar-e-rumi", "image_url": "https://calearth.org/cdn/shop/articles/Featured_Image_b4e8b902-53c5-4b88-9fff-f32d1fbd8c71.png?v=1678479522", "image_credit": "CalEarth", "image_license": "unknown — link only"},
+    {"name": "Dome café", "place": "Ibra, Ash Sharqiyah North", "year": "c. 2025-2026", "type": "Earth dome café (superadobe method implied, not stated)", "builder": "Earth Artists", "permit": "Not documented", "source_url": "https://www.omanobserver.om/article/1198456/features/travel/in-ibra-an-otherworldly-dome-cafe-finds-its-roots-in-the-soil", "image_url": "", "image_credit": "", "image_license": "unknown — link only"}
+  ],
+  "YE": []
+}
