@@ -134,6 +134,12 @@
   const foundMat = new THREE.MeshStandardMaterial({ color: 0x6b5a3e, roughness: 0.9 });
   const selectMat = new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.5, side: THREE.DoubleSide });
   const shellMat = new THREE.MeshStandardMaterial({ color: 0xcba877, roughness: 0.92, metalness: 0.0, side: THREE.DoubleSide });
+  // Opening forms / bucks (timber), top compression ring or cap (concrete),
+  // skylight (glazing).
+  const woodMat = new THREE.MeshStandardMaterial({ color: 0x9a6a3a, roughness: 0.75, metalness: 0.0, side: THREE.DoubleSide });
+  const concreteMat = new THREE.MeshStandardMaterial({ color: 0xa9a49a, roughness: 0.9, metalness: 0.0, side: THREE.DoubleSide });
+  const glassMat = new THREE.MeshStandardMaterial({ color: 0xbfe3ff, roughness: 0.1, metalness: 0.1, transparent: true, opacity: 0.35, side: THREE.DoubleSide });
+  const closureMat = k => k === 'glass' ? glassMat : k === 'concrete' ? concreteMat : bagMaterial(1);
   // Stage 3 (Simulation): a stress/utilisation heat-map painted per vertex.
   const simMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0.0, side: THREE.DoubleSide });
 
@@ -211,6 +217,15 @@
         m.castShadow = true; m.receiveShadow = true;
         bagGroup.add(m);
       }
+      // Open top: the oculus compression ring + skylight read in Layout too
+      // (the closed top already has its cap in the shell).
+      if (s.type === 'dome' && !s.closedTop) {
+        SuperAdobe.topClosure(s.profile, bw, ch, false).parts.forEach(p => {
+          const m = new THREE.Mesh(p.geom, closureMat(p.kind));
+          m.castShadow = p.kind !== 'glass';
+          bagGroup.add(m);
+        });
+      }
     } else if ((s.type === 'dome' || s.type === 'cylinder') && renderLevel === 3) {
       // ── Stage 3: simulation heat-map painted on the unified shell ─────────
       const shellGeom = SuperAdobe.buildShellGeometry(s, others);
@@ -236,13 +251,19 @@
         ? visible[visible.length - 1].y
         : Infinity;
 
+      // Wall centreline radius at any height — the arch coils climb the wall.
+      const Rfn = profile.length ? SuperAdobe.wallMidRadius(profile, bw / 100) : null;
+      const liftsAt = c => SuperAdobe.courseLifts(c.y, openings, ch / 100);
+
       visible.forEach((c, i) => {
         // Gaps from openings + neighbor-dome intersections (null = course
         // entirely inside a neighbor: not built at all)
         const interGaps = SuperAdobe.intersectionGaps(s, others, c.y, c.r, i);
         if (interGaps === null) return;
         const gaps = SuperAdobe.openingGaps(c.y, c.r, openings, i, ch / 100).concat(interGaps);
-        const geoms = SuperAdobe.buildCourseGeometries(c.y, c.r, bw, ch, gaps, i);
+        // Arch coils: the course is carried over the opening's form (woven).
+        const lifts = liftsAt(c);
+        const geoms = SuperAdobe.buildCourseGeometries(c.y, c.r, bw, ch, gaps, i, lifts, Rfn);
         const mat = bagMaterial(i % 2);
         geoms.forEach(g => {
           const m = new THREE.Mesh(g, mat);
@@ -291,7 +312,7 @@
             });
             if (!bridges.length) bridges = null;
           }
-          SuperAdobe.buildWireGeometries(jointY, next.r, gaps, (ch / 100) * 0.35, bridges, spreadM)
+          SuperAdobe.buildWireGeometries(jointY, next.r, gaps, (ch / 100) * 0.35, bridges, spreadM, lifts, Rfn, c.y)
             .forEach(wg => wireGroup.add(new THREE.LineSegments(wg, wireMat)));
         }
       });
@@ -327,19 +348,48 @@
         });
       }
 
-      // Door / window HEAD BAG: the continuous "mold" course — a real bag swept
-      // along the exact head curve on the dome wall, capping each opening. It
-      // appears once the courses have built up past the crown (Step view).
-      if (s.type === 'dome') {
+      // Openings: the pre-made FRAME (timber form/buck) is set on a finished
+      // course and appears once the courses reach its foot; round windows get
+      // their closed ring coils as the courses pass them; optional eyebrow
+      // hoods once the courses are over the head. (Arched heads need no extra
+      // bag: their arch coils are the lifted courses above.)
+      {
         openings.forEach((o, oi) => {
-          if (opts.stepMode && stepMaxY < o.top - 1e-6) return;   // not laid yet
-          const headBag = SuperAdobe.buildOpeningHeadBag(o, profile, bw, ch);
-          if (headBag) {
-            const m = new THREE.Mesh(headBag, bagMaterial(oi % 2));
+          if (opts.stepMode && stepMaxY < o.bottom - 1e-6) return;   // form not set yet
+          SuperAdobe.buildOpeningFrame(o, profile, bw).forEach(g => {
+            const m = new THREE.Mesh(g, woodMat);
             m.castShadow = true; m.receiveShadow = true;
             bagGroup.add(m);
+          });
+          const ringsUpTo = o.shape === 'circle' ? o.cy : o.top;
+          if (!(opts.stepMode && stepMaxY < ringsUpTo - 1e-6)) {
+            SuperAdobe.buildOpeningRings(o, profile, bw, ch).forEach((g, k) => {
+              const m = new THREE.Mesh(g, bagMaterial((oi + k) % 2));
+              m.castShadow = true; m.receiveShadow = true;
+              bagGroup.add(m);
+            });
+          }
+          const hoodY = o.top + ((o.archRings || 1) + 1) * ch / 100;
+          if (s.eyebrows && !(o.kind === 'door' && s.corridor) &&
+              !(opts.stepMode && stepMaxY < hoodY - 1e-6)) {
+            SuperAdobe.buildEyebrow(o, profile, bw, ch).forEach(g => {
+              const m = new THREE.Mesh(g, bagMaterial(0));
+              m.castShadow = true; m.receiveShadow = true;
+              bagGroup.add(m);
+            });
           }
         });
+
+        // Top closure: once the last ring is laid — oculus compression ring +
+        // skylight, or the closing spiral coil + cap.
+        const lastY = profile.length ? profile[profile.length - 1].y : 0;
+        if (s.type === 'dome' && profile.length && !(opts.stepMode && stepMaxY < lastY - 1e-6)) {
+          SuperAdobe.topClosure(profile, bw, ch, !!s.closedTop).parts.forEach(p => {
+            const m = new THREE.Mesh(p.geom, closureMat(p.kind));
+            m.castShadow = p.kind !== 'glass'; m.receiveShadow = true;
+            bagGroup.add(m);
+          });
+        }
       }
 
       // Plaster shells

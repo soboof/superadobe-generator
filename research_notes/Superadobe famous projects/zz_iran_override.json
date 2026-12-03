@@ -1,0 +1,88 @@
+{
+  "IR": [
+    {
+      "name": "Majara Residence (اقامتگاه ماجرا) — Presence in Hormuz 2",
+      "place": "Hormuz Island, Hormozgan Province (about 4 km west of Hormuz town, on the ring road)",
+      "year": "2020 (Wikipedia); AKDN lists the whole Majara complex as completed 2021",
+      "type": "Eco-tourism guest residence: about 200 superadobe domes (17 suites, 75-85 guests) plus cafés, restaurant, library, prayer room, craft studios",
+      "builder": "ZAV Architects (Mohammadreza Ghodousi, Fatemeh Rezaie, Golnaz Bahrami, Soroush Majidi); client Ehsan Rasoulof; owner Ali Rezvani; contractor Amir Nobahari Tehrani; built by trained local workers",
+      "permit": "No source found that states the permit status",
+      "source_url": "https://en.wikipedia.org/wiki/Majara_Residence",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/8/80/Tahmineh_Monzavi_Photo_Majara_Residence_Hormuz_Iran_View_from_the_sea_2020.jpg",
+      "image_credit": "Tahmineh Monzavi / ZAV Architects, via Wikimedia Commons",
+      "image_license": "CC BY 4.0"
+    },
+    {
+      "name": "Sandbag Shelters, Baninajar refugee camp (سرپناه‌های کیسه‌خاکی اردوگاه بنی‌نجار)",
+      "place": "Baninajar camp near Ahvaz, Khuzestan Province",
+      "year": "1995",
+      "type": "Emergency refugee shelters (superadobe domes and vaults, about 14 m2 each; site 2,200 m2) for Iraqi refugees from the Gulf War",
+      "builder": "Nader Khalili / Cal-Earth Institute for UNDP and UNHCR Tehran; built by the refugees under trained UN staff",
+      "permit": "Commissioned by UNDP/UNHCR; no building-permit statement found. Aga Khan Award for Architecture 2004",
+      "source_url": "https://the.akdn/en/how-we-work/our-agencies/aga-khan-trust-culture/akaa/sandbag-shelters",
+      "image_url": "https://static.the.akdn/53832/1644516293-sandbag_shelters-akaa_2004-21888.jpg",
+      "image_credit": "Aga Khan Trust for Culture (AKTC)",
+      "image_license": "All rights reserved (AKDN image; link only, ask before reuse)"
+    },
+    {
+      "name": "Rong Cultural Center (مرکز فرهنگی رنگ) — Presence in Hormoz 1",
+      "place": "Main port (jetty) of Hormuz town, Hormuz Island, Hormozgan Province",
+      "year": "2017",
+      "type": "Community/cultural centre with café and bicycle rental: two steel-reinforced superadobe domes linked by stairs (about 300 m2)",
+      "builder": "ZAV Architects (Mohammadreza Ghodousi, Golnaz Bahrami, Fateme Rezaei); client Ehsan Rasoulof",
+      "permit": "No source found that states the permit status",
+      "source_url": "https://the.akdn/en/how-we-work/our-agencies/aga-khan-trust-culture/akaa/majara-complex-and-community-redevelopment",
+      "image_url": "https://static.the.akdn/53832/1748963779-rong-cultural-space_203730.jpg",
+      "image_credit": "Aga Khan Trust for Culture / Deed Studio",
+      "image_license": "All rights reserved (AKDN image; link only, ask before reuse)"
+    },
+    {
+      "name": "Shahid Mahmoud Shahmoradi Green Ranger Shelter (پناهگاه سبز محیط‌بان شهید محمود شهمرادی) — first superadobe ranger post in Iran",
+      "place": "Golestan National Park, Golestan Province",
+      "year": "2026 (opened 2 Azar 1405 / 23 Nov 2026)",
+      "type": "Environmental ranger post / shelter, 65 m2 (55 m2 main space + 10 m2 store), built in 35 working days",
+      "builder": "Department of Environment (سازمان حفاظت محیط زیست) project funded by a donor and social-responsibility funds; builder not named in sources",
+      "permit": "Government project opened by Vice President and head of the Department of Environment, Shina Ansari; no separate permit statement found",
+      "source_url": "https://www.irib-news.ir/fa/news/5974618/",
+      "image_url": "https://www.irib-news.ir/media/de95cd1dZjo1NjgxODY3Ny5qcGd8ZnVpOjU2ODE1NTM4fGw6ZmF8djox.jpg",
+      "image_credit": "IRIB News (خبرگزاری صدا و سیما)",
+      "image_license": "Copyright IRIB News (link only)"
+    },
+    {
+      "name": "Superadobe house in Borzesh Abad village (خانه ابرخشتی روستای برزش‌آباد)",
+      "place": "Borzesh Abad village, near Mashhad, Razavi Khorasan Province",
+      "year": "2015 (reported 6 Dey 1394)",
+      "type": "Rural house, 130 m2: four superadobe domes around a central courtyard",
+      "builder": "Imam Hadi Jihadi Camp of Mashhad (قرارگاه جهادی امام هادی), student volunteers; spokesman Mahmoud Sakhdari",
+      "permit": "Described as the first 'official' superadobe build in years, but the builders said the Engineering Organisation (نظام مهندسی) would not cooperate because the structure has no steel",
+      "source_url": "https://snn.ir/fa/news/473460/",
+      "image_url": "http://media.snn.ir/download//image/ostanha/%D8%A7%D8%A8%D8%B1%D8%AE%D8%B4%D8%AA0(1).jpg",
+      "image_credit": "SNN.ir (خبرگزاری دانشجو)",
+      "image_license": "Copyright SNN.ir (link only)"
+    },
+    {
+      "name": "Superadobe structure in Khajoo Park, Kerman (سازه ابرخشت پارک خواجو کرمان)",
+      "place": "Khajoo Park, start of Parvin Etesami Street, Kerman",
+      "year": "2016 (1395)",
+      "type": "Public demonstration structure, open to visitors",
+      "builder": "Golestan Architecture Group (گروه معماری گلستان), Eng. Saeed Golestani, with Kerman Municipality",
+      "permit": "Built in cooperation with Kerman Municipality (builder's own claim; not confirmed independently)",
+      "source_url": "https://abarkhesht.org/jihadi-affairs/",
+      "image_url": null,
+      "image_credit": "",
+      "image_license": ""
+    },
+    {
+      "name": "Private superadobe residence in Bam (خانه ابرخشتی در بم)",
+      "place": "Bam, Kerman Province",
+      "year": "After the Bam earthquake (CalEarth says '2005 earthquake'; the Bam earthquake was Dec 2003); exact year unknown",
+      "type": "Private house",
+      "builder": "Not named (listed by CalEarth)",
+      "permit": "No source found",
+      "source_url": "https://calearth.org/blogs/superadobe-worldwide/iran",
+      "image_url": "https://calearth.org/cdn/shop/articles/Iran.png?v=1686070524&width=1500",
+      "image_credit": "CalEarth",
+      "image_license": "Copyright CalEarth (link only)"
+    }
+  ]
+}

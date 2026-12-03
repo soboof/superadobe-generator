@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Primary SEO -->
+  <title>Superadobe Generator — 3D Earthbag Dome Design & Calculator</title>
+  <meta name="description" content="Design superadobe / earthbag domes in 3D, free in your browser — bag counts, barbed wire, fill volume, layer-by-layer build plans and structural checks." />
+  <meta name="author" content="Soby Farahat" />
+  <link rel="canonical" href="https://soboof.github.io/superadobe-generator/generator/" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#0f1117" />
+
+  <!-- Icons -->
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png" />
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+
+  <!-- Open Graph (link previews: WhatsApp, Facebook, LinkedIn, Discord, Slack…) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Superadobe Generator" />
+  <meta property="og:title" content="Superadobe Generator — free 3D earthbag dome design studio" />
+  <meta property="og:description" content="Lay out dome complexes, see every bag course in 3D, and get material quantities, build time and structural simulation. Free, open source, no signup." />
+  <meta property="og:url" content="https://soboof.github.io/superadobe-generator/generator/" />
+  <meta property="og:image" content="https://soboof.github.io/superadobe-generator/assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Superadobe Generator — a dome of stacked earthbags next to the app name" />
+  <meta property="og:locale" content="en_US" />
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Superadobe Generator — free 3D earthbag dome design studio" />
+  <meta name="twitter:description" content="Design superadobe / earthbag domes in 3D and get bag counts, barbed wire, layer plans, build time and structural checks. Free & open source." />
+  <meta name="twitter:image" content="https://soboof.github.io/superadobe-generator/assets/og-image.png" />
+
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link rel="stylesheet" href="../css/style.css" />
+
+  <!-- Structured data for search engines and AI assistants -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Superadobe Generator",
+    "alternateName": "Super Adobe Generator",
+    "url": "https://soboof.github.io/superadobe-generator/generator/",
+    "image": "https://soboof.github.io/superadobe-generator/assets/og-image.png",
+    "description": "Free browser-based 3D design studio for superadobe (earthbag) buildings. Lay out domes, vaults and multi-dome complexes, then get bag quantities, barbed-wire length, earth fill volume, plaster, layer-by-layer construction plans, build-time estimates and structural, thermal, seismic and wind checks.",
+    "applicationCategory": "DesignApplication",
+    "applicationSubCategory": "Construction calculator",
+    "operatingSystem": "Any (web browser with WebGL)",
+    "browserRequirements": "Requires JavaScript and WebGL",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "inLanguage": "en",
+    "author": { "@type": "Person", "name": "Soby Farahat", "url": "https://github.com/soboof" },
+    "sameAs": ["https://github.com/soboof/superadobe-generator"],
+    "softwareHelp": { "@type": "CreativeWork", "url": "https://github.com/soboof/superadobe-generator#readme" },
+    "featureList": [
+      "3D layout of superadobe domes, vaults and cylinders, including multi-dome complexes with corridors and apses",
+      "Course-by-course layering view with capsule-section bags and barbed-wire placement",
+      "Material calculator: bag/tube length, barbed wire, earth fill volume, plaster and foundation",
+      "Build-time estimate and eco score",
+      "Doors, windows and skylights with arched, flat or circular heads following published construction rules",
+      "Structural, thermal, seismic and wind performance checks based on UPM superadobe research",
+      "Land-scan import (.ply / .xyz point clouds) to place structures on real terrain",
+      "Printable plans and exportable reports"
+    ],
+    "about": {
+      "@type": "Thing",
+      "name": "Superadobe (earthbag) construction",
+      "description": "A natural building technique developed by architect Nader Khalili at the Cal-Earth Institute: long polypropylene bags are filled with moistened earth and coiled into dome courses, with barbed wire between courses.",
+      "sameAs": "https://en.wikipedia.org/wiki/Earthbag_construction"
+    },
+    "citation": [
+      {
+        "@type": "ScholarlyArticle",
+        "name": "Equations that describe the geometry of Superadobe domed structures",
+        "author": "López, González, Llauradó (Universidad Politécnica de Madrid)"
+      },
+      {
+        "@type": "Thesis",
+        "name": "A study of the geometry and structural performance of Superadobe domes",
+        "author": "M.A. López Gómez",
+        "datePublished": "2021",
+        "publisher": { "@type": "Organization", "name": "Universidad Politécnica de Madrid" }
+      }
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What is superadobe?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Superadobe is an earthbag construction technique developed by architect Nader Khalili at the Cal-Earth Institute. Long polypropylene bags or tubes are filled with moistened earth and laid in coiled courses to form domes and vaults, with strands of barbed wire between courses acting as mortar and tensile reinforcement."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What does Superadobe Generator calculate?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "From your 3D design it estimates bag or tube length per course, total barbed wire, earth fill volume, plaster, foundation volume, an approximate construction time for your crew size, and an eco score. A simulation stage adds structural utilisation plus thermal, seismic and wind checks based on published research on superadobe dome geometry and performance."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is Superadobe Generator free?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. It is free and open source, runs entirely in your web browser with no signup or install, and the full source code is on GitHub."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I design multi-dome earthbag complexes?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. You can add several domes, overlap them so the bag courses interlock at the intersections, and add corridors, apses, doors, windows and skylights. The layer plans and material quantities follow the combined geometry."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+  <!-- Fallback content for browsers without JavaScript and for crawlers that don't run it -->
+  <noscript>
+    <div style="position:fixed; inset:0; z-index:9999; overflow:auto; background:#0f1117; color:#e2e8f0; padding:40px 24px; font-family:'Segoe UI',system-ui,sans-serif; line-height:1.6">
+      <div style="max-width:760px; margin:0 auto">
+        <h2 style="color:#4ade80">Superadobe Generator — free 3D earthbag dome design studio</h2>
+        <p><strong>Superadobe Generator</strong> is a free, open-source web app for designing
+        <strong>superadobe (earthbag) buildings</strong> — the natural construction technique developed by
+        architect Nader Khalili at the Cal-Earth Institute, where long polypropylene bags are filled with
+        moistened earth and coiled into dome courses with barbed wire between layers.</p>
+
+        <h3>What it does</h3>
+        <ul>
+          <li><strong>Layout:</strong> position domes, vaults and cylinders in 3D; overlap domes into complexes with corridors, apses, doors, windows and skylights.</li>
+          <li><strong>Layering:</strong> see the structure course by course, exactly as it would be built — every bag layer and the barbed wire between courses.</li>
+          <li><strong>Materials &amp; time:</strong> bag/tube length, barbed wire, earth fill volume, plaster, foundation, build-time estimate for your crew, and an eco score.</li>
+          <li><strong>Simulation:</strong> structural utilisation, bearing and sliding checks, plus thermal, seismic and wind read-outs.</li>
+          <li><strong>Real terrain:</strong> import a scanned point cloud of your plot (.ply / .xyz) and place structures on the actual ground.</li>
+        </ul>
+
+        <h3>The science</h3>
+        <p>The dome geometry follows the published equations for superadobe domed structures
+        (a revolved offset circular arc, not a hemisphere) and the construction rules from
+        Universidad Politécnica de Madrid research: <em>"Equations that describe the geometry of Superadobe
+        domed structures"</em> (López, González, Llauradó) and <em>"A study of the geometry and structural
+        performance of Superadobe domes"</em> (López Gómez, doctoral thesis, UPM 2021).</p>
+
+        <h3>FAQ</h3>
+        <p><strong>Is it free?</strong> Yes — free, open source, no signup. The code is on GitHub.</p>
+        <p><strong>What is superadobe?</strong> An earthbag building technique: earth-filled bags coiled into
+        self-supporting domes, reinforced with barbed wire between courses. Low-cost, low-carbon and owner-buildable.</p>
+        <p><strong>Is superadobe legal where I live?</strong> See
+        <a href="../regulations/" style="color:#4ade80">Superadobe vs. The Law</a> — a world map of earthbag
+        building rules, bans, permit-free dome sizes and famous projects in 86 countries.</p>
+        <p><strong>What do I need to run it?</strong> Just a browser — this app needs JavaScript and WebGL enabled.
+        Please enable JavaScript to use the designer.</p>
+
+        <p>
+          <a href="https://github.com/soboof/superadobe-generator" style="color:#4ade80">Source code on GitHub</a> ·
+          <a href="https://github.com/soboof/superadobe-generator#readme" style="color:#4ade80">Documentation</a> ·
+          <a href="../docs/SUPERADOBE-STUDY-AND-SIMULATION.md" style="color:#4ade80">Geometry &amp; simulation study</a> ·
+          <a href="../regulations/" style="color:#4ade80">Superadobe vs. The Law (rules by country)</a> ·
+          <a href="../llms.txt" style="color:#4ade80">llms.txt (for AI assistants)</a>
+        </p>
+      </div>
+    </div>
+  </noscript>
+
+  <!-- Header -->
+  <header id="app-header">
+    <a class="logo" href="../" title="Superadobe Generator home">
+      <img class="logo-icon" src="../assets/favicon.svg" width="28" height="28" alt="" aria-hidden="true" />
+      <h1 class="logo-text">Super<strong>Adobe</strong> Generator<span class="sr-only"> — 3D superadobe &amp; earthbag dome designer and material calculator</span></h1>
+    </a>
+    <div id="step-tabs">
+      <button class="step-tab active" data-level="1"><span class="step-num">1</span> Layout</button>
+      <span class="step-sep">→</span>
+      <button class="step-tab" data-level="2"><span class="step-num">2</span> Layering</button>
+      <span class="step-sep" hidden>→</span>
+      <button class="step-tab" data-level="3" hidden><span class="step-num">3</span> Simulation</button>
+    </div>
+    <div class="header-actions">
+      <a class="btn-ghost" id="link-law" href="../regulations/" target="_blank" rel="noopener" title="Where can you build superadobe? Building rules in 86 countries — opens in a new tab, your design stays here">⚖ Superadobe vs. The Law</a>
+      <button class="btn-ghost" id="btn-export">Export Report</button>
+      <button class="btn-primary" id="btn-print">Print Plans</button>
+    </div>
+  </header>
+
+  <!-- Main layout -->
+  <div id="app-layout">
+
+    <!-- Left panel: Design controls -->
+    <aside id="panel-left">
+
+      <!-- Site: upload a scanned point cloud of the real land as the ground -->
+      <div class="panel-section" data-level="1">
+        <h3 class="section-title">Site — Land Scan</h3>
+        <label class="file-drop" id="land-drop">
+          <input type="file" id="land-file" accept=".ply,.xyz,.txt,.asc,.pts" hidden />
+          <span class="fd-icon">⛰</span>
+          <span id="land-drop-label">Upload point cloud (.ply / .xyz)</span>
+        </label>
+        <div class="control-row" style="margin-top:8px">
+          <label>Up axis</label>
+          <div class="seg" id="land-up">
+            <button type="button" class="seg-btn active" data-up="auto">Auto</button>
+            <button type="button" class="seg-btn" data-up="y">Y-up</button>
+            <button type="button" class="seg-btn" data-up="z">Z-up</button>
+          </div>
+        </div>
+        <div class="control-row">
+          <label>Scale <span class="unit">units → m</span></label>
+          <div class="slider-row">
+            <input type="number" id="land-scale" min="0.001" step="0.1" value="1" class="num-input" />
+          </div>
+        </div>
+        <div id="land-info" class="land-info" style="display:none"></div>
+        <div class="structure-actions" id="land-clear-row" style="display:none; margin-top:6px">
+          <button class="btn-mini danger" id="btn-land-clear">Remove scan</button>
+        </div>
+        <p class="hint">Scan your plot with a phone LiDAR / photogrammetry app and export a point cloud. The app grids it into ground and plants the domes on the real surface. Keep the scan in metres, or set the scale.</p>
+      </div>
+
+      <!-- Complex / structure manager (Layout only — layering treats the whole complex as one) -->
+      <div class="panel-section" data-level="1">
+        <h3 class="section-title">Complex — Structures</h3>
+        <div id="structure-list"></div>
+        <div class="structure-actions">
+          <button class="btn-mini" id="btn-add-structure">+ Add Dome</button>
+          <button class="btn-mini" id="btn-add-apse">+ Ideal Apse</button>
+        </div>
+        <div class="structure-actions" style="margin-top:5px">
+          <button class="btn-mini" id="btn-dup-structure">Duplicate</button>
+          <button class="btn-mini danger" id="btn-del-structure">Delete</button>
+        </div>
+        <p class="hint">Click a structure in the 3D view to select it. Overlap domes and the courses stop at the intersection (sewn rings). “Ideal Apse” adds a buttressing apse per the 45° rule.</p>
+      </div>
+
+      <div class="panel-section" data-level="1">
+        <h3 class="section-title">Structure Type</h3>
+        <div class="radio-grid" id="structure-type">
+          <label class="radio-card active" data-type="dome">
+            <span class="rc-icon">⌂</span>
+            <span>Dome</span>
+          </label>
+          <label class="radio-card" data-type="vault">
+            <span class="rc-icon">⌣</span>
+            <span>Vault</span>
+          </label>
+          <label class="radio-card" data-type="cylinder">
+            <span class="rc-icon">○</span>
+            <span>Cylinder</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="panel-section" data-level="1">
+        <h3 class="section-title">Dimensions</h3>
+
+        <div class="control-row">
+          <label>Inner Diameter <span class="unit">m</span></label>
+          <div class="slider-row">
+            <input type="range" id="s-diameter" min="2" max="12" step="0.1" value="5" />
+            <input type="number" id="n-diameter" min="2" max="12" step="0.1" value="5" class="num-input" />
+          </div>
+        </div>
+
+        <div class="control-row" id="row-pointiness">
+          <label>Dome Shape <span class="unit" id="lbl-pointiness">pointed</span></label>
+          <div class="slider-row">
+            <input type="range" id="s-pointiness" min="0" max="150" step="5" value="100" />
+            <input type="number" id="n-pointiness" min="0" max="150" step="5" value="100" class="num-input" />
+          </div>
+          <button class="mini-btn" id="btn-conventional"
+            title="Set the vertical compass on the outer edge of the base sack (thesis Fig. 3-28) — the shape every conventional superadobe dome is built to">
+            Conventional — rr = 2·rb + sw</button>
+        </div>
+
+        <div class="control-row" id="row-closedtop">
+          <label class="chk-row"><input type="checkbox" id="chk-closedtop" /> Closed top (spiral coil + cap; off = oculus ring + skylight)</label>
+        </div>
+
+        <div class="control-row" id="row-skylight">
+          <label>Skylight Radius <span class="unit">m</span></label>
+          <div class="slider-row">
+            <input type="range" id="s-skylight" min="0.1" max="1.5" step="0.05" value="0.35" />
+            <input type="number" id="n-skylight" min="0.1" max="1.5" step="0.05" value="0.35" class="num-input" />
+          </div>
+          <p class="hint" id="skylight-hint" style="margin-top:4px"></p>
+        </div>
+
+
+        <div class="control-row" id="row-height" style="display:none">
+          <label>Wall Height <span class="unit">m</span></label>
+          <div class="slider-row">
+            <input type="range" id="s-height" min="1" max="6" step="0.1" value="3" />
+            <input type="number" id="n-height" min="1" max="6" step="0.1" value="3" class="num-input" />
+          </div>
+        </div>
+
+        <div class="control-row" id="row-vault-length" style="display:none">
+          <label>Vault Length <span class="unit">m</span></label>
+          <div class="slider-row">
+            <input type="range" id="s-vault-length" min="2" max="20" step="0.5" value="6" />
+            <input type="number" id="n-vault-length" min="2" max="20" step="0.5" value="6" class="num-input" />
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Geometric coherency F (paper eq. 8'): live worst-ring bearing.
+           Shown in Layout AND Layering — diameter/shape/skylight (L1) and
+           bag width/course height (L2) all move it. -->
+      <div class="panel-section" data-level="1 2" id="section-coherency">
+        <h3 class="section-title">Geometric Coherency <span class="unit">F, eq. 8′</span></h3>
+        <div class="fbar-row">
+          <div class="fbar-wrap"><div class="fbar" id="fbar"></div></div>
+          <span class="fbar-val" id="fbar-val">—</span>
+        </div>
+        <p class="hint" id="coherency-hint"></p>
+      </div>
+
+      <!-- Foundation stem wall -->
+      <div class="panel-section" data-level="1" id="section-foundation">
+        <h3 class="section-title">Foundation</h3>
+        <div class="control-row">
+          <label>Foundation Rows</label>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="stepper">
+              <button class="step-btn" data-field="foundationRows" data-delta="-1">−</button>
+              <span id="val-foundationRows" class="step-val">0</span>
+              <button class="step-btn" data-field="foundationRows" data-delta="1">+</button>
+            </div>
+            <span class="unit" id="lbl-foundation-height" style="color:var(--fg-muted)"></span>
+          </div>
+        </div>
+        <p class="hint" id="foundation-hint">No cylindrical base — dome curves from ground level.</p>
+        <div class="control-row" style="margin-top:8px">
+          <label class="chk-row"><input type="checkbox" id="chk-buttress" /> Base buttress (§3.6.8–9)</label>
+        </div>
+        <p class="hint">An extra sack wall sewn around the base with barbed-wire “s”s, carried to 50 cm above the springline — the thesis requires one for domes over Ø 1.5 m unless an apse buttresses them.</p>
+      </div>
+
+      <!-- Placement on the site -->
+      <div class="panel-section" data-level="1">
+        <h3 class="section-title">Placement</h3>
+        <div class="control-row">
+          <label>Position X <span class="unit">m</span></label>
+          <div class="slider-row">
+            <input type="range" id="s-posx" min="-15" max="15" step="0.25" value="0" />
+            <input type="number" id="n-posx" min="-15" max="15" step="0.25" value="0" class="num-input" />
+          </div>
+        </div>
+        <div class="control-row">
+          <label>Position Z <span class="unit">m</span></label>
+          <div class="slider-row">
+            <input type="range" id="s-posz" min="-15" max="15" step="0.25" value="0" />
+            <input type="number" id="n-posz" min="-15" max="15" step="0.25" value="0" class="num-input" />
+          </div>
+        </div>
+        <div class="control-row">
+          <label>Rotation <span class="unit">°</span></label>
+          <div class="slider-row">
+            <input type="range" id="s-rot" min="0" max="360" step="5" value="0" />
+            <input type="number" id="n-rot" min="0" max="360" step="5" value="0" class="num-input" />
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-section" data-level="1">
+        <h3 class="section-title">Openings</h3>
+        <div class="control-row">
+          <label>Doors</label>
+          <div class="stepper">
+            <button class="step-btn" data-field="doors" data-delta="-1">−</button>
+            <span id="val-doors" class="step-val">1</span>
+            <button class="step-btn" data-field="doors" data-delta="1">+</button>
+          </div>
+        </div>
+        <div class="control-row">
+          <label>Windows</label>
+          <div class="stepper">
+            <button class="step-btn" data-field="windows" data-delta="-1">−</button>
+            <span id="val-windows" class="step-val">0</span>
+            <button class="step-btn" data-field="windows" data-delta="1">+</button>
+          </div>
+        </div>
+        <div class="control-row" id="row-winshape">
+          <label>Window Shape</label>
+          <div class="radio-grid" id="window-shape" style="margin-top:4px">
+            <label class="radio-card active" data-winshape="arch"><span class="rc-icon">∩</span><span>Arched</span></label>
+            <label class="radio-card" data-winshape="rect"><span class="rc-icon">▢</span><span>Lintel</span></label>
+            <label class="radio-card" data-winshape="circle"><span class="rc-icon">◯</span><span>Round</span></label>
+          </div>
+        </div>
+        <div class="control-row" id="row-windiam" style="display:none">
+          <label>Window Diameter <span class="unit">cm</span></label>
+          <div class="slider-row">
+            <input type="range" id="s-windiam" min="40" max="160" step="5" value="80" />
+            <input type="number" id="n-windiam" min="40" max="160" step="5" value="80" class="num-input" />
+          </div>
+        </div>
+        <div class="control-row">
+          <label>Door Width <span class="unit">cm</span></label>
+          <div class="slider-row">
+            <input type="range" id="s-doorwidth" min="60" max="150" step="5" value="90" />
+            <input type="number" id="n-doorwidth" min="60" max="150" step="5" value="90" class="num-input" />
+          </div>
+        </div>
+        <div class="control-row" id="row-headshape">
+          <label>Door Head Shape</label>
+          <div class="radio-grid" id="door-head-shape" style="margin-top:4px">
+            <label class="radio-card" data-headshape="flat"><span class="rc-icon">▬</span><span>Flat</span></label>
+            <label class="radio-card active" data-headshape="semicircle"><span class="rc-icon">⌢</span><span>Semicircle</span></label>
+            <label class="radio-card" data-headshape="arc"><span class="rc-icon">⌓</span><span>Segmental</span></label>
+            <label class="radio-card" data-headshape="pointed"><span class="rc-icon">△</span><span>Pointed</span></label>
+            <label class="radio-card" data-headshape="catenary"><span class="rc-icon">∩</span><span>Catenary</span></label>
+          </div>
+        </div>
+        <div class="control-row" id="row-archeight" style="display:none">
+          <label>Arch Rise <span class="unit">m</span></label>
+          <div class="slider-row">
+            <input type="range" id="s-archeight" min="0.05" max="2.4" step="0.05" value="0.4" />
+            <input type="number" id="n-archeight" min="0.05" max="2.4" step="0.05" value="0.4" class="num-input" />
+          </div>
+        </div>
+        <div class="control-row" id="row-archrings">
+          <label>Arch Coils Over Form <span class="unit">courses</span></label>
+          <div class="slider-row">
+            <input type="range" id="s-archrings" min="1" max="3" step="1" value="2" />
+            <input type="number" id="n-archrings" min="1" max="3" step="1" value="2" class="num-input" />
+          </div>
+          <p class="hint" style="margin-top:4px">Openings are formed around a pre-made timber frame. The first courses above the springing are carried over the arch form and woven back into the wall; the courses beside them butt against these coils.</p>
+        </div>
+        <div class="control-row">
+          <label class="chk-row"><input type="checkbox" id="chk-eyebrows" /> Eyebrow hoods over openings</label>
+        </div>
+        <div class="control-row" id="row-doorpreview">
+          <label>Door Head Preview <span class="unit" id="lbl-doorpreview">drag the crown ●</span></label>
+          <div id="door-head-preview"></div>
+        </div>
+        <div class="control-row">
+          <label class="chk-row"><input type="checkbox" id="chk-corridor" checked /> Entrance corridor (door hall)</label>
+        </div>
+        <div class="control-row" id="row-corrlen">
+          <label>Corridor Length <span class="unit">m</span></label>
+          <div class="slider-row">
+            <input type="range" id="s-corrlen" min="0.6" max="3" step="0.1" value="1.2" />
+            <input type="number" id="n-corrlen" min="0.6" max="3" step="0.1" value="1.2" class="num-input" />
+          </div>
+        </div>
+        <div id="opening-warnings"></div>
+        <p class="hint" id="opening-hint"></p>
+      </div>
+
+      <div class="panel-section" data-level="2">
+        <h3 class="section-title">Layering — Sack Courses</h3>
+        <div class="control-row">
+          <label>Bag Width <span class="unit">cm</span></label>
+          <div class="slider-row">
+            <input type="range" id="s-bagwidth" min="30" max="80" step="5" value="50" />
+            <input type="number" id="n-bagwidth" min="30" max="80" step="5" value="50" class="num-input" />
+          </div>
+          <p class="hint" id="bag-hint" style="margin-top:4px"></p>
+        </div>
+        <div class="control-row">
+          <label>Course Height <span class="unit">cm</span></label>
+          <div class="slider-row">
+            <input type="range" id="s-courseheight" min="8" max="20" step="1" value="12" />
+            <input type="number" id="n-courseheight" min="8" max="20" step="1" value="12" class="num-input" />
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-section" data-level="2">
+        <h3 class="section-title">Fill Material</h3>
+        <div class="radio-list" id="fill-type">
+          <label class="rl-item active" data-fill="sandy-loam">Sandy Loam <span class="badge eco">Ideal</span></label>
+          <label class="rl-item" data-fill="adobe">Adobe Soil</label>
+          <label class="rl-item" data-fill="sand-cement">Sand + Cement</label>
+          <label class="rl-item" data-fill="volcanic">Volcanic Ash</label>
+        </div>
+        <div class="control-row" style="margin-top:8px">
+          <label>Cement Stabilizer <span class="unit">%</span></label>
+          <div class="slider-row">
+            <input type="range" id="s-cement" min="0" max="10" step="1" value="0" />
+            <input type="number" id="n-cement" min="0" max="10" step="1" value="0" class="num-input" />
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-section" data-level="2">
+        <h3 class="section-title">Crew & Schedule</h3>
+        <div class="control-row">
+          <label>Workers</label>
+          <div class="stepper">
+            <button class="step-btn" data-field="workers" data-delta="-1">−</button>
+            <span id="val-workers" class="step-val">3</span>
+            <button class="step-btn" data-field="workers" data-delta="1">+</button>
+          </div>
+        </div>
+        <div class="control-row">
+          <label>Hours/day</label>
+          <div class="stepper">
+            <button class="step-btn" data-field="hours" data-delta="-1">−</button>
+            <span id="val-hours" class="step-val">8</span>
+            <button class="step-btn" data-field="hours" data-delta="1">+</button>
+          </div>
+        </div>
+        <div class="control-row">
+          <label>Skill Level</label>
+          <select id="sel-skill" class="sel-input">
+            <option value="novice">Novice</option>
+            <option value="intermediate" selected>Intermediate</option>
+            <option value="expert">Expert</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- ── SIMULATION (Level 3) inputs ── -->
+      <div class="panel-section" data-level="3">
+        <h3 class="section-title">Material Model</h3>
+        <div class="control-row">
+          <label>Composite preset</label>
+          <select id="sim-preset" class="sel-input">
+            <option value="earth">Unstabilized earth</option>
+            <option value="lime">Lime-stabilized earth</option>
+            <option value="cement">Cement-stabilized earth</option>
+            <option value="idealized">Idealized composite (thesis FEA)</option>
+          </select>
+          <p class="hint" id="sim-preset-note"></p>
+        </div>
+        <div class="control-row">
+          <label>Compressive strength <span class="unit">MPa</span></label>
+          <div class="slider-row">
+            <input type="range" id="s-fc" min="0.5" max="5" step="0.1" value="1.2" />
+            <input type="number" id="n-fc" min="0.5" max="5" step="0.1" value="1.2" class="num-input" />
+          </div>
+        </div>
+        <div class="control-row">
+          <label>Tensile strength (earth) <span class="unit">MPa</span></label>
+          <div class="slider-row">
+            <input type="range" id="s-ft" min="0.02" max="1" step="0.01" value="0.06" />
+            <input type="number" id="n-ft" min="0.02" max="1" step="0.01" value="0.06" class="num-input" />
+          </div>
+        </div>
+        <div class="control-row">
+          <label>Young's modulus <span class="unit">GPa</span></label>
+          <div class="slider-row">
+            <input type="range" id="s-emod" min="0.05" max="25" step="0.05" value="0.18" />
+            <input type="number" id="n-emod" min="0.05" max="25" step="0.05" value="0.18" class="num-input" />
+          </div>
+        </div>
+        <div class="control-row">
+          <label>Block friction μ <span class="unit">+wire</span></label>
+          <div class="slider-row">
+            <input type="range" id="s-mu" min="0.3" max="2" step="0.05" value="0.6" />
+            <input type="number" id="n-mu" min="0.3" max="2" step="0.05" value="0.6" class="num-input" />
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-section" data-level="3">
+        <h3 class="section-title">Load Case</h3>
+        <div class="control-row">
+          <label>Wind pressure <span class="unit">kPa</span></label>
+          <div class="slider-row">
+            <input type="range" id="s-wind" min="0" max="3" step="0.1" value="1.0" />
+            <input type="number" id="n-wind" min="0" max="3" step="0.1" value="1.0" class="num-input" />
+          </div>
+        </div>
+        <div class="control-row">
+          <label>Seismic coef. <span class="unit">g</span></label>
+          <div class="slider-row">
+            <input type="range" id="s-seis" min="0" max="0.6" step="0.05" value="0.15" />
+            <input type="number" id="n-seis" min="0" max="0.6" step="0.05" value="0.15" class="num-input" />
+          </div>
+        </div>
+        <div class="control-row">
+          <label>Ground bearing <span class="unit">kPa</span></label>
+          <div class="slider-row">
+            <input type="range" id="s-ground" min="20" max="400" step="10" value="150" />
+            <input type="number" id="n-ground" min="20" max="400" step="10" value="150" class="num-input" />
+          </div>
+        </div>
+        <p class="hint">Structural core = thesis ch.6 limit-state model (validated vs. Ansys FEA). Wind / seismic / thermal are standard engineering estimates, not a CFD/FEA solve.</p>
+      </div>
+
+      <!-- Level / step navigation -->
+      <div class="panel-section level-cta-wrap">
+        <div class="level-nav">
+          <button class="btn-level-back" id="btn-level-back" style="display:none">← Back</button>
+          <button class="btn-level-cta" id="btn-level-cta" data-go="2">Continue to Layering →</button>
+        </div>
+        <p class="hint" id="level-cta-hint">Assemble and position your domes, set openings, then continue to configure the courses and materials.</p>
+      </div>
+
+    </aside>
+
+    <!-- Center: 3D viewport -->
+    <main id="viewport-container">
+      <canvas id="three-canvas"></canvas>
+
+      <!-- View controls overlay -->
+      <div id="view-controls">
+        <button class="view-btn active" data-view="perspective">3D</button>
+        <button class="view-btn" data-view="top">Top</button>
+        <button class="view-btn" data-view="front">Front</button>
+        <button class="view-btn" data-view="section">Section</button>
+      </div>
+
+      <!-- Layer toggle overlay -->
+      <div id="layer-controls" data-level="2">
+        <span class="layer-label">Layers</span>
+        <label class="layer-toggle">
+          <input type="checkbox" id="layer-bags" checked />
+          <span class="toggle-chip earthbag">Earthbags</span>
+        </label>
+        <label class="layer-toggle">
+          <input type="checkbox" id="layer-wire" checked />
+          <span class="toggle-chip wire">Barbed Wire</span>
+        </label>
+        <label class="layer-toggle">
+          <input type="checkbox" id="layer-plaster" />
+          <span class="toggle-chip plaster">Plaster</span>
+        </label>
+        <label class="layer-toggle">
+          <input type="checkbox" id="layer-terrain" checked />
+          <span class="toggle-chip terrain">Terrain</span>
+        </label>
+      </div>
+
+      <!-- Course selector -->
+      <div id="course-nav" data-level="2">
+        <span class="cn-label">Course view</span>
+        <button id="cn-all" class="cn-btn active">All</button>
+        <button id="cn-step" class="cn-btn">Step</button>
+        <div id="cn-step-controls" style="display:none">
+          <button id="cn-prev">‹</button>
+          <span id="cn-current">1</span>
+          <button id="cn-next">›</button>
+        </div>
+      </div>
+
+      <!-- Simulation field selector (Stage 3) -->
+      <div id="sim-fields" data-level="3">
+        <span class="layer-label">Field</span>
+        <button class="sim-field-btn active" data-field="utilization">Utilisation</button>
+        <button class="sim-field-btn" data-field="compression">Compression</button>
+        <button class="sim-field-btn" data-field="hoop">Hoop</button>
+        <button class="sim-field-btn" data-field="shear">Shear</button>
+        <button class="sim-field-btn" data-field="bearing">Bearing F</button>
+      </div>
+
+      <!-- Simulation colour legend (Stage 3) -->
+      <div id="sim-legend" data-level="3">
+        <span id="sim-legend-title">Utilisation</span>
+        <div id="sim-legend-bar"></div>
+        <div id="sim-legend-scale"><span id="sim-legend-lo">0</span><span id="sim-legend-hi">1</span></div>
+      </div>
+
+      <div id="status-bar">
+        <span id="status-fps">60 fps</span>
+        <span id="status-structures">— structures</span>
+        <span id="status-courses">— courses</span>
+        <span id="status-poly">— triangles</span>
+      </div>
+
+      <!-- Position gizmo — X/Z drag arrows for the selected dome (layout/layering) -->
+      <svg id="pos-gizmo" data-level="1 2"></svg>
+    </main>
+
+    <!-- Right panel: Results -->
+    <aside id="panel-right">
+
+      <div class="panel-section" id="results-summary" data-level="2">
+        <h3 class="section-title">Complex Materials Total</h3>
+        <div class="stat-grid">
+          <div class="stat-card" id="stat-bags">
+            <span class="stat-val">—</span>
+            <span class="stat-label">Sack (m)</span>
+          </div>
+          <div class="stat-card" id="stat-wire">
+            <span class="stat-val">—</span>
+            <span class="stat-label">Wire (m)</span>
+          </div>
+          <div class="stat-card" id="stat-fill">
+            <span class="stat-val">—</span>
+            <span class="stat-label">Fill m³</span>
+          </div>
+          <div class="stat-card" id="stat-plaster">
+            <span class="stat-val">—</span>
+            <span class="stat-label">Plaster m²</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-section" id="selected-summary">
+        <h3 class="section-title">Selected Structure</h3>
+        <div class="mini-stats" id="mini-stats"></div>
+      </div>
+
+      <div class="panel-section" data-level="2">
+        <h3 class="section-title">Detailed Quantities <span class="muted" id="detail-scope">(complex)</span></h3>
+        <table class="detail-table" id="detail-table">
+          <thead><tr><th>Item</th><th>Qty</th><th>Unit</th></tr></thead>
+          <tbody id="detail-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="panel-section" data-level="2">
+        <h3 class="section-title">Time Estimate <span class="muted">(whole complex)</span></h3>
+        <div class="time-breakdown" id="time-breakdown"></div>
+      </div>
+
+      <div class="panel-section" data-level="2">
+        <h3 class="section-title">Layer Plan <span class="muted">(selected)</span></h3>
+        <div id="layer-plan-container">
+          <canvas id="layer-plan-canvas" width="260" height="320"></canvas>
+        </div>
+      </div>
+
+      <div class="panel-section" data-level="2">
+        <h3 class="section-title">Eco Score</h3>
+        <div id="eco-score-container">
+          <div class="eco-bar-wrap">
+            <div class="eco-bar" id="eco-bar"></div>
+          </div>
+          <span id="eco-score-val">—</span>
+          <p id="eco-score-desc" class="eco-desc"></p>
+        </div>
+      </div>
+
+      <!-- ── SIMULATION (Level 3) results ── -->
+      <div class="panel-section" data-level="3">
+        <h3 class="section-title">Verdict <span class="muted" id="sim-scope">(selected dome)</span></h3>
+        <div id="sim-verdict" class="sim-verdict">—</div>
+        <div id="sim-util-wrap">
+          <div class="sim-util-bar-wrap"><div class="sim-util-bar" id="sim-util-bar"></div></div>
+          <div class="sim-util-row"><span>Peak utilisation</span><span id="sim-util-val">—</span></div>
+          <div class="sim-util-row"><span>Governing</span><span id="sim-gov">—</span></div>
+        </div>
+      </div>
+
+      <div class="panel-section" data-level="3">
+        <h3 class="section-title">Global Stability</h3>
+        <div id="sim-global"></div>
+      </div>
+
+      <div class="panel-section" data-level="3">
+        <h3 class="section-title">Peak Stresses <span class="muted">vs thesis FEA</span></h3>
+        <table class="detail-table"><tbody id="sim-bench"></tbody></table>
+      </div>
+
+      <div class="panel-section" data-level="3">
+        <h3 class="section-title">Seismic <span class="muted">(equiv. static)</span></h3>
+        <div class="mini-stats" id="sim-seismic"></div>
+      </div>
+
+      <div class="panel-section" data-level="3">
+        <h3 class="section-title">Thermal <span class="muted">(earthen wall)</span></h3>
+        <div class="mini-stats" id="sim-thermal"></div>
+      </div>
+
+    </aside>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+  <script src="../js/superadobe.js"></script>
+  <script src="../js/calculator.js"></script>
+  <script src="../js/simulation.js"></script>
+  <script src="../js/layerplan.js"></script>
+  <script src="../js/terrain.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/gizmo.js"></script>
+  <script src="../js/levels.js"></script>
+</body>
+</html>

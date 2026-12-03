@@ -1,0 +1,120 @@
+{
+  "PL": [
+    {
+      "name": "Warsaw Dome Project (earthbag demonstration dome)",
+      "place": "Warsaw",
+      "year": "2003-2004",
+      "type": "Earthbag dome (PP bags of damp sand, barbed wire between courses) with shingled roof; demonstration building",
+      "builder": "Earth, Hands & Houses (Paulina Wojciechowska)",
+      "permit": "unknown",
+      "source_url": "https://earthbagbuilding.com/projects/warsawdome.htm",
+      "image_url": "http://www.earthbagbuilding.com/images/projects/wd1.jpg",
+      "image_credit": "EarthbagBuilding.com (Warsaw Dome Project page)",
+      "image_license": "unknown — link only"
+    }
+  ],
+  "CZ": [],
+  "SK": [],
+  "HU": [
+    {
+      "name": "Superadobe private residence, Nagyrécse",
+      "place": "Nagyrécse, Zala County",
+      "year": "unknown",
+      "type": "Superadobe private residence with earthen floor and lime finish (built in 29 days by a crew of 6)",
+      "builder": "Wilhelm Loderer (CalEarth alumnus)",
+      "permit": "unknown",
+      "source_url": "https://calearth.org/blogs/superadobe-worldwide/hungary",
+      "image_url": "https://calearth.org/cdn/shop/articles/Hungary.png?v=1686070542&width=1500",
+      "image_credit": "CalEarth Institute",
+      "image_license": "unknown — link only",
+      "also": "https://calearth.org/alumni-projects2"
+    }
+  ],
+  "RO": [
+    {
+      "name": "Baza Ulmu permaculture centre earthbag eco-dome",
+      "place": "Maramureș County",
+      "year": "c. 2013 (under construction when documented)",
+      "type": "Earthbag eco-dome at a permaculture centre (completion not confirmed)",
+      "builder": "Lucien and Andrei (brothers) and Roxana, with WWOOF volunteers",
+      "permit": "unknown",
+      "source_url": "https://naturalbuildingblog.com/?p=10548",
+      "image_url": null,
+      "image_credit": "",
+      "image_license": "unknown — link only"
+    },
+    {
+      "name": "Născut din Țărână (\"Earth born\") earthbag house",
+      "place": "Forest near Ghindari, Mureș County",
+      "year": "unknown (in progress; volunteer call 2023, updated 2026)",
+      "type": "Natural-material house using earthbag techniques, earthbag green roof planned (not finished)",
+      "builder": "Tudor (former architect, owner-builder) with volunteers",
+      "permit": "unknown",
+      "source_url": "https://voluntouring.org/2023/01/11/earthbag-romania-hospitality-exchange/",
+      "image_url": "https://voluntouring.org/wp-content/uploads/2023/01/mixing-clay-handmade-wooden-interiors.webp",
+      "image_credit": "Voluntouring.org / project owner",
+      "image_license": "unknown — link only"
+    }
+  ],
+  "BG": [],
+  "HR": [],
+  "SI": [],
+  "RS": [],
+  "UA": [],
+  "EE": [],
+  "LV": [],
+  "LT": [],
+  "RU": [
+    {
+      "name": "Two-storey earthbag dacha house (unnamed)",
+      "place": "unknown (dacha plot, Russia)",
+      "year": "unknown (reported 2020)",
+      "type": "Two-storey house of earth-filled bags, walls up to 65 cm thick, built in two months for about 35,000 rubles",
+      "builder": "unknown (private owner)",
+      "permit": "unknown",
+      "source_url": "https://www.normacs.info/articles/891",
+      "image_url": null,
+      "image_credit": "",
+      "image_license": "unknown — link only"
+    }
+  ],
+  "TR": [
+    {
+      "name": "Reflections Camp earthbag rooms",
+      "place": "Kabak Valley, near Fethiye, Muğla",
+      "year": "2002 onward",
+      "type": "Seven earthbag guest rooms plus decks at a bungalow campsite; described as Turkey's first earthbag project",
+      "builder": "Chris Shaw",
+      "permit": "unknown",
+      "source_url": "https://www.dailysabah.com/life/living-off-the-grid-in-turkey-with-natural-builder-chris-shaw/news",
+      "image_url": null,
+      "image_credit": "",
+      "image_license": "unknown — link only"
+    },
+    {
+      "name": "Atulya (Kerry Bingham) off-grid earthbag home",
+      "place": "Olympos, Antalya",
+      "year": "c. 2011-2012",
+      "type": "Owner-built off-grid circular earthbag house, about 6 m diameter, no concrete, gravel-bag foundation; reported to have survived a magnitude 6.1 earthquake",
+      "builder": "Kerry 'Atulya' Bingham with Celal",
+      "permit": "unknown",
+      "source_url": "https://naturalbuildingblog.com/earthbag-house-in-turkey-survives-6-1-earthquake/",
+      "image_url": "https://naturalbuildingblog.com/wp-content/uploads/Earthbag-house-in-turkey.jpg",
+      "image_credit": "Kerry Bingham, via Natural Building Blog (Owen Geiger)",
+      "image_license": "unknown — link only",
+      "also": "https://www.dailysabah.com/expats-corner/2016/10/12/meet-atulya-a-british-mud-building-master-in-olympos"
+    },
+    {
+      "name": "Gökçeada earthbag eco-dome (Workaway host build)",
+      "place": "Gökçeada island, Çanakkale",
+      "year": "unknown (in progress; listing active 2024-2026)",
+      "type": "Earthbag eco-dome house, partly built (walls, plaster and roof still being finished)",
+      "builder": "Host \"Ali\" with Workaway volunteers",
+      "permit": "unknown",
+      "source_url": "https://www.workaway.info/en/host/999793857537",
+      "image_url": "https://static.workaway.info/gfx/foto/9/9/9/7/9/999793857537/xl/999793857537_153414928400611.jpg",
+      "image_credit": "Workaway host listing 999793857537",
+      "image_license": "unknown — link only"
+    }
+  ]
+}

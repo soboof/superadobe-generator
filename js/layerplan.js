@@ -2,6 +2,13 @@
  * layerplan.js
  * Draws the 2D layer plan (section view) on a canvas.
  * Shows earthbag courses, barbed wire positions, plaster layers, and dimensions.
+ *
+ * For a dome with openings the section is cut THROUGH THE FIRST OPENING'S AXIS
+ * (right half) and the opposite azimuth (left half): courses that stop at the
+ * opening are drawn ghosted, the arch coils carried over the form are drawn at
+ * their lifted height over the crown, and the timber frame's head form is
+ * shown. The top closure (oculus ring + skylight, or spiral coil + cap) is
+ * drawn above the last ring.
  */
 
 const LayerPlan = (() => {
@@ -14,7 +21,11 @@ const LayerPlan = (() => {
       courseHeightCm,
       plasterVisible,
       selectedCourse, // null = all
+      openings,       // optional: SuperAdobe.computeOpenings(...) of this structure
+      closedTop,      // dome top: true = spiral coil + cap, false = oculus ring
     } = params;
+    const ops = (type === 'dome' || type === 'cylinder') && openings ? openings : [];
+    const axis = ops.length ? ops[0].angle : 0;          // section plane azimuth
 
     const ctx = canvas.getContext('2d');
     const W = canvas.width;
@@ -45,6 +56,28 @@ const LayerPlan = (() => {
     function tx(r) { return originX + r * scale; }
     function txL(r) { return originX - r * scale; }
     function ty(y) { return originY - y * scale; }
+
+    // State of course i (centre height y, radius r) at azimuth az.
+    const hasSA = typeof SuperAdobe !== 'undefined';
+    const Rfn = hasSA && type !== 'vault' ? SuperAdobe.wallMidRadius(actualProfile, bw) : null;
+    function sideState(y, r, i, az) {
+      if (!hasSA || !ops.length) return {};
+      const near = ops.filter(o => Math.abs(Math.atan2(Math.sin(o.angle - az), Math.cos(o.angle - az))) < 1e-3);
+      if (!near.length) return {};
+      const gaps = SuperAdobe.openingGaps(y, r, near, i, ch);
+      const inGap = gaps.some(([a, b]) => {
+        const m = (a + b) / 2, h = (b - a) / 2;
+        return Math.abs(Math.atan2(Math.sin(az - m), Math.cos(az - m))) <= h + 1e-9;
+      });
+      if (inGap) return { cut: true };
+      const lifts = SuperAdobe.courseLifts(y, near, ch);
+      if (lifts.length) {
+        const yy = Math.max(...lifts.map(L => L.f(0)));
+        const R = Rfn ? Rfn(yy) : null;
+        return { y: yy, r: R != null ? r + (R - Rfn(y)) : r };
+      }
+      return {};
+    }
 
     // Ground line
     ctx.strokeStyle = '#2a3347';
@@ -89,17 +122,23 @@ const LayerPlan = (() => {
       const cyMid = ty(y);
       const capR = courseH / 2;
 
-      // Right bag (capsule)
-      ctx.beginPath();
-      ctx.roundRect(tx(r) - bagW / 2, cyMid - courseH / 2, bagW, courseH, capR);
-      ctx.fill();
-      ctx.stroke();
-
-      // Left bag (mirror capsule)
-      ctx.beginPath();
-      ctx.roundRect(txL(r) - bagW / 2, cyMid - courseH / 2, bagW, courseH, capR);
-      ctx.fill();
-      ctx.stroke();
+      // Each half of the section: is the course cut by an opening there, or
+      // lifted over its arch form?
+      [[1, axis], [-1, axis + Math.PI]].forEach(([sign, az]) => {
+        const st = sideState(y, r, i, az);
+        const px = originX + sign * (st.r != null ? st.r : r) * scale;
+        const py = ty(st.y != null ? st.y : y);
+        ctx.save();
+        if (st.cut) {                       // stops at the opening: ghost
+          ctx.globalAlpha = 0.18;
+          ctx.setLineDash([2, 2]);
+        }
+        ctx.beginPath();
+        ctx.roundRect(px - bagW / 2, py - courseH / 2, bagW, courseH, capR);
+        if (!st.cut) ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      });
 
       // Barbed wire: the strands run circumferentially, so in this radial
       // section they read as DOTS on the bedding joint — the §3.6.6 DOUBLE
@@ -111,10 +150,13 @@ const LayerPlan = (() => {
         const wireY = ty(y + ch / 2);
         const spread = Math.min(0.05, Math.max(0.015, (bw - ch) / 4));
         ctx.fillStyle = `rgba(200,168,75,${baseAlpha * 0.95})`;
-        [nextC.r - spread, nextC.r + spread].forEach(rw => {
-          [tx(rw), txL(rw)].forEach(px => {
+        [[1, axis], [-1, axis + Math.PI]].forEach(([sign, az]) => {
+          const st = sideState(y, r, i, az);
+          if (st.cut) return;                           // no joint where the course stops
+          const dyL = st.y != null ? st.y - y : 0, drL = st.r != null ? st.r - r : 0;
+          [nextC.r - spread, nextC.r + spread].forEach(rw => {
             ctx.beginPath();
-            ctx.arc(px, wireY, 1.7, 0, Math.PI * 2);
+            ctx.arc(originX + sign * (rw + drL) * scale, wireY - dyL * scale, 1.7, 0, Math.PI * 2);
             ctx.fill();
           });
         });
@@ -128,6 +170,80 @@ const LayerPlan = (() => {
         ctx.fillText(i + 1, originX, top + courseH / 2 + 3);
       }
     });
+
+    // ── Opening frames in the section (head form at the crown, sill/threshold) ─
+    if (hasSA && Rfn) {
+      [[1, axis], [-1, axis + Math.PI]].forEach(([sign, az]) => {
+        ops.filter(o => Math.abs(Math.atan2(Math.sin(o.angle - az), Math.cos(o.angle - az))) < 1e-3)
+          .forEach(o => {
+            const tf = 0.05;
+            const yTopF = o.shape === 'circle' ? o.cy + o.radius : o.top;
+            const yBotF = o.bottom;
+            // clear opening (dashed) between the frame members
+            ctx.strokeStyle = 'rgba(154,106,58,0.6)';
+            ctx.setLineDash([3, 2]);
+            const xw = originX + sign * Rfn((yTopF + yBotF) / 2) * scale;
+            ctx.strokeRect(Math.min(xw - sign * bw / 2 * scale, xw + sign * bw / 2 * scale), ty(yTopF), bw * scale, (yTopF - yBotF) * scale);
+            ctx.setLineDash([]);
+            // bull's-eye: the closed ring coils cross the section above and below
+            if (o.shape === 'circle') {
+              ctx.fillStyle = 'rgba(200,155,80,0.85)';
+              ctx.strokeStyle = 'rgba(255,200,100,0.45)';
+              for (let k = 0; k < Math.max(1, o.archRings || 1); k++) {
+                [1, -1].forEach(v => {
+                  const yy = o.cy + v * (o.radius + (k + 0.5) * ch);
+                  const xc = originX + sign * Rfn(yy) * scale;
+                  ctx.beginPath();
+                  ctx.roundRect(xc - bw / 2 * scale, ty(yy) - ch / 2 * scale, bw * scale, ch * scale, ch / 2 * scale);
+                  ctx.fill(); ctx.stroke();
+                });
+              }
+            }
+            ctx.fillStyle = 'rgba(154,106,58,0.95)';
+            [[yTopF - tf, yTopF], o.kind === 'door' ? null : [yBotF, yBotF + tf]].filter(Boolean).forEach(([a, b]) => {
+              const xc = originX + sign * Rfn((a + b) / 2) * scale;
+              ctx.fillRect(xc - bw / 2 * scale, ty(b), bw * scale, (b - a) * scale);
+            });
+          });
+      });
+    }
+
+    // ── Top closure ───────────────────────────────────────────────────────
+    if (type === 'dome' && hasSA) {
+      const last = actualProfile[actualProfile.length - 1];
+      const yTop = last.y + ch / 2;
+      if (closedTop) {
+        // spiral closing coil (its turns cut by the section) + cap
+        const pitch = bw * 0.8, r0 = Math.max(last.inner + bw * 0.3, last.r - bw * 0.35);
+        ctx.fillStyle = 'rgba(200,155,80,0.85)';
+        ctx.strokeStyle = 'rgba(255,200,100,0.45)';
+        for (let rr = r0; rr > Math.min(r0 * 0.5, bw * 0.35); rr -= pitch) {
+          [rr, -(rr - pitch / 2)].forEach(xr => {
+            ctx.beginPath();
+            ctx.roundRect(originX + xr * scale - bw * 0.42 * scale, ty(yTop + ch * 0.8), bw * 0.85 * scale, ch * 0.8 * scale, ch * 0.4 * scale);
+            ctx.fill(); ctx.stroke();
+          });
+        }
+        const capR = Math.max(0.12, last.inner + bw * 0.25), rise = Math.max(0.06, capR * 0.35);
+        ctx.fillStyle = 'rgba(169,164,154,0.9)';
+        ctx.beginPath();
+        ctx.ellipse(originX, ty(yTop + ch * 0.65), capR * scale, rise * scale, 0, Math.PI, 2 * Math.PI);
+        ctx.fill();
+      } else {
+        // oculus compression ring + skylight dome
+        const rin = Math.max(0.03, last.inner), rout = last.r + bw / 2, hR = 0.12;
+        ctx.fillStyle = 'rgba(169,164,154,0.9)';
+        [1, -1].forEach(sg => {
+          const x0 = originX + sg * rin * scale, x1 = originX + sg * rout * scale;
+          ctx.fillRect(Math.min(x0, x1), ty(yTop + hR), Math.abs(x1 - x0), hR * scale);
+        });
+        ctx.strokeStyle = 'rgba(191,227,255,0.8)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(originX, ty(yTop + hR), (rin + 0.06) * scale, (rin + 0.06) * 0.45 * scale, 0, Math.PI, 2 * Math.PI);
+        ctx.stroke();
+      }
+    }
 
     // ── Layer curve (the generating arc / vertical compass path) ──────────
     // Connects the inner edge of every course — the curve the bags wrap.
@@ -209,6 +325,10 @@ const LayerPlan = (() => {
     ctx.beginPath(); ctx.arc(11, 28, 1.7, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.arc(16, 28, 1.7, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#94a3b8'; ctx.fillText('Barbed wire ×2 (section)', 21, 32);
+    if (ops.length) {
+      ctx.fillStyle = 'rgba(154,106,58,0.95)'; ctx.fillRect(8, 38, 10, 6);
+      ctx.fillStyle = '#94a3b8'; ctx.fillText('Frame / form (section through opening →)', 21, 44);
+    }
   }
 
   return { draw };

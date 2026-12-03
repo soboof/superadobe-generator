@@ -1,0 +1,25 @@
+{
+  "TN": [
+    {"label": "Loi n° 94-122 du 28 novembre 1994 - Code de l'aménagement du territoire et de l'urbanisme (JORT scan; art. 68-70 permis de bâtir)", "url": "https://faolex.fao.org/docs/pdf/tun16294.pdf", "type": "law", "official": false},
+    {"label": "Permis de construire - procédure officielle (idaraty.tn)", "url": "https://idaraty.tn/fr/procedures/permis-de-construire", "type": "portal", "official": true},
+    {"label": "Arrêté du 23 juillet 2008 - spécifications techniques minimales (réglementation thermique, bâtiments résidentiels)", "url": "https://rise.esmap.org/data/files/library/tunisia/Energy%20Efficiency/Tunisia_Decision%20of%2023%20July%202008%20-%20Thermal%20regulations%20for%20buildings%20for%20domestic%20or%20similar%20use%20-%20Fr.pdf", "type": "code", "official": false},
+    {"label": "Ministère de l'Équipement (mars 2026): aucune norme parasismique nationale n'existe actuellement", "url": "https://fr.allafrica.com/stories/202603180190.html", "type": "seismic", "official": false}
+  ],
+  "DZ": [
+    {"label": "Loi n° 90-29 du 1er décembre 1990 relative à l'aménagement et l'urbanisme (art. 52 permis de construire, art. 55 architecte)", "url": "https://faolex.fao.org/docs/pdf/alg4594.pdf", "type": "law", "official": false},
+    {"label": "Recueil Aménagement et urbanisme - Ministère du Commerce", "url": "https://commerce.gov.dz/fr/reglementation/recueil/amenagement-et-urbanisme", "type": "portal", "official": true},
+    {"label": "Règles parasismiques algériennes 2024 approuvées en septembre 2024 (Radio Algérie)", "url": "https://news.radioalgerie.dz/fr/node/53305", "type": "seismic", "official": true},
+    {"label": "Loi 08-15 mise en conformité - délai au 31 décembre 2026", "url": "https://zoomalgerie.com/?p=17255", "type": "law", "official": false}
+  ],
+  "LY": [
+    {"label": "Law No. 3 of 2001 on Urban Planning (Libyan Law Society)", "url": "https://lawsociety.ly/akn/ly/act/law/gpc-congress/2001/3", "type": "law", "official": false},
+    {"label": "Cabinet Decision 710 of 2024 adopting the executive regulation of Law 3/2001", "url": "https://lawsociety.ly/akn/ly/act/regulation/mhd/2024/710", "type": "law", "official": false},
+    {"label": "Old Town of Ghadamès - UNESCO World Heritage listing", "url": "https://whc.unesco.org/en/list/362", "type": "portal", "official": true}
+  ],
+  "MT": [
+    {"label": "Development Planning Act 2016 (Cap. 552)", "url": "https://leap.unep.org/en/akn/mt/act/2016/development-planning/eng%402019-01-01", "type": "law", "official": false},
+    {"label": "L.N. 85 of 2025 - Development Notification (Amendment) Order, 2025", "url": "https://legislation.mt/eli/ln/2025/85/eng", "type": "law", "official": true},
+    {"label": "Building and Construction Authority Act, 2021 (Act XIV of 2021, Cap. 623)", "url": "https://legislation.mt/eli/act/2021/14/eng", "type": "law", "official": true},
+    {"label": "BCA - Minimum Energy Performance Requirements in Buildings (Document F)", "url": "https://bca.gov.mt/?p=1318", "type": "code", "official": true}
+  ]
+}

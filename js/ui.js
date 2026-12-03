@@ -26,11 +26,13 @@
       courseHeightCm: 12,
       doors: 1,
       windows: 0,
-      windowShape: 'rect',         // 'rect' | 'circle' (oculus)
+      windowShape: 'arch',         // 'arch' (round-arched) | 'rect' (lintel) | 'circle' (bull's-eye)
       windowDiameterCm: 80,        // m·100, used only for circle windows
       doorWidthCm: 90,
-      doorHeadShape: 'semicircle', // 'flat' | 'semicircle' | 'arc'
-      doorArcHeight: 0.4,          // m, used only for 'arc' head
+      doorHeadShape: 'semicircle', // 'flat' | 'semicircle' | 'arc' | 'pointed' | 'catenary'
+      doorArcHeight: 0.4,          // m, rise of arc / pointed / catenary heads
+      archRings: 2,                // courses carried over the arch form (woven coils)
+      eyebrows: false,             // raised hood coil over each opening
       corridor: true,        // entrance hall guided by a deep door mold
       corridorLen: 1.2,      // m
       buttress: false,       // §3.6.8–9 extra sack wall to 50 cm over springline
@@ -160,14 +162,24 @@
     card.addEventListener('click', () => {
       document.querySelectorAll('#door-head-shape .radio-card').forEach(c => c.classList.remove('active'));
       card.classList.add('active');
-      selected().doorHeadShape = card.dataset.headshape;
-      document.getElementById('row-archeight').style.display =
-        card.dataset.headshape === 'arc' ? '' : 'none';
+      const s = selected(), hs = card.dataset.headshape;
+      s.doorHeadShape = hs;
+      // Each shape starts from its own natural rise (segmental 0.4 m,
+      // equilateral Gothic, catenary ≈ span) — the slider then fine-tunes it.
+      s.doorArcHeight = Math.round(SuperAdobe.defaultRise(hs, Math.min(1.5, s.doorWidthCm / 100)) * 100) / 100;
+      setVal('s-archeight', 'n-archeight', s.doorArcHeight);
+      document.getElementById('row-archeight').style.display = riseShape(hs) ? '' : 'none';
       drawDoorPreview();
       update();
     });
   });
   bindSlider('s-archeight', 'n-archeight', 'doorArcHeight');
+  bindSlider('s-archrings', 'n-archrings', 'archRings');
+  document.getElementById('chk-eyebrows').addEventListener('change', e => {
+    selected().eyebrows = e.target.checked;
+    update();
+  });
+  function riseShape(hs) { return hs === 'arc' || hs === 'pointed' || hs === 'catenary'; }
 
   // Shared controls
   bindSlider('s-cement', 'n-cement', 'cementPct', shared);
@@ -336,9 +348,11 @@
     const hs = s.doorHeadShape || 'semicircle';
     document.querySelectorAll('#door-head-shape .radio-card').forEach(c =>
       c.classList.toggle('active', c.dataset.headshape === hs));
-    document.getElementById('row-archeight').style.display = hs === 'arc' ? '' : 'none';
+    document.getElementById('row-archeight').style.display = riseShape(hs) ? '' : 'none';
+    setVal('s-archrings', 'n-archrings', s.archRings != null ? s.archRings : 2);
+    document.getElementById('chk-eyebrows').checked = !!s.eyebrows;
     setVal('s-archeight', 'n-archeight', s.doorArcHeight != null ? s.doorArcHeight : 0.4);
-    const ws = s.windowShape || 'rect';
+    const ws = s.windowShape || 'arch';
     document.querySelectorAll('#window-shape .radio-card').forEach(c =>
       c.classList.toggle('active', c.dataset.winshape === ws));
     document.getElementById('row-windiam').style.display = ws === 'circle' ? '' : 'none';
@@ -448,20 +462,32 @@
     // wall (§3.6.8) AND at door/window openings (paper eq. 10' subtracts the
     // opening arcs from every ring length), so quantities shrink accordingly.
     const others = structures.filter(o => o.id !== s.id);
-    let courseSolidFrac = null;
+    let courseSolidFrac = null, courseLenM = null, openingFrames = [], topClosure = null;
     if (s.type === 'dome' || s.type === 'cylinder') {
       const prof = s.profile || [];
       const H = prof.length ? prof[prof.length - 1].y : 0;
       const openings = SuperAdobe.computeOpenings(s, H);
       const chM = (s.courseHeightCm || 12) / 100;
+      const Rfn = prof.length ? SuperAdobe.wallMidRadius(prof, (s.bagWidthCm || 50) / 100) : null;
+      const isDome = s.type === 'dome';
+      courseLenM = [];
       courseSolidFrac = prof.map((c, i) => {
         const ig = SuperAdobe.intersectionGaps(s, others, c.y, c.r);
-        if (ig === null) return 0;
+        if (ig === null) { courseLenM.push(0); return 0; }
         const og = SuperAdobe.openingGaps(c.y, c.r, openings, i, chM);
+        // True coil length: arch coils climb over their forms (woven heads).
+        courseLenM.push(SuperAdobe.courseLength(c, openings, og.concat(ig), chM, Rfn));
         return SuperAdobe.solidFraction(og.concat(ig));
       });
+      // One pre-made frame (form/buck) per built opening, timber by perimeter.
+      openingFrames = openings.map(o => SuperAdobe.openingFrameLength(o));
+      const top = isDome ? SuperAdobe.topClosure(prof, s.bagWidthCm, s.courseHeightCm, !!s.closedTop) : null;
+      topClosure = top ? { closed: !!s.closedTop, spiralM: top.spiralM, concreteM3: top.concreteM3, skylights: top.skylights } : null;
+      // the closure meshes are not needed here
+      if (top) top.parts.forEach(p => p.geom.dispose && p.geom.dispose());
     }
-    return Object.assign({}, s, shared, { innerR: s.diameter / 2, courseSolidFrac });
+    return Object.assign({}, s, shared, { innerR: s.diameter / 2, courseSolidFrac,
+      courseLenM, openingFrames, topClosure });
   }
 
   // ── Opening warnings (§3.6.9 quadrant rule) + Table 3-1 bag hint ─────────
@@ -606,6 +632,9 @@
       courseHeightCm: selected().courseHeightCm,
       plasterVisible: document.getElementById('layer-plaster').checked,
       selectedCourse: shared.stepMode ? shared.stepCourse : null,
+      openings: (selected().type === 'dome' || selected().type === 'cylinder') && selected().profile.length
+        ? SuperAdobe.computeOpenings(selected(), selected().profile[selected().profile.length - 1].y) : [],
+      closedTop: !!selected().closedTop,
     });
 
     drawDoorPreview();
@@ -633,6 +662,10 @@
       ['Outer plaster area', r.plasterOuterM2, 'm²'],
       ['Inner plaster area', r.plasterInnerM2, 'm²'],
       ['Floor area (all)', r.floorAreaM2, 'm²'],
+      r.framesCount > 0 ? ['Opening forms / bucks', r.framesCount, 'frames'] : null,
+      r.frameTimberM > 0 ? ['Frame timber (jambs + head + sill)', r.frameTimberM, 'm'] : null,
+      r.topConcreteM3 > 0 ? ['Top ring / cap (concrete)', r.topConcreteM3, 'm³'] : null,
+      r.skylights > 0 ? ['Skylight domes', r.skylights, 'pcs'] : null,
     ].filter(Boolean);
     tbody.innerHTML = rows.map(([label, val, unit]) =>
       `<tr><td>${label}</td><td>${typeof val === 'number' && !Number.isInteger(val) ? val.toFixed(2) : val.toLocaleString()}</td><td>${unit}</td></tr>`
@@ -711,6 +744,8 @@
     lines.push(`Outer plaster   : ${r.plasterOuterM2} m² (${r.plasterOuterKg} kg mix)`);
     lines.push(`Inner plaster   : ${r.plasterInnerM2} m² (${r.plasterInnerKg} kg mix)`);
     lines.push(`Floor area      : ${r.floorAreaM2} m²`);
+    if (r.framesCount) lines.push(`Opening forms   : ${r.framesCount} frames, ${r.frameTimberM} m timber`);
+    if (r.topConcreteM3) lines.push(`Top ring / cap  : ${r.topConcreteM3} m³ concrete${r.skylights ? ', ' + r.skylights + ' skylight(s)' : ''}`);
     lines.push('');
     lines.push('── TIME ESTIMATE (one crew, whole complex) ─────');
     lines.push(`Crew            : ${shared.workers} workers @ ${shared.hoursPerDay}h/day (${shared.skillLevel})`);
@@ -732,11 +767,11 @@
     a.click();
   }
 
-  // ── Door head preview (interactive arc pivot) ──────────────────────────────
-  // A small elevation of the door opening (two jambs + the head curve). For the
-  // ARC head the user drags the PIVOT POINT — the compass centre the arc is
-  // struck from — up/down: lowering it flattens the arc, raising it to the
-  // springline makes a semicircle. The pivot sets `doorArcHeight`.
+  // ── Door head preview (interactive crown) ──────────────────────────────────
+  // A small elevation of the door: the timber frame (jambs + head form) and
+  // the arch coils carried over it, exactly as the engine builds them. Drag
+  // the CROWN ● up/down to set the rise (a flat or semicircular head becomes
+  // a segmental arc; pointed / catenary heads keep their shape).
   const doorPv = { sc: 60, sy0: 150, hw: 0.45, springline: 1.85, dragging: false };
 
   function doorPreviewGeom() {
@@ -744,56 +779,61 @@
     const prof = s.profile || [];
     const arr = s.type === 'vault' ? (prof.half || []) : prof;
     const topY = arr.length ? arr[arr.length - 1].y : 2.3;
-    const springline = Math.min(1.85, topY * 0.8);
-    const hw = (s.doorWidthCm / 100) / 2;
-    const shape = s.doorHeadShape || 'flat';
-    const arcH = shape === 'semicircle' ? hw : (shape === 'arc' ? (s.doorArcHeight || 0.4) : 0);
-    return { springline, hw, shape, arcH };
+    const ops = SuperAdobe.computeOpenings(Object.assign({}, s, { doors: 1, windows: 0 }), topY);
+    const o = ops[0];
+    return { o, springline: o.springline, hw: o.width / 2, shape: o.headShape, arcH: o.arcHeight,
+             ch: (s.courseHeightCm || 12) / 100 };
   }
 
   function drawDoorPreview() {
     const host = document.getElementById('door-head-preview');
     if (!host) return;
-    const { springline, hw, shape, arcH } = doorPreviewGeom();
+    const { o, springline, hw, shape, arcH, ch } = doorPreviewGeom();
+    const K = o.archRings || 0;
     const VBW = 240, VBH = 168, sy0 = 148, cx = 120;
-    // Fixed vertical headroom so the pivot mapping stays stable while dragging.
-    const sc = Math.min((sy0 - 16) / (springline + 1.0), (VBW / 2 - 18) / (hw + 0.1));
+    const sc = Math.min((sy0 - 16) / (springline + 1.6), (VBW / 2 - 18) / (hw + 0.45));
     Object.assign(doorPv, { sc, sy0, hw, springline });
     const MX = xm => (cx + xm * sc).toFixed(1);
     const MY = ym => (sy0 - ym * sc).toFixed(1);
+    const path = pts => pts.map((p, i) => (i ? 'L' : 'M') + MX(p[0]) + ',' + MY(p[1])).join(' ');
 
-    // Head curve as a sampled polyline (matches the build geometry exactly).
-    let R = hw, cyc = springline, headPts = [];
-    if (shape === 'flat') {
-      headPts = [[-hw, springline], [hw, springline]];
-    } else {
-      if (shape === 'arc') { R = (hw * hw + arcH * arcH) / (2 * arcH); cyc = springline - (R - arcH); }
-      const N = 48;
-      for (let i = 0; i <= N; i++) {
-        const x = -hw + (i / N) * 2 * hw;
-        headPts.push([x, cyc + Math.sqrt(Math.max(0, R * R - x * x))]);
-      }
+    // Head curve as a sampled polyline (the engine's own headY).
+    const headPts = [];
+    for (let i = 0; i <= 48; i++) {
+      const x = -hw + (i / 48) * 2 * hw;
+      headPts.push([x, SuperAdobe.headY(o, x)]);
     }
-    const headPath = headPts.map((p, i) => (i ? 'L' : 'M') + MX(p[0]) + ',' + MY(p[1])).join(' ');
+    const bag = '#c89850', wood = '#9a6a3a', grid = 'rgba(255,255,255,0.12)', green = '#4ade80', txt = 'rgba(255,255,255,0.55)';
+    const lw = Math.max(2, ch * sc * 0.85);
 
-    const pivot = shape === 'flat' ? null : [0, shape === 'semicircle' ? springline : cyc];
-    const bag = '#c89850', grid = 'rgba(255,255,255,0.12)', green = '#4ade80', txt = 'rgba(255,255,255,0.55)';
-
-    let svg = `<svg viewBox="0 0 ${VBW} ${VBH}" width="100%" style="touch-action:none;cursor:${shape === 'flat' ? 'default' : 'ns-resize'};background:rgba(0,0,0,0.18);border-radius:6px">`;
+    let svg = `<svg viewBox="0 0 ${VBW} ${VBH}" width="100%" style="touch-action:none;cursor:ns-resize;background:rgba(0,0,0,0.18);border-radius:6px">`;
     svg += `<line x1="8" y1="${sy0}" x2="${VBW - 8}" y2="${sy0}" stroke="${grid}" stroke-width="1"/>`;
-    svg += `<line x1="${MX(-hw) - 8}" y1="${MY(springline)}" x2="${MX(hw) - -8}" y2="${MY(springline)}" stroke="${grid}" stroke-width="1" stroke-dasharray="3 3"/>`;
-    svg += `<line x1="${MX(-hw)}" y1="${MY(0)}" x2="${MX(-hw)}" y2="${MY(springline)}" stroke="${bag}" stroke-width="5" stroke-linecap="round"/>`;
-    svg += `<line x1="${MX(hw)}" y1="${MY(0)}" x2="${MX(hw)}" y2="${MY(springline)}" stroke="${bag}" stroke-width="5" stroke-linecap="round"/>`;
-    svg += `<path d="${headPath}" fill="none" stroke="${bag}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
-    if (pivot) {
-      const crownY = springline + arcH;
-      svg += `<line x1="${MX(pivot[0])}" y1="${MY(pivot[1])}" x2="${MX(-hw)}" y2="${MY(springline)}" stroke="${green}" stroke-width="1" stroke-dasharray="2 3" opacity="0.65"/>`;
-      svg += `<line x1="${MX(pivot[0])}" y1="${MY(pivot[1])}" x2="${MX(hw)}" y2="${MY(springline)}" stroke="${green}" stroke-width="1" stroke-dasharray="2 3" opacity="0.65"/>`;
-      svg += `<line x1="${MX(0)}" y1="${MY(pivot[1])}" x2="${MX(0)}" y2="${MY(crownY)}" stroke="${green}" stroke-width="1" stroke-dasharray="2 3" opacity="0.45"/>`;
-      svg += `<circle cx="${MX(0)}" cy="${MY(crownY)}" r="2.5" fill="${green}"/>`;
-      svg += `<circle id="door-pivot" cx="${MX(pivot[0])}" cy="${MY(pivot[1])}" r="6" fill="${green}" stroke="#0f1117" stroke-width="1.5"/>`;
+    // Courses beside the jambs (butting the frame) …
+    for (let y = o.bottom + ch / 2; y < springline; y += ch) {
+      svg += `<line x1="${MX(-hw - 0.4)}" y1="${MY(y)}" x2="${MX(-hw)}" y2="${MY(y)}" stroke="${bag}" stroke-width="${lw}" opacity="0.45"/>`;
+      svg += `<line x1="${MX(hw)}" y1="${MY(y)}" x2="${MX(hw + 0.4)}" y2="${MY(y)}" stroke="${bag}" stroke-width="${lw}" opacity="0.45"/>`;
     }
-    svg += `<text x="${cx}" y="${sy0 + 14}" fill="${txt}" font-size="9" text-anchor="middle">${(hw * 2).toFixed(2)} m wide · ${shape}${shape !== 'flat' ? ' · rise ' + arcH.toFixed(2) + ' m' : ''}</text>`;
+    // … the arch coils carried over the form (woven back into the course) …
+    if (shape !== 'flat') {
+      for (let j = 0; j < K; j++) {
+        const y = springline + (j + 0.5) * ch;
+        const E = SuperAdobe.extrados(o, (j + 0.5) * ch);
+        const pts = [];
+        for (let i = 0; i <= 60; i++) {
+          const x = -(hw + 0.4) + (i / 60) * 2 * (hw + 0.4);
+          pts.push([x, Math.max(y, E.eval(x))]);
+        }
+        svg += `<path d="${path(pts)}" fill="none" stroke="${bag}" stroke-width="${lw}" stroke-linecap="round" stroke-linejoin="round" opacity="${0.95 - j * 0.15}"/>`;
+      }
+    } else {
+      svg += `<line x1="${MX(-hw - 0.4)}" y1="${MY(springline + ch / 2)}" x2="${MX(hw + 0.4)}" y2="${MY(springline + ch / 2)}" stroke="${bag}" stroke-width="${lw}" opacity="0.9"/>`;
+    }
+    // … and the timber frame: jambs + head form.
+    svg += `<path d="${path([[-hw, o.bottom], [-hw, springline]].concat(headPts.slice(1, -1)).concat([[hw, springline], [hw, o.bottom]]))}" fill="none" stroke="${wood}" stroke-width="3" stroke-linejoin="round"/>`;
+    const crownY = o.top;
+    svg += `<line x1="${MX(-hw - 0.3)}" y1="${MY(springline)}" x2="${MX(hw + 0.3)}" y2="${MY(springline)}" stroke="${grid}" stroke-width="1" stroke-dasharray="3 3"/>`;
+    svg += `<circle id="door-pivot" cx="${MX(0)}" cy="${MY(crownY)}" r="5" fill="${green}" stroke="#0f1117" stroke-width="1.5"/>`;
+    svg += `<text x="${cx}" y="${sy0 + 14}" fill="${txt}" font-size="9" text-anchor="middle">${(hw * 2).toFixed(2)} m · ${shape}${shape !== 'flat' ? ' · rise ' + arcH.toFixed(2) + ' m · ' + K + ' coil' + (K > 1 ? 's' : '') + ' over form' : ' · lintel'}</text>`;
     svg += `</svg>`;
     host.innerHTML = svg;
   }
@@ -804,16 +844,16 @@
     const applyFromPointer = clientY => {
       const rect = host.getBoundingClientRect();
       const svgY = (clientY - rect.top) * (168 / rect.height);
-      const ym = (doorPv.sy0 - svgY) / doorPv.sc;          // pivot height (m)
-      const hw = doorPv.hw, springline = doorPv.springline;
-      let d = Math.max(0.01, Math.min(springline - ym, hw * 6)); // pivot at/below springline
-      const R = Math.hypot(hw, d);
-      const arcH = Math.max(0.1, Math.min(1.5, R - d));
+      const ym = (doorPv.sy0 - svgY) / doorPv.sc;          // crown height (m)
       const s = selected();
-      s.doorHeadShape = 'arc';
-      s.doorArcHeight = Math.round(arcH * 100) / 100;
+      let hs = s.doorHeadShape || 'semicircle';
+      if (hs === 'flat' || hs === 'semicircle') hs = 'arc';  // dragging makes it segmental
+      const w = Math.min(1.5, s.doorWidthCm / 100);
+      const rise = SuperAdobe.clampRise(hs, w, Math.max(0.05, ym - doorPv.springline));
+      s.doorHeadShape = hs;
+      s.doorArcHeight = Math.round(rise * 100) / 100;
       document.querySelectorAll('#door-head-shape .radio-card').forEach(c =>
-        c.classList.toggle('active', c.dataset.headshape === 'arc'));
+        c.classList.toggle('active', c.dataset.headshape === hs));
       document.getElementById('row-archeight').style.display = '';
       setVal('s-archeight', 'n-archeight', s.doorArcHeight);
       drawDoorPreview();

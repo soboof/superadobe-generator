@@ -1,6 +1,8 @@
 # Superadobe Generator
 
-> Free, open-source, browser-based 3D design studio for superadobe (earthbag) buildings. Lay out domes, vaults and multi-dome complexes, then get bag quantities, barbed-wire length, earth fill volume, layer-by-layer construction plans, build-time estimates and structural / thermal / seismic / wind checks. No signup, no install — it runs entirely client-side at https://soboof.github.io/superadobe-generator/
+> Free, open-source, browser-based 3D design studio for superadobe (earthbag) buildings. Lay out domes, vaults and multi-dome complexes, then get bag quantities, barbed-wire length, earth fill volume, layer-by-layer construction plans, build-time estimates and structural / thermal / seismic / wind checks. No signup, no install — it runs entirely client-side at https://soboof.github.io/superadobe-generator/generator/
+
+Site map: home page https://soboof.github.io/superadobe-generator/ (overview of both tools) · 3D generator https://soboof.github.io/superadobe-generator/generator/ · "Superadobe vs. The Law" regulation map https://soboof.github.io/superadobe-generator/regulations/
 
 Key facts:
 

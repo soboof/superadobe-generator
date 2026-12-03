@@ -1,0 +1,28 @@
+{
+"NL": [],
+"ES": [
+ {"name":"La Semilla (first superadobe house in Spain)","place":"Arañuel, Castellón (Comunitat Valenciana)","year":"2011","type":"single-family home (6 domes around a 6.5 m central dome, 144 m2 built)","builder":"Domoterra (execution); design Taller de Arquitecturas Orgánicas; site direction Biocé","permit":"unknown","source_url":"https://domoterra.es/","image_url":null,"image_credit":"Domoterra","image_license":"unknown — link only"},
+ {"name":"Restaurante Las Cúpulas","place":"San Cebrián de Campos, Palencia (Castilla y León)","year":"c.2012","type":"restaurant (9 superadobe domes, >135 m2, 58 covers)","builder":"Architect Pilar Díez","permit":"permitted (municipal document claims it is the first legal building in Spain built with this technique)","source_url":"https://sancebriandecampos.es/files/2017/04/F.-Construcci%C3%B3n-con-Super-Adobe.pdf","image_url":null,"image_credit":"Ayuntamiento de San Cebrián de Campos","image_license":"unknown — link only"},
+ {"name":"Finca La Tierra","place":"Fresnedilla, Ávila (Castilla y León)","year":"unknown","type":"single-family home (3 aligned domes + terraced module, 86 m2 built)","builder":"Domoterra (direction and execution); design Biocé","permit":"unknown","source_url":"https://domoterra.es/","image_url":null,"image_credit":"Domoterra","image_license":"unknown — link only"}
+],
+"PT": [
+ {"name":"Terramadome earthbag cottages","place":"Penamacor, Beira Baixa (Castelo Branco district)","year":"2018–2023","type":"eco-lodge / guest cottages (earthbag & superadobe domes) and workshop site","builder":"Terramadome (owner-builders)","permit":"unknown","source_url":"https://terramadome.com/auto-draft/","image_url":null,"image_credit":"Terramadome","image_license":"unknown — link only"}
+],
+"GB": [
+ {"name":"Hounslow Heath Infant & Nursery School superadobe domes","place":"Hounslow, west London","year":"2011","type":"school outdoor classrooms / aircraft-noise shelter domes","builder":"Small Earth (funded by Heathrow Airport)","permit":"unknown","source_url":"https://mediacentre.heathrow.com/pressrelease/detail/4213","image_url":"https://mediacentre.heathrow.com/contents/archives/175/81/images/thumb1280x1683_width/heathrow_17581206792363_thumb.jpg","image_credit":"Heathrow Media Centre","image_license":"unknown — link only"},
+ {"name":"Heathrow school adobe programme (e.g. St Michael & St Martin Catholic Primary, 8th building)","place":"Hounslow and other schools around Heathrow, London","year":"2013–2016+","type":"school outdoor classrooms (superadobe)","builder":"Small Earth (funded by Heathrow, £1.8m for 21 schools)","permit":"unknown","source_url":"https://mediacentre.heathrow.com/pressrelease/detail/6008","image_url":"https://mediacentre.heathrow.com/contents/archives/175/81/images/thumb1280x1683_width/heathrow_17581297557834_thumb.jpg","image_credit":"Heathrow Media Centre","image_license":"unknown — link only"},
+ {"name":"London's Super Adobe Earth Creature","place":"South Bank, London (Festival of the World)","year":"2012 (temporary)","type":"public playscape dome","builder":"Small Earth with pupils of Hounslow Heath Infant & Nursery School","permit":"unknown","source_url":"https://naturalbuildingblog.com/?p=10410","image_url":"https://naturalbuildingblog.com/wp-content/uploads/London-earthbag-creature.jpg","image_credit":"Natural Building Blog (via Inhabitat)","image_license":"unknown — link only"},
+ {"name":"Earth Hands & Houses earthbag dome (root cellar)","place":"East Sussex, England","year":"c.2010","type":"earthbag dome (root cellar)","builder":"Earth Hands & Houses","permit":"unknown","source_url":"https://naturalbuildingblog.com/?p=1604","image_url":"https://naturalbuildingblog.com/wp-content/uploads/2010/11/earth-hands-and-houses-root-cellar.jpg","image_credit":"Earth Hands & Houses / Natural Building Blog","image_license":"unknown — link only"}
+],
+"DE": [], "AT": [], "CH": [], "BE": [], "IE": [],
+"FR": [
+ {"name":"Terragora Lodges – 'Terrier' superadobe lodges","place":"Les Epesses, Vendée (near Puy du Fou)","year":"unknown","type":"eco-lodge / hotel rooms (earth domes)","builder":"Terragora (owners)","permit":"unknown","source_url":"https://www.terragora-lodges.com/qui-la-creation/","image_url":"https://www.terragora-lodges.com/wp-content/uploads/2024/05/terrier1.jpg","image_credit":"Terragora Lodges","image_license":"unknown — link only"}
+],
+"IT": [
+ {"name":"Underground Dome","place":"Abruzzo","year":"2016","type":"small half-buried dome (summer bedroom), 2 m diameter","builder":"Vide Terra (workshop)","permit":"unknown","source_url":"https://www.videterra.org/projects","image_url":null,"image_credit":"Vide Terra","image_license":"unknown — link only"},
+ {"name":"Paterno Dome","place":"Paterno Calabro, Calabria","year":"2019","type":"dome","builder":"Vide Terra","permit":"unknown","source_url":"https://www.videterra.org/projects","image_url":null,"image_credit":"Vide Terra","image_license":"unknown — link only"},
+ {"name":"The Nest","place":"Ecomuseo Mare Memoria Viva, Palermo, Sicily","year":"2021","type":"public museum dome (superadobe + cocciopesto, rammed-earth floor)","builder":"Vide Terra","permit":"unknown","source_url":"https://www.videterra.org/projects","image_url":null,"image_credit":"Vide Terra","image_license":"unknown — link only"},
+ {"name":"G dome at GaYa Mondo di Unione","place":"Calanna (Reggio Calabria)","year":"2025","type":"dome (CalEarth workshop; earth/lime fresco finish)","builder":"Vide Terra / CalEarth workshop","permit":"unknown","source_url":"https://www.videterra.org/projects","image_url":null,"image_credit":"Vide Terra","image_license":"unknown — link only"}
+],
+"GR": [], "DK": [], "SE": [], "NO": [], "FI": []
+}

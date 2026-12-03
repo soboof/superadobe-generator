@@ -52,12 +52,17 @@ const Calculator = (() => {
     // Per-course built fraction (rings cut at neighbor-dome intersections)
     const solidFrac = params.courseSolidFrac || null;
     const fracAt = i => (solidFrac && solidFrac[i] != null) ? solidFrac[i] : 1;
+    // True built coil length per course (m), when the UI supplies it: it
+    // includes the extra length of the arch coils carried OVER each opening's
+    // form (woven heads), not just the flat ring minus the openings.
+    const lens = params.courseLenM || null;
+    const lenAt = (i, r) => (lens && lens[i] != null) ? lens[i] : 2 * Math.PI * r * fracAt(i);
 
     if (type === 'dome') {
       profile.forEach(({ y, r }, i) => {
         const frac = fracAt(i);
         if (frac <= 0) return;
-        const circ = 2 * Math.PI * r * frac;
+        const circ = lenAt(i, r);
         // One continuous sack per ring, cut to the perimeter + 1.25 m on the
         // safe side (§3.6.6: "overestimating by 1–1.5 m").
         totalBagCount += 1;
@@ -83,7 +88,7 @@ const Calculator = (() => {
       profile.forEach(({ y, r }, i) => {
         const frac = fracAt(i);
         if (frac <= 0) return;
-        const circ = 2 * Math.PI * r * frac;
+        const circ = lenAt(i, r);
         totalBagCount += 1;                       // one continuous sack per ring
         totalBagLengthM += circ + 1.25;
         if (i < profile.length - 1) totalWireM += 2 * (circ + 1.25);  // §3.6.6 double line
@@ -102,7 +107,13 @@ const Calculator = (() => {
       // 0.2–0.6 m) + the ideal 1.8 m clear height.
       const wallH = Math.ceil(0.2 / ch) * ch + 1.8;
       const wallCourses = Math.ceil(wallH / ch);
-      const archArc = Math.PI * (w / 2 + bw / 2);
+      // Head ring of each corridor slice: half-ellipse through the springings
+      // and the crown of the chosen head shape (semicircle → π·r exactly).
+      const hs = params.doorHeadShape || 'semicircle';
+      const rise = (typeof SuperAdobe !== 'undefined')
+        ? SuperAdobe.clampRise(hs, Math.min(1.5, w), params.doorArcHeight) : w / 2;
+      const ea = w / 2 + bw / 2, eb = (hs === 'flat' ? 0 : rise) + bw / 2;
+      const archArc = hs === 'flat' ? w + bw : Math.PI * Math.sqrt((ea * ea + eb * eb) / 2);
       const archSlices = Math.ceil(corrLen / bw);
       const corrBagLen = doors * (2 * wallCourses * corrLen + archSlices * archArc);
       totalBagCount += doors * (2 * wallCourses + archSlices);   // one cut per run
@@ -113,6 +124,26 @@ const Calculator = (() => {
       surfaceAreaInnerM2 += doors * corrLen * (2 * wallH + Math.PI * w / 2);
       floorAreaM2 += doors * corrLen * w;
     }
+
+    // ── Top closure (docs/OPENINGS-AND-TOP-RESEARCH.md §3) ──────────────
+    // Closed top: the last bag is coiled inward as a flat spiral (one more
+    // cut) and capped; open top: a cast compression ring + skylight.
+    let topConcreteM3 = 0, skylights = 0;
+    const top = params.topClosure;
+    if (type === 'dome' && top) {
+      if (top.spiralM > 0) {
+        totalBagCount += 1;
+        totalBagLengthM += top.spiralM + 1.25;
+        totalFillM3 += bagSectionArea * 0.8 * top.spiralM;   // flatter, less fill
+      }
+      topConcreteM3 = top.concreteM3 || 0;
+      skylights = top.skylights || 0;
+    }
+
+    // ── Opening forms (pre-made frames / bucks) ───────────────────────────
+    const frames = params.openingFrames || [];
+    const framesCount = frames.length;
+    const frameTimberM = frames.reduce((a, b) => a + b, 0);
 
     // ── Base buttress (§3.6.8–3.6.9): extra rings to 50 cm over springline ──
     if (type === 'dome' && params.buttress) {
@@ -267,6 +298,12 @@ const Calculator = (() => {
 
       // Openings (for complex aggregation; quadrant rule caps at 4)
       openingsCount: builtOpenings,
+      framesCount,
+      frameTimberM: parseFloat(frameTimberM.toFixed(1)),
+
+      // Top closure
+      topConcreteM3: parseFloat(topConcreteM3.toFixed(3)),
+      skylights,
 
       // Eco
       ecoScore,
@@ -306,6 +343,10 @@ const Calculator = (() => {
     const foundationDays = Math.ceil(structureCount * 3 / workers * (1 / skillFactor));
     const plasterDays = Math.ceil((plasterOuterM2 + plasterInnerM2) / (workers * 20 * skillFactor));
     const totalOpenings = sum('openingsCount');
+    const framesCount = sum('framesCount');
+    const frameTimberM = parseFloat(sum('frameTimberM').toFixed(1));
+    const topConcreteM3 = parseFloat(sum('topConcreteM3').toFixed(2));
+    const skylights = sum('skylights');
     const openingsDays = Math.ceil(Math.max(1, totalOpenings) * 1.5 / workers);
     const dryingDays = 14;
     const totalDays = foundationDays + constructionDays + plasterDays + openingsDays;
@@ -340,6 +381,7 @@ const Calculator = (() => {
       floorAreaM2: parseFloat(floorAreaM2.toFixed(1)),
       foundationDays, constructionDays, plasterDays, openingsDays, dryingDays,
       totalDays, totalCalendarDays, ecoScore,
+      framesCount, frameTimberM, topConcreteM3, skylights,
     };
   }
 

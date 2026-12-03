@@ -157,10 +157,185 @@ const SuperAdobe = (() => {
     maxSweep: 124 * Math.PI / 180,    // rad, widest arc one opening may span (§3.6.7)
   };
 
+  // ─── Opening HEAD CURVES (the shape of the wooden arch form) ─────────────
+  // Every arched opening is built around a pre-made FRAME: two vertical jambs
+  // and a curved head form set on them (see docs/OPENINGS-AND-TOP-RESEARCH.md).
+  // headY(o, s) is the height of the form's top edge (the arch INTRADOS) at a
+  // lateral distance s (m, measured along the wall from the opening axis);
+  // null outside the span. Shapes:
+  //   flat       — a lintel/header beam: the head is the springline itself
+  //   semicircle — Roman arch, rise = half-span (fine up to ~0.9 m spans)
+  //   arc        — segmental arch, rise set by the user
+  //   pointed    — two-centred Gothic arch (centres inside the span), rise ≥ half-span
+  //   catenary   — the hanging-chain (funicular) curve Khalili builds with
+  const HEAD_SHAPES = ['flat', 'semicircle', 'arc', 'pointed', 'catenary'];
+
+  // Default rise (m) of each head shape for a span w — what the UI starts from.
+  function defaultRise(shape, w) {
+    const hw = w / 2;
+    if (shape === 'semicircle') return hw;
+    if (shape === 'pointed') return hw * Math.sqrt(3);    // equilateral Gothic arch
+    if (shape === 'catenary') return w;                    // Cal-Earth's tall catenary
+    if (shape === 'arc') return Math.min(hw * 0.9, 0.4);
+    return 0;
+  }
+
+  // Effective rise of a head, clamped to what each shape can physically be.
+  function clampRise(shape, w, rise) {
+    const hw = w / 2;
+    if (shape === 'flat') return 0;
+    if (shape === 'semicircle') return hw;
+    if (shape === 'arc') return Math.max(0.05, Math.min(hw, rise || 0.4));   // segmental ≤ semicircle
+    if (shape === 'pointed') return Math.max(hw * 1.05, Math.min(hw * 3, rise || hw * Math.sqrt(3)));
+    if (shape === 'catenary') return Math.max(hw * 0.5, Math.min(w * 1.6, rise || w));
+    return 0;
+  }
+
+  // Catenary parameter a with a·(cosh(hw/a) − 1) = rise (monotone in a).
+  function catenaryA(hw, rise) {
+    let lo = hw / 40, hi = hw * 200;
+    for (let k = 0; k < 80; k++) {
+      const mid = Math.sqrt(lo * hi);
+      if (mid * (Math.cosh(hw / mid) - 1) > rise) lo = mid; else hi = mid;
+    }
+    return Math.sqrt(lo * hi);
+  }
+
+  function headY(o, s) {
+    const hw = o.width / 2, sl = o.springline != null ? o.springline : o.top;
+    const as = Math.abs(s);
+    if (as > hw + 1e-9) return null;
+    const rise = o.arcHeight || 0;
+    switch (o.headShape) {
+      case 'semicircle': return sl + Math.sqrt(Math.max(0, hw * hw - as * as));
+      case 'arc': {
+        const Rc = (hw * hw + rise * rise) / (2 * rise);
+        return sl + rise - Rc + Math.sqrt(Math.max(0, Rc * Rc - as * as));
+      }
+      case 'pointed': {
+        const c = (rise * rise - hw * hw) / (2 * hw);       // centres at ∓c (inside the span)
+        const rho = hw + c;
+        return sl + Math.sqrt(Math.max(0, rho * rho - (as + c) * (as + c)));
+      }
+      case 'catenary': {
+        if (o._catA == null) o._catA = catenaryA(hw, rise);
+        const a = o._catA;
+        return sl + rise - a * (Math.cosh(as / a) - 1);
+      }
+      default: return sl;                                   // flat lintel
+    }
+  }
+
+  // Half-width (m) of the clear opening at height y — the inverse of headY.
+  // Full width up the jambs, shrinking up the head, 0 at/above the crown.
+  function headHalfAt(o, y) {
+    const sl = o.springline != null ? o.springline : o.top;
+    const hw = o.width / 2;
+    if (y <= sl + 1e-9) return hw;
+    if (o.headShape === 'flat' || y >= o.top - 1e-9) return 0;
+    let lo = 0, hi = hw;                                    // headY decreasing in |s|
+    for (let k = 0; k < 40; k++) {
+      const mid = (lo + hi) / 2;
+      if (headY(o, mid) > y) lo = mid; else hi = mid;
+    }
+    return (lo + hi) / 2;
+  }
+
+  // The frame outline (intrados) as a polyline in (s, y), traversed CCW:
+  // up the +s jamb from `yFrom`, over the head, down the −s jamb.
+  function outlinePoly(o, yFrom) {
+    const hw = o.width / 2, sl = o.springline != null ? o.springline : o.top;
+    const pts = [[hw, yFrom], [hw, sl]];
+    if (o.headShape === 'flat') {
+      pts.push([-hw, sl]);
+    } else {
+      const N = 72;
+      for (let i = 1; i < N; i++) {
+        // cosine spacing: denser near the springings where the curve is steep
+        const s = hw * Math.cos(Math.PI * i / N);
+        pts.push([s, headY(o, s)]);
+      }
+      pts.push([-hw, sl]);
+    }
+    pts.push([-hw, yFrom]);
+    return pts;
+  }
+
+  // Offset a CCW polyline outward by d (mitred corners — a pointed arch's
+  // extrados stays pointed, like the real concentric coils over a Gothic form).
+  function offsetPoly(pts, d) {
+    const n = pts.length, segN = [];
+    for (let i = 0; i < n - 1; i++) {
+      const dx = pts[i + 1][0] - pts[i][0], dy = pts[i + 1][1] - pts[i][1];
+      const l = Math.hypot(dx, dy) || 1;
+      segN.push([dy / l, -dx / l]);                         // outward for CCW
+    }
+    return pts.map((p, i) => {
+      const a = segN[Math.max(0, i - 1)], b = segN[Math.min(segN.length - 1, i)];
+      let nx = a[0] + b[0], ny = a[1] + b[1];
+      const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l;
+      const cosH = Math.max(0.35, nx * b[0] + ny * b[1]);   // mitre, limited
+      return [p[0] + nx * d / cosH, p[1] + ny * d / cosH];
+    });
+  }
+
+  // EXTRADOS of an arched opening at distance d outside the form: the curve a
+  // coil laid d (centre) or d (top face) above the form follows. Returned as an
+  // upper envelope y = E(s) sampled on a grid — {S, eval(s), crown}. Cached.
+  function extrados(o, d) {
+    o._ext = o._ext || {};
+    const key = d.toFixed(4);
+    if (o._ext[key]) return o._ext[key];
+    const sl = o.springline != null ? o.springline : o.top;
+    const poly = offsetPoly(outlinePoly(o, sl - 1), d);
+    const S = o.width / 2 + d + 0.02, G = 200;
+    const ys = new Float64Array(G + 1).fill(-Infinity);
+    for (let g = 0; g <= G; g++) {
+      const s = -S + (2 * S * g) / G;
+      for (let i = 0; i < poly.length - 1; i++) {
+        const [x0, y0] = poly[i], [x1, y1] = poly[i + 1];
+        if (Math.abs(x1 - x0) < 1e-9) continue;              // vertical (jamb) piece
+        if ((s - x0) * (s - x1) > 0) continue;
+        const t = (s - x0) / (x1 - x0);
+        const yy = y0 + t * (y1 - y0);
+        if (yy > ys[g]) ys[g] = yy;
+      }
+    }
+    let crown = -Infinity;
+    for (let g = 0; g <= G; g++) crown = Math.max(crown, ys[g]);
+    const ev = s => {
+      if (s <= -S || s >= S) return -Infinity;
+      const u = (s + S) / (2 * S) * G, g = Math.floor(u), t = u - g;
+      const a = ys[g], b = ys[Math.min(G, g + 1)];
+      if (a === -Infinity || b === -Infinity) return a === -Infinity ? b : a;
+      return a + (b - a) * t;
+    };
+    // Largest |s| at which the envelope is still above height y (null = never).
+    const reach = y => {
+      let best = null;
+      for (let g = 0; g <= G; g++) if (ys[g] > y) {
+        const s = Math.abs(-S + (2 * S * g) / G);
+        if (best == null || s > best) best = s;
+      }
+      if (best == null) return null;
+      // refine to where the envelope crosses y (both sides symmetric)
+      let lo = best, hi = Math.min(S, best + (2 * S) / G);
+      if (ev(hi) > y) return hi;
+      for (let k = 0; k < 30; k++) {
+        const m = (lo + hi) / 2;
+        if (Math.max(ev(m), ev(-m)) > y) lo = m; else hi = m;
+      }
+      return hi;
+    };
+    return (o._ext[key] = { S, eval: ev, crown, reach });
+  }
+
   // ─── Openings: quadrant placement (§3.6.7 / §3.6.9) ──────────────────────
   // One opening per imaginary quadrant: door(s) first, then windows, each in
   // its own quadrant slot at facing + k·90°. Dimensions are clamped to the
   // §3.6.7 ideals (door ≤ 1.5×1.8, window 1.0×1.5) and to the dome height.
+  // Each opening carries its FRAME (jambs + head form) and `archRings`: how
+  // many courses above the springing are carried OVER the form as arch coils.
   function computeOpenings(p, totalHeight) {
     const openings = [];
     const facing = p.doorFacingRad != null ? p.doorFacingRad : 0;
@@ -172,25 +347,23 @@ const SuperAdobe = (() => {
     const ch = Math.max(0.04, (p.courseHeightCm || 12) / 100);
     const snapUp = v => Math.ceil(v / ch - 1e-9) * ch;
     const snapDn = v => Math.floor(v / ch + 1e-9) * ch;
+    const K = Math.max(1, Math.min(3, Math.round(p.archRings != null ? p.archRings : 2)));
+    // Room needed above a crown for its arch coils plus one course to tie over.
+    const headroom = n => (n + 1.5) * ch;
 
     // Door: the mold is set once the wall reaches 0.2–0.6 m (§3.6.7, Fig 3-18),
     // so the base courses run CONTINUOUSLY under the doorway — a raised
     // threshold of whole courses, the strongest tie in the structure.
     const doorSill = snapUp(0.2);
-    // §3.6.7 ideal geometry, clamped so a short dome still closes above the head.
-    const clearH = Math.max(2 * ch,
-      Math.min(OPENING_RULES.idealDoor.h, totalHeight * 0.82 - doorSill)); // ideal 1.8 m above the mold base
-    const doorSpring = snapUp(doorSill + clearH);   // head bag rests on a full course
-    const winH = OPENING_RULES.idealWindow.h;                                // 1.5 m
-    const winSill = snapUp(Math.min(OPENING_RULES.windowSill[0], totalHeight * 0.32)); // ideal ~1.0 m sill
-    const winTop = Math.max(winSill + ch, snapDn(Math.min(winSill + winH, totalHeight * 0.82)));
-
-    // Door head shape determines how the arch rises above the clear height.
-    const headShape = p.doorHeadShape || 'flat';
+    const headShape = HEAD_SHAPES.includes(p.doorHeadShape) ? p.doorHeadShape : 'semicircle';
     const doorW = Math.min(OPENING_RULES.idealDoor.w, (p.doorWidthCm || 90) / 100); // cap at ideal 1.5 m
-    const archH = headShape === 'semicircle' ? doorW / 2
-                : headShape === 'arc'        ? (p.doorArcHeight || 0.4)
-                : 0;  // flat: no arch above clear height
+    const archH = clampRise(headShape, doorW, headShape === 'semicircle' ? null : p.doorArcHeight);
+    const doorK = headShape === 'flat' ? 0 : K;
+    // §3.6.7 ideal clear height 1.8 m above the mold base, lowered on a short
+    // dome so the head, its arch coils and a tie course still fit under the top.
+    const clearH = Math.max(2 * ch,
+      Math.min(OPENING_RULES.idealDoor.h, totalHeight - archH - headroom(doorK) - doorSill));
+    const doorSpring = Math.max(doorSill + 2 * ch, snapDn(doorSill + clearH + 1e-9));
 
     let slot = 0;
     for (let i = 0; i < Math.min(p.doors || 0, total); i++, slot++) {
@@ -199,19 +372,34 @@ const SuperAdobe = (() => {
         angle: facing + slot * Math.PI / 2,
         width: doorW,
         bottom: doorSill,          // threshold courses run under the door
-        springline: doorSpring,    // where the head curve starts
-        top: doorSpring + archH,   // topmost point of the opening profile
+        springline: doorSpring,    // where the head curve starts (top of the jambs)
+        top: doorSpring + archH,   // crown of the form
         headShape,
         arcHeight: archH,
+        archRings: doorK,
         bagWidthCm: p.bagWidthCm,  // for the alternating door-jamb seam
         corridor: !!p.corridor,    // jambs pass through the wall → cut the dome
       });
     }
-    // Circular ("oculus") window geometry, when chosen. Its mold also rests on
-    // a finished ring, so the circle's BOTTOM lands on a course boundary.
-    const winShape = p.windowShape || 'rect';
+
+    // Windows. 'arch' = round-arched (semicircular head on jambs, the Cal-Earth
+    // standard), 'rect' = flat head on a lintel, 'circle' = bull's-eye.
+    const winShape = p.windowShape === 'circle' ? 'circle' : (p.windowShape === 'rect' ? 'rect' : 'arch');
+    const winW = OPENING_RULES.idealWindow.w;
+    const winSill = snapUp(Math.min(OPENING_RULES.windowSill[0], totalHeight * 0.32)); // ideal ~1.0 m sill
+    const winHead = winShape === 'arch' ? 'semicircle' : 'flat';
+    const winRise = winHead === 'semicircle' ? winW / 2 : 0;
+    const winK = winHead === 'flat' ? 0 : K;
+    // Total frame height ideal 1.5 m (§3.6.7); clamp to the dome.
+    const winSpring = Math.max(winSill + ch,
+      snapDn(Math.min(winSill + OPENING_RULES.idealWindow.h - winRise,
+                      totalHeight - winRise - headroom(winK)) + 1e-9));
+
+    // Circular window: its form also rests on a finished ring, so the circle's
+    // BOTTOM lands on a course boundary; the ring coils need room above it.
     const winRad = Math.max(0.2, (p.windowDiameterCm || 80) / 200);   // diameter→radius
-    const rawCy = Math.max(winRad + 0.5, Math.min(totalHeight * 0.5, winSill + winRad));
+    const rawCy = Math.max(winRad + 0.5,
+      Math.min(totalHeight * 0.5, winSill + winRad, totalHeight - winRad - headroom(K)));
     const winCy = Math.max(ch, Math.round((rawCy - winRad) / ch) * ch) + winRad; // centre height
 
     for (let i = 0; slot < total; i++, slot++) {
@@ -228,18 +416,20 @@ const SuperAdobe = (() => {
           top: winCy + winRad,
           headShape: 'flat',
           arcHeight: 0,
+          archRings: K,              // concentric ring coils around the round form
         });
       } else {
         openings.push({
           kind: 'window',
-          shape: 'rect',
+          shape: winShape,
           angle: facing + slot * Math.PI / 2,
-          width: OPENING_RULES.idealWindow.w,
+          width: winW,
           bottom: winSill,
-          springline: winTop,
-          top: winTop,
-          headShape: 'flat',
-          arcHeight: 0,
+          springline: winSpring,
+          top: winSpring + winRise,
+          headShape: winHead,
+          arcHeight: winRise,
+          archRings: winK,
         });
       }
     }
@@ -298,20 +488,7 @@ const SuperAdobe = (() => {
         const sq = o.radius * o.radius - dy * dy;
         return sq > 0 ? Math.sqrt(sq) : 0;
       }
-      const sl = o.springline != null ? o.springline : o.top;
-      if (h <= sl) return o.width / 2;
-      const dy = h - sl;
-      if (o.headShape === 'semicircle') {
-        const sq = (o.width / 2) ** 2 - dy * dy;
-        return sq > 0 ? Math.sqrt(sq) : 0;
-      }
-      if (o.headShape === 'arc') {
-        const arcH = o.arcHeight || 0.4, hw = o.width / 2;
-        const Rc = (hw * hw + arcH * arcH) / (2 * arcH);
-        const sq = Rc * Rc - (dy - (arcH - Rc)) * (dy - (arcH - Rc));
-        return sq > 0 ? Math.sqrt(sq) : 0;
-      }
-      return 0;
+      return headHalfAt(o, h);
     };
     if (openings.length >= 2) {
       const sorted = openings.slice().sort((a, b) => a.angle - b.angle);
@@ -347,9 +524,23 @@ const SuperAdobe = (() => {
       }
     }
 
-    // §3.6.7 — dome must be tall enough for a full-height opening.
-    if (opts.domeHeight && doors > 0 && opts.domeHeight * 0.82 < OPENING_RULES.idealDoor.h - 0.05) {
-      W.push(`Dome is short — door clear height limited to ${(opts.domeHeight * 0.82).toFixed(2)} m (ideal 1.8 m, §3.6.7).`);
+    // §3.6.7 — dome must be tall enough for a full-height opening (the head
+    // form plus its arch coils must still close under the top).
+    const door0 = openings.find(o => o.kind === 'door');
+    if (opts.domeHeight && door0) {
+      const clear = door0.springline - door0.bottom;
+      if (clear < OPENING_RULES.idealDoor.h - 0.05) {
+        W.push(`Dome is short — door jambs limited to ${clear.toFixed(2)} m under the ${door0.headShape} head (ideal 1.8 m, §3.6.7). Use a flatter head or a taller dome.`);
+      }
+    }
+
+    // Arch spans: a semicircle is fine to ~0.9 m; wider spans want a pointed
+    // or catenary arch, and ~1.8 m is the practical limit without engineering.
+    if (door0 && door0.headShape === 'semicircle' && door0.width > 0.95) {
+      W.push(`A ${door0.width.toFixed(2)} m semicircular door arch is wide — builders switch to a pointed or catenary arch above ~0.9 m spans.`);
+    }
+    if (door0 && door0.headShape === 'flat') {
+      W.push('Flat door head needs a lintel (timber box beam or reinforced concrete) bearing ≥ 40 cm each side — an arched head carries the dome better.');
     }
 
     return W;
@@ -388,52 +579,57 @@ const SuperAdobe = (() => {
     const chM = courseHeightM || 0;
     const yBot = y - chM / 2, yTop = y + chM / 2;   // course underside / top
     const gaps = [];
+    const rr = Math.max(0.2, r);
     for (const o of openings) {
-      // Boundary-touching courses stay whole: sills/springlines sit exactly on
-      // course boundaries (molds rest on finished rings), so a course whose
-      // top edge IS the sill — or whose underside IS the head — is not cut.
-      if (yTop <= o.bottom + 1e-6 || yBot >= o.top - 1e-6) continue;
+      const sl = o.springline != null ? o.springline : o.top;
+      const K = o.archRings || 0;
 
-      // Circular ("oculus") window: the gap is the CHORD of the circle at this
-      // height. Carve at whichever course edge is nearer the centre so the round
-      // hole is cut as wide as the circle reaches into the course.
+      // ── Circular (bull's-eye) window ──────────────────────────────────────
       if (o.shape === 'circle') {
-        const dyc = (chM > 0)
-          ? Math.max(0, Math.abs(y - o.cy) - chM / 2)   // nearest edge of the band to the centre
-          : Math.abs(y - o.cy);
-        const sq = o.radius * o.radius - dyc * dyc;
-        if (sq <= 0) continue;
-        const hw = Math.sqrt(sq) / Math.max(0.2, r);
-        gaps.push([o.angle - hw, o.angle + hw]);
+        if (!(chM > 0)) {                       // shell: the clear round hole
+          const dyc = Math.abs(y - o.cy);
+          const sq = o.radius * o.radius - dyc * dyc;
+          if (sq > 0) gaps.push([o.angle - Math.sqrt(sq) / rr, o.angle + Math.sqrt(sq) / rr]);
+          continue;
+        }
+        // Courses: the round form is ringed by K closed coils (radius
+        // r + ½·ch … r + (K−½)·ch); every course whose centreline crosses that
+        // disc BUTTS against the outer ring coil.
+        const Rk = o.radius + Math.max(1, K) * chM;
+        const dyc = Math.abs(y - o.cy);
+        if (dyc >= Rk - 1e-6) continue;
+        const hw = Math.sqrt(Rk * Rk - dyc * dyc);
+        gaps.push([o.angle - hw / rr, o.angle + hw / rr]);
         continue;
       }
 
-      // Half-width (m) of the opening — for the head, carved to the mold at the
-      // course UNDERSIDE so only the buffer courses near the crown are cut.
-      let halfWidthM = o.width / 2;
-      const sl = o.springline != null ? o.springline : o.top;
-      const yEval = chM > 0 ? yBot : y;
-      if (yEval > sl) {
-        const dy = yEval - sl;
-        const hs = o.headShape || 'flat';
-        if (hs === 'semicircle') {
-          const archR = o.width / 2;
-          const sq = archR * archR - dy * dy;
-          if (sq <= 0) continue;
-          halfWidthM = Math.sqrt(sq);
-        } else if (hs === 'arc') {
-          const arcH = o.arcHeight || 0.4;
-          const hw = o.width / 2;
-          const R = (hw * hw + arcH * arcH) / (2 * arcH);
-          const sq = R * R - (dy - (arcH - R)) * (dy - (arcH - R));
-          if (sq <= 0) continue;
-          halfWidthM = Math.sqrt(sq);
-        } else {
-          continue; // flat: no opening above springline
-        }
+      // Boundary-touching courses stay whole: sills/springlines sit exactly on
+      // course boundaries (forms rest on finished rings).
+      if (yTop <= o.bottom + 1e-6) continue;
+
+      let halfWidthM;
+      if (!(chM > 0)) {
+        // Shell (Stage 1): the clear opening — jambs + the exact head curve.
+        if (y >= o.top - 1e-9 || (o.headShape === 'flat' && y > sl + 1e-9)) continue;
+        halfWidthM = headHalfAt(o, y);
+      } else if (yTop <= sl + 1e-6) {
+        halfWidthM = o.width / 2;               // jamb course: butts the frame
+      } else {
+        // Above the springing. A flat head carries every course on its lintel.
+        if (o.headShape === 'flat' || K === 0) continue;
+        // The first K courses are ARCH COILS: they are not cut at all — they are
+        // lifted over the form (courseLifts) and stay woven into the course.
+        const j = Math.round((y - sl) / chM - 0.5);
+        if (j < K) continue;
+        // Spandrel course: butts the OUTER arch coil (its top face is the
+        // extrados at K·ch); the bag end sits where that face reaches the
+        // course's lower quarter, so it is tamped against the coil.
+        const E = extrados(o, K * chM);
+        const reach = E.reach(y - chM / 4);
+        if (reach == null) continue;            // clear of the arch: whole course
+        halfWidthM = reach;
       }
-      if (halfWidthM <= 0) continue;
-      const rr = Math.max(0.2, r);
+      if (!(halfWidthM > 0)) continue;
 
       // Door jamb interlock. The corridor's COVER jambs run through the wall to
       // the inner dome face (see buildCorridorGeometries), so on those courses
@@ -454,6 +650,113 @@ const SuperAdobe = (() => {
       }
     }
     return gaps;
+  }
+
+  // ─── Arch coils: courses carried OVER the form ───────────────────────────
+  // Real superadobe never just stops the courses at an arch: the bag run that
+  // reaches the springing is bent up over the curved form, pressed against it
+  // and brought back down into the same course on the other side; the next
+  // coil follows it concentrically. So course j above the springing
+  // (j = 0 … archRings−1) has its centreline LIFTED to the arch extrados at
+  // d = (j + ½)·ch:   y(s) = max(y_course, E_d(s)).
+  // Because the extrados of successive coils are ch apart along the normal,
+  // the lifted coils stack without colliding (vertical gap ≥ ch everywhere).
+  // Above the last arch coil, the first course that clears it is humped
+  // gently over the crown (the "eyebrow" seen in the photos); the spandrel
+  // courses in between are cut by openingGaps and butt against the coils.
+  // Returns [{ angle, sMax, f(s) }]: within |s| ≤ sMax of the opening axis
+  // the course centreline sits at height f(s) instead of y.
+  function courseLifts(y, openings, chM) {
+    const lifts = [];
+    if (!openings || !openings.length || !(chM > 0)) return lifts;
+    for (const o of openings) {
+      const K = o.archRings || 0;
+      if (o.shape === 'circle') {
+        // Course resting on top of the outer ring coil → hump over it.
+        const Rk = o.radius + Math.max(1, K) * chM;
+        const top = o.cy + Rk;
+        if (y < top - 1e-6 || y - chM / 2 >= top - 1e-6) continue;
+        const Rh = Rk + chM / 2;
+        const f = s => Math.max(y, o.cy + Math.sqrt(Math.max(0, Rh * Rh - s * s)));
+        const sq = Rh * Rh - (y - o.cy) * (y - o.cy);
+        if (sq > 0) lifts.push({ angle: o.angle, sMax: Math.sqrt(sq), f });
+        continue;
+      }
+      if (o.headShape === 'flat' || K === 0) continue;
+      const sl = o.springline != null ? o.springline : o.top;
+      if (y <= sl + 1e-6) continue;
+      const j = Math.round((y - sl) / chM - 0.5);
+      let E;
+      if (j < K) {
+        E = extrados(o, (j + 0.5) * chM);                 // arch coil j
+      } else {
+        // First course clear of the outer coil (its crown under the course's
+        // lower quarter) rides over it as the eyebrow hump.
+        const outer = extrados(o, K * chM);
+        if (outer.crown > y - chM / 4) continue;          // still a spandrel cut
+        if (outer.crown <= y - chM / 2 - 1e-6) continue;  // fully clear: flat
+        E = extrados(o, (K + 0.5) * chM);
+      }
+      const sMax = E.reach(y);
+      if (sMax == null) continue;
+      lifts.push({ angle: o.angle, sMax, f: s => Math.max(y, E.eval(s)) });
+    }
+    return lifts;
+  }
+
+  // Centreline of a course span [a0, a1] (radians) at radius r and height
+  // yBase, with the arch lifts applied. Points are {x,y,z} in the structure's
+  // local frame. Lifted samples climb the wall: their radius follows the dome
+  // (Rfn(y) − Rfn(yBase) is added) and their angle is s / R at that height.
+  // `yOff` shifts every point vertically (the wire rides on the coil's top).
+  function liftedPath(a0, a1, r, yBase, lifts, Rfn, yOff) {
+    yOff = yOff || 0;
+    const R0 = Rfn ? Rfn(yBase) : null;
+    const radAt = yy => {
+      if (!Rfn || R0 == null) return r;
+      const R = Rfn(yy);
+      return R == null ? r : r + (R - R0);
+    };
+    const zones = [];
+    for (const L of lifts) {
+      const half = L.sMax / Math.max(0.2, r);
+      const c0 = a0 + ((((L.angle - a0) % TWO_PI) + TWO_PI) % TWO_PI);
+      for (const c of [c0 - TWO_PI, c0, c0 + TWO_PI]) {
+        if (c + half > a0 + 1e-9 && c - half < a1 - 1e-9) zones.push({ c, half, L });
+      }
+    }
+    zones.sort((p, q) => p.c - q.c);
+    const pts = [];
+    const push = (x, yy, z) => {
+      const l = pts[pts.length - 1];
+      if (l && Math.hypot(l.x - x, l.y - yy, l.z - z) < 1e-5) return;
+      pts.push({ x, y: yy, z });
+    };
+    const step = TWO_PI / Math.max(48, Math.round(r * 48));
+    let th = a0;
+    const flatTo = end => {
+      if (th >= end - 1e-9) return;              // nothing flat left (ends on a lift)
+      while (th < end - 1e-9) { push(Math.cos(th) * r, yBase + yOff, Math.sin(th) * r); th = Math.min(th + step, end); }
+      push(Math.cos(end) * r, yBase + yOff, Math.sin(end) * r);
+    };
+    for (const z of zones) {
+      const zs = Math.max(th, z.c - z.half), ze = Math.min(a1, z.c + z.half);
+      if (ze <= zs) continue;
+      flatTo(zs);
+      const sA = (zs - z.c) * r, sB = (ze - z.c) * r, N = 64;
+      for (let k = 0; k <= N; k++) {
+        // cosine spacing → dense where the coil turns up at the springings
+        const t = 0.5 - 0.5 * Math.cos(Math.PI * k / N);
+        const s = sA + (sB - sA) * t;
+        const yy = z.L.f(s);
+        const R = radAt(yy);
+        const ang = z.c + s / Math.max(0.2, R);
+        push(Math.cos(ang) * R, yy + yOff, Math.sin(ang) * R);
+      }
+      th = ze;
+    }
+    flatTo(a1);
+    return pts;
   }
 
   // ─── Dome intersection gaps (§3.6.8 apses) ───────────────────────────────
@@ -638,7 +941,10 @@ const SuperAdobe = (() => {
     }
 
     const inSpans = (spans, a) => {
-      for (const [s0, s1] of spans) if (a >= s0 - 1e-9 && a <= s1 + 1e-9) return true;
+      for (const [s0, s1] of spans) {
+        if (a >= s0 - 1e-9 && a <= s1 + 1e-9) return true;
+        if (a + TWO_PI >= s0 - 1e-9 && a + TWO_PI <= s1 + 1e-9) return true;   // span wrapping 0°
+      }
       return false;
     };
 
@@ -772,13 +1078,43 @@ const SuperAdobe = (() => {
     return g;
   }
 
-  function buildCourseGeometries(y, r, bagWidthCm, courseHeightCm, gaps, courseIndex) {
+  // `lifts` (optional, from courseLifts) bend the course over arched openings;
+  // `Rfn(y)` gives the wall's centreline radius at height y for those lifts.
+  function buildCourseGeometries(y, r, bagWidthCm, courseHeightCm, gaps, courseIndex, lifts, Rfn) {
     const bw = bagWidthCm / 100;
     const ch = courseHeightCm / 100;
     const segsFull = Math.max(40, Math.round(r * 40));
     const section = stadiumSection(bw, ch, 5);        // capsule bag section
 
     let spans = solidSpans(gaps);
+
+    if (lifts && lifts.length) {
+      // Woven course: swept in 3-D so the bag turns up over the arch form.
+      const full0 = spans.length === 1 && (spans[0][1] - spans[0][0]) >= TWO_PI - 1e-6;
+      if (full0) {
+        // 20° joint spiral, but never put the joint on an arch: slide it past.
+        let start = (courseIndex || 0) * 20 * Math.PI / 180;
+        for (let guard = 0; guard < 8; guard++) {
+          const hit = lifts.find(L => {
+            const d = Math.atan2(Math.sin(start - L.angle), Math.cos(start - L.angle));
+            return Math.abs(d) < L.sMax / Math.max(0.2, r) + 0.05;
+          });
+          if (!hit) break;
+          start = hit.angle + hit.sMax / Math.max(0.2, r) + 0.1;
+        }
+        spans = [[start, start + TWO_PI]];
+      }
+      const geoms = [];
+      for (const [a0, a1] of spans) {
+        if (a1 - a0 <= 0.001) continue;
+        const full = (a1 - a0) >= TWO_PI - 1e-6;
+        const pts = liftedPath(a0, a1, r, y, lifts, Rfn);
+        if (full && pts.length > 2) pts.pop();          // closed loop: drop the duplicate
+        const g = sweepSection3D(pts, section, !full, full);
+        if (g) geoms.push(g);
+      }
+      return geoms;
+    }
 
     // §3.6.6 staggered joints: a full (uninterrupted) ring — the perfect circles
     // above the openings — is one continuous CLOSED bag whose start/end joint
@@ -832,6 +1168,11 @@ const SuperAdobe = (() => {
       cursor = Math.max(cursor, e);
     }
     if (cursor < TWO_PI - 1e-6) solid.push([cursor, TWO_PI]);
+    // A bag running through 0° is ONE span, not two halves joined at 0°.
+    if (solid.length > 1 && solid[0][0] <= 1e-6 && solid[solid.length - 1][1] >= TWO_PI - 1e-6) {
+      const first = solid.shift();
+      solid[solid.length - 1][1] = TWO_PI + first[1];
+    }
     return solid;
   }
 
@@ -898,8 +1239,25 @@ const SuperAdobe = (() => {
   // span ends on a door edge, the INNER strand runs out along the jamb to the
   // corridor mouth, so the dome ring and corridor wires are ONE connected line
   // — broken only at real openings (windows, the corridor mouth).
-  function buildWireGeometries(y, r, gaps, barbLen, bridges, spread) {
+  function buildWireGeometries(y, r, gaps, barbLen, bridges, spread, lifts, Rfn, yCourse) {
     const spans = solidSpans(gaps);
+    if (lifts && lifts.length && yCourse != null) {
+      // The joint follows the woven coil: the wire rides on top of the lifted
+      // course, over the arch, at the same offset as the flat joint.
+      const sp = spread != null ? spread : 0.04;
+      const geoms = [];
+      for (const [a0, a1] of spans) {
+        if (a1 - a0 <= 0.01) continue;
+        for (const rw of [r - sp, r + sp]) {
+          if (rw <= 0.02) continue;
+          const pts = liftedPath(a0, a1, rw, yCourse, lifts, Rfn, y - yCourse)
+            .map(p => new THREE.Vector3(p.x, p.y, p.z));
+          const g = barbedStrand(pts, 0.2, barbLen || 0.045);
+          if (g) geoms.push(g);
+        }
+      }
+      return geoms;
+    }
     const bl = barbLen || 0.045;
     const sp = spread != null ? spread : 0.04;    // half-separation of the pair
     const angNear = (a, b) => {
@@ -1054,27 +1412,16 @@ const SuperAdobe = (() => {
     const wireEdge = !!opts.wireEdge;
 
     // Interior half-width of the opening at height y (null above a closed crown).
+    const headO = { width: doorWidth, springline: doorTop, headShape: hs,
+      arcHeight: clampRise(hs, doorWidth, arcHeight) };
+    headO.top = doorTop + headO.arcHeight;
     function halfWidthAt(y) {
       if (y <= doorTop + 1e-9) return doorWidth / 2;
-      const dy = y - doorTop;
-      if (hs === 'semicircle') {
-        const R = doorWidth / 2;
-        const sq = R * R - dy * dy;
-        return sq > 0 ? Math.sqrt(sq) : null;
-      }
-      if (hs === 'arc') {
-        const arcH = arcHeight || 0.4;
-        const hw = doorWidth / 2;
-        const R = (hw * hw + arcH * arcH) / (2 * arcH);
-        const sq = R * R - (dy - (arcH - R)) * (dy - (arcH - R));
-        return sq > 0 ? Math.sqrt(sq) : null;
-      }
-      return null; // flat: no jamb courses above the springline
+      if (hs === 'flat' || y >= headO.top - 1e-9) return null;
+      return headHalfAt(headO, y);
     }
 
-    const topY = hs === 'flat'
-      ? doorTop
-      : doorTop + (hs === 'semicircle' ? doorWidth / 2 : (arcHeight || 0.4));
+    const topY = headO.top;
 
     const courses = [];
 
@@ -1223,84 +1570,216 @@ const SuperAdobe = (() => {
     return g;
   }
 
-  // ─── Door / window HEAD BAG (the "mold" course) ──────────────────────────
-  // The top layer of the opening is a CONTINUOUS BAG — the same stadium section
-  // as every course — swept along the EXACT head curve (flat lintel / semicircle
-  // / arc) on the dome wall. It bends over the opening like a row of voussoirs;
-  // the courses above are cut to rest on it (see the mold/buffer logic in
-  // openingGaps). Built in the structure's LOCAL frame. Returns geometry or null.
-  function buildOpeningHeadBag(o, profile, bagWidthCm, courseHeightCm) {
-    if (!profile || !profile.length) return null;
-    const bw = bagWidthCm / 100, ch = courseHeightCm / 100;
-    const sl = o.springline != null ? o.springline : o.top;
-    const crown = o.top;
-    const w = o.width;
+  // ─── Opening helpers on the dome wall ────────────────────────────────────
+  // Wall centreline radius at height y (inner face + half a bag).
+  function wallMidRadius(profile, bw) {
     const last = profile[profile.length - 1];
-
-    // Wall MID radius at height y (where the course centrelines run).
-    const Rmid = y => {
+    return y => {
       const inner = outerRadiusAt(profile, 0, y);
       return (inner == null ? last.inner : inner) + bw / 2;
     };
+  }
+  // Map a point (s, y) of an opening's elevation onto the dome wall at radial
+  // offset `dr` from the wall centreline.
+  function onWall(o, Rmid, s, y, dr) {
+    const R = Rmid(y) + (dr || 0);
+    const th = o.angle + s / Math.max(0.2, Rmid(y));
+    return { x: R * Math.cos(th), y, z: R * Math.sin(th) };
+  }
+  // A closed rectangular section u ∈ [−a, a] (radial) × v ∈ [−b, b].
+  function rectSection(a, b) {
+    return [[a, -b], [a, b], [-a, b], [-a, -b]];
+  }
 
-    // Circular ("oculus") window → a closed RING bag framing the round hole.
-    if (o.shape === 'circle') {
-      const N = 40, ring = [];
+  // ─── Round-window RING COILS ─────────────────────────────────────────────
+  // A bull's-eye window is ringed by K closed coils around the round form
+  // (culvert / tube / wheel rim), at radii r + ½ch, r + 1½ch … The courses are
+  // cut to the outer ring (openingGaps) and the course above humps over it.
+  // Arched / flat openings have no separate head bag any more: their arch
+  // coils ARE the courses (courseLifts). Returns an array of geometries.
+  function buildOpeningRings(o, profile, bagWidthCm, courseHeightCm) {
+    if (!profile || !profile.length || o.shape !== 'circle') return [];
+    const bw = bagWidthCm / 100, ch = courseHeightCm / 100;
+    const Rmid = wallMidRadius(profile, bw);
+    const K = Math.max(1, o.archRings || 1);
+    const out = [];
+    for (let k = 0; k < K; k++) {
+      const rr = o.radius + (k + 0.5) * ch, N = 56, ring = [];
       for (let i = 0; i < N; i++) {
-        const t = (i / N) * Math.PI * 2;
-        const yy = o.cy + o.radius * Math.sin(t);
-        const R = Rmid(yy);
-        const th = o.angle + (o.radius * Math.cos(t)) / Math.max(0.2, R);
-        ring.push({ x: R * Math.cos(th), y: yy, z: R * Math.sin(th) });
+        const t = (i / N) * TWO_PI;
+        ring.push(onWall(o, Rmid, rr * Math.cos(t), o.cy + rr * Math.sin(t)));
       }
-      return sweepSection3D(ring, stadiumSection(bw, ch, 5), false, true);
+      const g = sweepSection3D(ring, stadiumSection(bw, ch, 5), false, true);
+      if (g) out.push(g);
     }
-    const headHalf = y => {
-      if (y <= sl + 1e-9) return w / 2;
-      const dy = y - sl;
-      if (o.headShape === 'semicircle') {
-        const R = w / 2, sq = R * R - dy * dy; return sq > 0 ? Math.sqrt(sq) : 0;
-      }
-      if (o.headShape === 'arc') {
-        const arcH = o.arcHeight || 0.4, hw = w / 2;
-        const R = (hw * hw + arcH * arcH) / (2 * arcH);
-        const sq = R * R - (dy - (arcH - R)) * (dy - (arcH - R));
-        return sq > 0 ? Math.sqrt(sq) : 0;
-      }
-      return 0;
-    };
-    const P = (y, sgn) => {
-      const R = Rmid(y);
-      const th = o.angle + sgn * (headHalf(y) / Math.max(0.2, R));
-      return { x: R * Math.cos(th), y, z: R * Math.sin(th) };
-    };
+    return out;
+  }
+  // Back-compat name (single geometry) used by older callers.
+  function buildOpeningHeadBag(o, profile, bagWidthCm, courseHeightCm) {
+    const r = buildOpeningRings(o, profile, bagWidthCm, courseHeightCm);
+    return r.length ? r[0] : null;
+  }
 
-    // The bag runs INTO the course on each side: past the springer it continues
-    // horizontally along the wall course (constant height = springline) for ~1½
-    // bags, so the arch flows smoothly out of — and back into — the corresponding
-    // top layer instead of ending in a floating cap.
-    const R0 = Rmid(sl);
-    const aR = (w / 2) / R0;                 // door half-angle at the springline
-    const extAng = (bw * 1.5) / R0;          // run-in length along the course
-    const onCourse = th => ({ x: R0 * Math.cos(th), y: sl, z: R0 * Math.sin(th) });
+  // ─── The pre-made FRAME (form / buck) of an opening ──────────────────────
+  // Timber jambs + head form (or round form), as deep as the wall, set on a
+  // finished course before the bags reach it; the bags are tamped against it.
+  // Windows also get a sill board. Member thickness `tf` (m). Returns geometry
+  // array in the structure's LOCAL frame.
+  function buildOpeningFrame(o, profile, bagWidthCm, tf) {
+    if (!profile || !profile.length) return [];
+    const bw = bagWidthCm / 100;
+    tf = tf || 0.05;
+    const Rmid = wallMidRadius(profile, bw);
+    const sec = rectSection(bw / 2 + 0.01, tf / 2);
+    const out = [];
+    if (o.shape === 'circle') {
+      const rr = o.radius - tf / 2, N = 48, ring = [];
+      for (let i = 0; i < N; i++) {
+        const t = (i / N) * TWO_PI;
+        ring.push(onWall(o, Rmid, rr * Math.cos(t), o.cy + rr * Math.sin(t)));
+      }
+      const g = sweepSection3D(ring, sec, false, true);
+      if (g) out.push(g);
+      return out;
+    }
+    // Inset the outline by tf/2 so the frame sits inside the clear opening.
+    const pts2 = offsetPoly(outlinePoly(o, o.bottom), -tf / 2);
+    if (o.kind !== 'door') pts2.push(pts2[0]);               // close with the sill
+    const pts = pts2.map(([s, y]) => onWall(o, Rmid, s, Math.max(o.bottom, y)));
+    const g = sweepSection3D(pts, sec, true, false);
+    if (g) out.push(g);
+    return out;
+  }
 
-    const pts = [];
-    if (o.headShape === 'flat' || crown <= sl + 1e-6) {
-      // Flat lintel: a straight bag across the top, extended into the courses.
-      const N = 12;
-      const a0 = o.angle - aR - extAng, a1 = o.angle + aR + extAng;
-      for (let i = 0; i <= N; i++) pts.push(onCourse(a0 + (i / N) * (a1 - a0)));
+  // Timber length (m) of an opening's frame — for the materials list.
+  function openingFrameLength(o) {
+    if (o.shape === 'circle') return TWO_PI * o.radius;
+    const pts = outlinePoly(o, o.bottom);
+    let L = 0;
+    for (let i = 0; i < pts.length - 1; i++) L += Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+    if (o.kind !== 'door') L += o.width;                     // sill board
+    return L;
+  }
+
+  // ─── EYEBROW hood ────────────────────────────────────────────────────────
+  // An extra coil laid over the outer arch coil, standing half a bag proud of
+  // the wall, so rain is thrown off the opening (the raised "eyebrows" over
+  // Cal-Earth windows and doors). Flat heads get a straight drip coil.
+  function buildEyebrow(o, profile, bagWidthCm, courseHeightCm) {
+    if (!profile || !profile.length) return [];
+    const bw = bagWidthCm / 100, ch = courseHeightCm / 100;
+    const Rmid = wallMidRadius(profile, bw);
+    const proud = bw * 0.55;
+    const sec = stadiumSection(bw * 0.6, ch * 0.9, 4);
+    const K = Math.max(1, o.archRings || 0);
+    let pts2 = [];
+    if (o.shape === 'circle') {
+      const rr = o.radius + (K + 0.5) * ch, N = 40;
+      for (let i = 0; i <= N; i++) {
+        const t = Math.PI * (-0.08 + 1.16 * i / N);          // a little past horizontal
+        pts2.push([rr * Math.cos(t), o.cy + rr * Math.sin(t)]);
+      }
+    } else if (o.headShape === 'flat' || !o.archRings) {
+      const sl = o.springline, hw = o.width / 2 + bw;
+      for (let i = 0; i <= 8; i++) pts2.push([hw - (2 * hw * i) / 8, sl + ch]);
     } else {
-      const N = 18;
-      pts.push(onCourse(o.angle + aR + extAng));         // +side run-in
-      pts.push(onCourse(o.angle + aR + extAng * 0.5));
-      for (let i = 0; i <= N; i++) pts.push(P(sl + (crown - sl) * (i / N), +1)); // up +edge to crown
-      for (let i = N - 1; i >= 0; i--) pts.push(P(sl + (crown - sl) * (i / N), -1)); // down −edge
-      pts.push(onCourse(o.angle - aR - extAng * 0.5));   // −side run-out
-      pts.push(onCourse(o.angle - aR - extAng));
+      const sl = o.springline;
+      const poly = offsetPoly(outlinePoly(o, sl), (K + 0.5) * ch);
+      pts2 = poly.filter(p => p[1] >= sl - 1e-6);
     }
-    if (pts.length < 2) return null;
-    return sweepSection3D(pts, stadiumSection(bw, ch, 5), true);
+    const pts = pts2.map(([s, y]) => onWall(o, Rmid, s, y, proud));
+    const g = sweepSection3D(pts, sec, true, false);
+    return g ? [g] : [];
+  }
+
+  // ─── TOP CLOSURE ─────────────────────────────────────────────────────────
+  // The rings shrink until the last one that still rests on the ring below
+  // (coherency F). Then the dome is closed one of two ways:
+  //  • open (oculus): a cast compression ring sits on the last course and
+  //    carries a skylight dome — the apex forces are down and INWARD, so the
+  //    ring works in compression;
+  //  • closed: the last bag is coiled inward as a flat SPIRAL on the top ring,
+  //    with less fill, and a plastered / concrete cap seals it.
+  // Returns [{ geom, kind: 'bag' | 'concrete' | 'glass' }] (local frame) plus
+  // the quantities in `.qty`.
+  function topClosure(profile, bagWidthCm, courseHeightCm, closed) {
+    const res = { parts: [], spiralM: 0, concreteM3: 0, skylights: 0 };
+    if (!profile || !profile.length) return res;
+    const bw = bagWidthCm / 100, ch = courseHeightCm / 100;
+    const last = profile[profile.length - 1];
+    const yTop = last.y + ch / 2;
+    const hole = Math.max(0.03, last.inner);
+    if (closed) {
+      // Archimedean spiral from the last ring's centreline inward, pitch ≈ the
+      // squeezed bag width, at the height of one more course.
+      const pitch = bw * 0.8, r0 = Math.max(hole + bw * 0.3, last.r - bw * 0.35);
+      const rEnd = Math.min(r0 * 0.5, bw * 0.35);
+      const y = yTop + ch * 0.4;                    // flatter bag, less fill
+      const pts = [];
+      let th = 0, rr = r0;
+      while (rr > rEnd) {
+        pts.push({ x: rr * Math.cos(th), y, z: rr * Math.sin(th) });
+        const dth = Math.min(0.25, 0.06 / Math.max(0.05, rr));
+        th += dth; rr -= pitch * dth / TWO_PI;
+      }
+      if (pts.length > 2) {
+        let L = 0;
+        for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z);
+        res.spiralM = L;
+        const g = sweepSection3D(pts, stadiumSection(bw * 0.85, ch * 0.8, 4), true, false);
+        if (g) res.parts.push({ geom: g, kind: 'bag' });
+      }
+      // Cap: a shallow dome of lime/cement plaster over the spiral's centre.
+      const capR = Math.max(0.12, hole + bw * 0.25), rise = Math.max(0.06, capR * 0.35);
+      const prof = [];
+      for (let i = 0; i <= 10; i++) {
+        const t = i / 10;
+        prof.push(new THREE.Vector2(capR * Math.cos(t * Math.PI / 2), y + ch * 0.25 + rise * Math.sin(t * Math.PI / 2)));
+      }
+      prof.reverse();
+      res.parts.push({ geom: new THREE.LatheGeometry(prof, 40), kind: 'concrete' });
+      res.concreteM3 = (2 / 3) * Math.PI * capR * capR * 0.06;
+    } else {
+      // Compression ring on the last course: inner = the oculus, outer = the
+      // ring's outer face; ~12 cm deep (cast concrete with two rebar tracks).
+      const rin = hole, rout = last.r + bw / 2, hR = 0.12;
+      const shape = new THREE.Shape();
+      shape.absarc(0, 0, rout, 0, TWO_PI, false);
+      const holeP = new THREE.Path();
+      holeP.absarc(0, 0, rin, 0, TWO_PI, true);
+      shape.holes.push(holeP);
+      const ring = new THREE.ExtrudeGeometry(shape, { depth: hR, bevelEnabled: false, curveSegments: 40 });
+      ring.rotateX(-Math.PI / 2);
+      ring.translate(0, yTop, 0);
+      res.parts.push({ geom: ring, kind: 'concrete' });
+      res.concreteM3 = Math.PI * (rout * rout - rin * rin) * hR;
+      // Skylight: a low acrylic/glass dome bedded on the ring.
+      const sk = new THREE.SphereGeometry(rin + 0.06, 32, 8, 0, TWO_PI, 0, Math.PI / 2);
+      sk.scale(1, 0.45, 1);
+      sk.translate(0, yTop + hR, 0);
+      res.parts.push({ geom: sk, kind: 'glass' });
+      res.skylights = 1;
+    }
+    return res;
+  }
+
+  // ─── True coil length of one course (m) ──────────────────────────────────
+  // Solid spans at the centreline radius, PLUS the extra length each arch coil
+  // gains by climbing over its form. Used by the calculator so bags/fill/wire
+  // follow the real woven geometry.
+  function courseLength(c, openings, gaps, chM, Rfn) {
+    const spans = solidSpans(gaps);
+    const lifts = courseLifts(c.y, openings, chM);
+    let L = 0;
+    for (const [a0, a1] of spans) {
+      if (a1 - a0 <= 1e-6) continue;
+      if (!lifts.length) { L += (a1 - a0) * c.r; continue; }
+      const pts = liftedPath(a0, a1, c.r, c.y, lifts, Rfn);
+      for (let i = 1; i < pts.length; i++) {
+        L += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y, pts[i].z - pts[i - 1].z);
+      }
+    }
+    return L;
   }
 
   // ─── Plaster shells ──────────────────────────────────────────────────────
@@ -1372,6 +1851,20 @@ const SuperAdobe = (() => {
     buildCorridorGeometries,
     buildCorridorWireGeometries,
     buildOpeningHeadBag,
+    buildOpeningRings,
+    buildOpeningFrame,
+    openingFrameLength,
+    buildEyebrow,
+    topClosure,
+    courseLength,
+    courseLifts,
+    wallMidRadius,
+    headY,
+    headHalfAt,
+    extrados,
+    defaultRise,
+    clampRise,
+    HEAD_SHAPES,
     buildPlasterGeometry,
     buildInnerPlasterGeometry,
     buildTerrainGeometry,

@@ -81,11 +81,13 @@ ul.links li span{font-family:'Silkscreen',monospace;font-size:10px;text-transfor
 .proj div{padding:8px 9px;font-size:12px}
 .proj b{font-family:'Silkscreen',monospace;font-weight:400;text-transform:uppercase;display:block;font-size:12px;line-height:1.2;margin-bottom:4px}
 .proj small{color:var(--cream2);font-size:10px;display:block;margin-top:4px}
-.cta{display:inline-block;margin-top:18px;font-family:'Silkscreen',monospace;text-transform:uppercase;background:var(--green);color:var(--bg);padding:6px 12px;text-decoration:none}
+.cta{display:inline-block;margin:18px 8px 0 0;font-family:'Silkscreen',monospace;text-transform:uppercase;background:var(--green);color:var(--bg);padding:6px 12px;text-decoration:none}
 .others{display:flex;flex-wrap:wrap;gap:6px;font-size:12px}
 .others a{border:1.5px solid var(--cream3);padding:2px 6px;text-decoration:none;color:var(--cream)}
 footer{margin-top:30px;font-size:11px;color:var(--cream2);border-top:1.5px solid var(--cream3);padding-top:10px}
 `;
+
+const LEVEL_COLORS = ['#a855f7', '#7c74f0', '#3b97e6', '#20b6b0', '#4ade80'];
 
 function page(c, i) {
   const url = `${SITE}/regulations/${c.slug}/`;
@@ -93,7 +95,7 @@ function page(c, i) {
   const desc = description(c);
   const projects = (PJ[c.iso] || []).slice(0, 5);
   const laws = (LAWS[c.iso] || []).filter(l => okUrl(l.url));
-  const levelColor = ['#a855f7', '#7c74f0', '#3b97e6', '#20b6b0', '#4ade80'][c.level];
+  const levelColor = LEVEL_COLORS[c.level];
   const faqs = faq(c);
   const reportUrl = `${REPO}/blob/master/reports/${encodeURIComponent('Superadobe building rules ' + c.report + '.md')}`;
   const prev = countries[(i - 1 + countries.length) % countries.length];
@@ -163,6 +165,7 @@ ${laws.length ? `<h2>Legal sources</h2><ul class="links">${laws.map(l => `<li><s
 ${faqs.map(f => `<div class="box"><b>${esc(f.q)}</b><p>${esc(f.a)}</p></div>`).join('\n')}
 
 <a class="cta" href="../?c=${c.iso}">Open ${esc(c.name)} on the interactive map →</a>
+<a class="cta" href="../../generator/">Design your dome in the Super Adobe Generator →</a>
 <p style="margin-top:12px;font-size:12px">Full research: <a href="${reportUrl}">Superadobe building rules — ${esc(c.report)}</a></p>
 
 <h2>Other countries</h2>
@@ -197,6 +200,7 @@ fs.writeFileSync(mapFile, mapHtml);
 // 3) sitemap
 const urls = [
   { loc: `${SITE}/`, pri: '1.0' },
+  { loc: `${SITE}/generator/`, pri: '0.9' },
   { loc: `${SITE}/regulations/`, pri: '0.9' },
   ...countries.map(c => ({ loc: `${SITE}/regulations/${c.slug}/`, pri: '0.7' }))
 ];
@@ -220,4 +224,35 @@ llms = llms.includes('<!-- regulations:start -->')
   : llms.trimEnd() + '\n\n' + sect + '\n';
 fs.writeFileSync(llmsFile, llms);
 
-console.log(`built ${countries.length} country pages, sitemap (${urls.length} urls), map link list, llms.txt section`);
+// 5) landing page (repo root index.html): law stats + country index
+const landingFile = path.join(ROOT, 'index.html');
+let landing = fs.readFileSync(landingFile, 'utf8');
+const byLevel = D.levels.map(l => ({ ...l, n: countries.filter(c => c.level === l.level).length }));
+const fullBans = countries.filter(c => c.ban === 'full'), partBans = countries.filter(c => c.ban === 'partial');
+const banLink = c => `<a href="regulations/${c.slug}/">${esc(c.name)}</a>`;
+const lawBlock = `<!-- landing-law:start -->
+      <div>
+        <div class="lvl-bar" role="img" aria-label="${esc(`${countries.length} countries by rule level: ` + byLevel.map(l => `${l.n} ${l.label.toLowerCase()}`).join(', '))}">${byLevel.filter(l => l.n).map(l =>
+          `<span style="flex:${l.n};background:${LEVEL_COLORS[l.level]}" title="${esc(l.label)} — ${l.n} countries">${l.n}</span>`).join('')}</div>
+        <div class="lvl-key">${byLevel.map(l => `<div><i style="background:${LEVEL_COLORS[l.level]}"></i>${esc(l.label)}<small>${esc(l.sub)}</small></div>`).join('')}</div>
+      </div>
+      <div class="stats">${(D.world.stats || []).map(s => `<div class="stat"><big>${esc(s.big)}</big><small>${esc(s.small)}</small></div>`).join('')}</div>
+      <p class="ban-row"><em>Banned</em> earth structures nationwide: ${fullBans.map(banLink).join(', ') || 'none'}. <em>In some zones</em>: ${partBans.map(banLink).join(', ') || 'none'}.</p>
+<!-- landing-law:end -->`;
+const REGION_ORDER = ['Europe', 'Africa', 'MENA', 'Asia', 'Latin America', 'North America', 'Oceania'];
+const regions = [...new Set([...REGION_ORDER, ...countries.map(c => c.region)])]
+  .map(r => ({ name: r, list: countries.filter(c => c.region === r) })).filter(r => r.list.length);
+const ccBlock = `<!-- landing-countries:start -->
+    <nav class="regions" aria-label="Superadobe rules by country">${regions.map(r => `
+      <div class="region"><h3>${esc(r.name)} <small>${r.list.length}</small></h3><div class="cc-list">${r.list.map(c =>
+        `<a class="cc" href="regulations/${c.slug}/" title="${esc(D.levels[c.level].label)}${c.ban ? ' · ' + esc(banText(c).toLowerCase()) : ''}"><i style="background:${LEVEL_COLORS[c.level]}"></i>${esc(c.name)}${c.ban === 'full' ? '<em>BAN</em>' : c.ban === 'partial' ? '<em>ZONES</em>' : ''}</a>`).join('')}</div></div>`).join('')}
+    </nav>
+<!-- landing-countries:end -->`;
+for (const [name, block] of [['landing-law', lawBlock], ['landing-countries', ccBlock]]) {
+  const re = new RegExp(`<!-- ${name}:start -->[\\s\\S]*?<!-- ${name}:end -->`);
+  if (!re.test(landing)) throw new Error(`index.html is missing the <!-- ${name}:start/end --> markers`);
+  landing = landing.replace(re, () => block);
+}
+fs.writeFileSync(landingFile, landing);
+
+console.log(`built ${countries.length} country pages, sitemap (${urls.length} urls), map link list, llms.txt section, landing page blocks`);

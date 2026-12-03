@@ -6,6 +6,18 @@
       "runtimeExecutable": "npx",
       "runtimeArgs": ["serve", "-p", "3737", "-s", "."],
       "port": 3737
+    },
+    {
+      "name": "super-adobe-pages",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["serve", "-p", "3738", "."],
+      "port": 3738
+    },
+    {
+      "name": "soboof-site",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["serve", "-p", "3801", "C:/Users/SoboPC/Documents/websobo/soboof/soboof-portfolio"],
+      "port": 3801
     }
   ]
 }

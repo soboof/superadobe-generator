@@ -1,6 +1,7 @@
 # Super Adobe Generator
 
-**▶ Live app: <https://soboof.github.io/superadobe-generator/>** — free, in your browser, no install.
+**▶ Live app: <https://soboof.github.io/superadobe-generator/generator/>** — free, in your browser, no install.
+Home page: <https://soboof.github.io/superadobe-generator/> · Building rules by country: [Superadobe vs. The Law](https://soboof.github.io/superadobe-generator/regulations/)
 
 A browser-based 3D design tool for **superadobe / earthbag domed structures**. Lay out a
 complex of domes, set their openings, then drop into a layer-by-layer construction model
@@ -59,8 +60,13 @@ the top ring's inner radius — is reported live under the Skylight slider.
 worst pair is shown as a live green/amber/red bar (Layout **and** Layering stages, since
 diameter, shape, skylight, bag width and course height all move it). `SuperAdobe.coherency`.
 
-A dome can also be **closed at the top** ("Closed top" option): the skylight is sealed to a tiny
-apex and the Stage-1 shell gets a smooth rounded cap (`buildShellGeometry`, `s.closedTop`).
+**The top (`topClosure`).** The rings shrink until the last one that still rests on the ring
+below; then the dome is closed the way builders do it (see `docs/OPENINGS-AND-TOP-RESEARCH.md`):
+- **Open (default): oculus.** A cast **compression ring** sits on the last course (the apex forces
+  are down and inward) and carries a **skylight dome**. Shown in Layout and Layering.
+- **Closed top.** The last bag is coiled inward as a **flat spiral** on the top ring (less fill)
+  and sealed with a plastered/concrete **cap**; the Stage-1 shell gets a rounded cap.
+The spiral's sack length, the ring/cap concrete and the skylight count are in the materials.
 
 A **"Conventional — rr = 2·rb + sw"** button sets the pointiness to the thesis's standard shape
 (the vertical compass planted on the outer edge of the base sack, Fig. 3-28); the shape label
@@ -119,8 +125,41 @@ outside any opening (`sliceSpans`). Both stages consume it:
 - **Sack sizing (Table 3-1).** Recommended bag width/height by base diameter, surfaced as a
   hint. `recommendedSack`.
 
+- **Openings are built around a pre-made frame (§3.6.7 + field practice).** Every door and
+  window gets a timber **form / buck** (jambs + head form, sill board for windows, a round form for
+  bull's-eyes), set on a finished course and shown in Layering as soon as the courses reach its
+  foot (`buildOpeningFrame`). Head shapes (`headY`): **flat** (lintel), **semicircle**,
+  **segmental** arc, **pointed** (two-centred Gothic) and **catenary**; the rise is adjustable
+  (Arch Rise slider, or drag the crown in the door preview). Window shapes: **arched**
+  (semicircular head), **lintel** (flat) and **round**. Warnings: semicircle wider than ~0.9 m →
+  use pointed/catenary; flat head → needs a lintel.
+
+- **Coils are carried over the arch — woven, not cut (`courseLifts`).** The first
+  *Arch Coils Over Form* courses above the springing (default 2) are **not cut** at the opening:
+  each one is bent up over the form, following the arch **extrados** at ½, 1½ … bag heights
+  (`extrados`), and comes back down into the same course on the other side — exactly how the bag
+  is pressed over the wooden arch form on site. Successive coils are one bag height apart along
+  the arch normal, so they stack without overlapping. The courses beside them (**spandrel**
+  courses) are cut where they meet the outer coil and **butt** against it; the first course clear
+  of the crown humps gently over it. Stage-2 bags are swept in 3-D along these paths, the barbed
+  wire follows the lifted coils, and the full ring's 20° joint is slid off the arch.
+
+- **Round (bull's-eye) windows.** Ringed by closed **coil rings** around the round form; the
+  courses are cut to the outer ring and the course above humps over it (`buildOpeningRings`).
+
+- **Eyebrow hoods (optional).** An extra coil over each arch / ring standing half a bag proud of
+  the wall to throw rain off (`buildEyebrow`).
+
+- **Quantities follow the woven geometry.** Each course's sack/fill/wire uses its **true coil
+  length**, including the extra length of the coils climbing over the forms (`courseLength`);
+  the materials list adds the **opening forms** (count + timber length), the closing spiral, the
+  top ring / cap concrete and the skylight. The 2D layer plan is a section **through the first
+  opening's axis**: stopped courses are ghosted, the arch coils are drawn at their lifted height
+  over the crown, the frame head/sill and the round-window rings are shown, and the top closure is
+  drawn above the last ring.
+
 - **Door corridor (§3.6.7).** Optional entrance hall guided by a deep door mold: stadium-bag
-  jambs + a stadium "vault" arch. `buildCorridorGeometries`.
+  jambs + a corbelled head following the chosen head shape. `buildCorridorGeometries`.
 
 - **No-door default.** Only the first dome gets a door; domes added after it default to none.
 

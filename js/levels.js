@@ -24,7 +24,7 @@
       hint: 'Assemble and position your domes, set openings, then continue to configure the courses and materials.',
     },
     2: {
-      forward: { go: 3, text: 'Continue to Simulation →' },
+      forward: null,
       back:    { go: 1, text: '← Back to Layout' },
       hint: 'Tune sack courses, fill material and crew. Use the layer toggles and course stepper to inspect construction.',
     },

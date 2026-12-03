@@ -1,775 +1,414 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Superadobe Generator — design earthbag domes in 3D &amp; check the building rules</title>
+<meta name="description" content="Free tools for superadobe (earthbag) builders: design domes in 3D with bag counts and layer plans, and check building rules, bans and permits in 86 countries." />
+<meta name="author" content="Soby Farahat" />
+<link rel="canonical" href="https://soboof.github.io/superadobe-generator/" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#131313" />
 
-  <!-- Primary SEO -->
-  <title>Superadobe Generator — 3D Earthbag Dome Design & Calculator</title>
-  <meta name="description" content="Design superadobe / earthbag domes in 3D, free in your browser — bag counts, barbed wire, fill volume, layer-by-layer build plans and structural checks." />
-  <meta name="author" content="Soby Farahat" />
-  <link rel="canonical" href="https://soboof.github.io/superadobe-generator/" />
-  <meta name="color-scheme" content="dark" />
-  <meta name="theme-color" content="#0f1117" />
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
 
-  <!-- Icons -->
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Superadobe Generator" />
+<meta property="og:title" content="Superadobe Generator — design earthbag domes & check the building rules" />
+<meta property="og:description" content="Design a superadobe dome in 3D and count every bag — then check whether you're allowed to build it, in 86 countries. Free, open source, no signup." />
+<meta property="og:url" content="https://soboof.github.io/superadobe-generator/" />
+<meta property="og:image" content="https://soboof.github.io/superadobe-generator/assets/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Superadobe Generator — a dome of stacked earthbags next to the app name" />
+<meta property="og:locale" content="en_US" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Superadobe Generator — design earthbag domes & check the building rules" />
+<meta name="twitter:description" content="Design a superadobe dome in 3D, count every bag, and check the building rules in 86 countries. Free & open source." />
+<meta name="twitter:image" content="https://soboof.github.io/superadobe-generator/assets/og-image.png" />
 
-  <!-- Open Graph (link previews: WhatsApp, Facebook, LinkedIn, Discord, Slack…) -->
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Superadobe Generator" />
-  <meta property="og:title" content="Superadobe Generator — free 3D earthbag dome design studio" />
-  <meta property="og:description" content="Lay out dome complexes, see every bag course in 3D, and get material quantities, build time and structural simulation. Free, open source, no signup." />
-  <meta property="og:url" content="https://soboof.github.io/superadobe-generator/" />
-  <meta property="og:image" content="https://soboof.github.io/superadobe-generator/assets/og-image.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Superadobe Generator — a dome of stacked earthbags next to the app name" />
-  <meta property="og:locale" content="en_US" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
 
-  <!-- Twitter / X -->
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Superadobe Generator — free 3D earthbag dome design studio" />
-  <meta name="twitter:description" content="Design superadobe / earthbag domes in 3D and get bag counts, barbed wire, layer plans, build time and structural checks. Free & open source." />
-  <meta name="twitter:image" content="https://soboof.github.io/superadobe-generator/assets/og-image.png" />
-
-  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
-  <link rel="stylesheet" href="css/style.css" />
-
-  <!-- Structured data for search engines and AI assistants -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "Superadobe Generator",
-    "alternateName": "Super Adobe Generator",
-    "url": "https://soboof.github.io/superadobe-generator/",
-    "image": "https://soboof.github.io/superadobe-generator/assets/og-image.png",
-    "description": "Free browser-based 3D design studio for superadobe (earthbag) buildings. Lay out domes, vaults and multi-dome complexes, then get bag quantities, barbed-wire length, earth fill volume, plaster, layer-by-layer construction plans, build-time estimates and structural, thermal, seismic and wind checks.",
-    "applicationCategory": "DesignApplication",
-    "applicationSubCategory": "Construction calculator",
-    "operatingSystem": "Any (web browser with WebGL)",
-    "browserRequirements": "Requires JavaScript and WebGL",
-    "isAccessibleForFree": true,
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-    "inLanguage": "en",
-    "author": { "@type": "Person", "name": "Soby Farahat", "url": "https://github.com/soboof" },
-    "sameAs": ["https://github.com/soboof/superadobe-generator"],
-    "softwareHelp": { "@type": "CreativeWork", "url": "https://github.com/soboof/superadobe-generator#readme" },
-    "featureList": [
-      "3D layout of superadobe domes, vaults and cylinders, including multi-dome complexes with corridors and apses",
-      "Course-by-course layering view with capsule-section bags and barbed-wire placement",
-      "Material calculator: bag/tube length, barbed wire, earth fill volume, plaster and foundation",
-      "Build-time estimate and eco score",
-      "Doors, windows and skylights with arched, flat or circular heads following published construction rules",
-      "Structural, thermal, seismic and wind performance checks based on UPM superadobe research",
-      "Land-scan import (.ply / .xyz point clouds) to place structures on real terrain",
-      "Printable plans and exportable reports"
-    ],
-    "about": {
-      "@type": "Thing",
-      "name": "Superadobe (earthbag) construction",
-      "description": "A natural building technique developed by architect Nader Khalili at the Cal-Earth Institute: long polypropylene bags are filled with moistened earth and coiled into dome courses, with barbed wire between courses.",
-      "sameAs": "https://en.wikipedia.org/wiki/Earthbag_construction"
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://soboof.github.io/superadobe-generator/#website",
+      "name": "Superadobe Generator",
+      "alternateName": "Super Adobe Generator",
+      "url": "https://soboof.github.io/superadobe-generator/",
+      "inLanguage": "en",
+      "description": "Free, open-source tools for superadobe (earthbag) builders: a 3D dome design studio with material quantities and layer plans, and a world map of earthbag building rules in 86 countries.",
+      "author": { "@type": "Person", "name": "Soby Farahat", "url": "https://github.com/soboof" },
+      "sameAs": ["https://github.com/soboof/superadobe-generator"]
     },
-    "citation": [
-      {
-        "@type": "ScholarlyArticle",
-        "name": "Equations that describe the geometry of Superadobe domed structures",
-        "author": "López, González, Llauradó (Universidad Politécnica de Madrid)"
-      },
-      {
-        "@type": "Thesis",
-        "name": "A study of the geometry and structural performance of Superadobe domes",
-        "author": "M.A. López Gómez",
-        "datePublished": "2021",
-        "publisher": { "@type": "Organization", "name": "Universidad Politécnica de Madrid" }
-      }
-    ]
+    {
+      "@type": "WebApplication",
+      "name": "Superadobe Generator",
+      "url": "https://soboof.github.io/superadobe-generator/generator/",
+      "applicationCategory": "DesignApplication",
+      "operatingSystem": "Any (web browser with WebGL)",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "isPartOf": { "@id": "https://soboof.github.io/superadobe-generator/#website" }
+    },
+    {
+      "@type": "WebPage",
+      "name": "Superadobe vs. The Law — world regulation map",
+      "url": "https://soboof.github.io/superadobe-generator/regulations/",
+      "description": "Superadobe and earthbag building rules in 86 countries: bans, difficulty, permit-free dome sizes, famous projects and links to the laws.",
+      "isPartOf": { "@id": "https://soboof.github.io/superadobe-generator/#website" }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "What is superadobe?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Superadobe is an earthbag building technique developed by architect Nader Khalili at the Cal-Earth Institute. Long polypropylene tubes are filled with moist earth, tamped and coiled into rings that step inward to form a self-supporting dome, with barbed wire between courses." } },
+        { "@type": "Question", "name": "Is the Superadobe Generator free?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Both the 3D generator and the regulation map are free and open source, run in your browser, and need no signup or install." } },
+        { "@type": "Question", "name": "Is superadobe legal where I live?",
+          "acceptedAnswer": { "@type": "Answer", "text": "It depends on the country. Almost no national building code names earthbag, so a superadobe home usually goes through an 'equivalent / alternative solution' route signed by an engineer, and a few countries ban earth structures outright or in seismic zones. The Superadobe vs. The Law map rates 86 countries and links to the laws. It is not legal advice." } },
+        { "@type": "Question", "name": "What does the generator calculate?",
+          "acceptedAnswer": { "@type": "Answer", "text": "From your 3D design it works out bag or tube length per course, barbed wire, earth fill volume, plaster, foundation, an approximate build time for your crew and an eco score, and it draws the course-by-course layer plans." } }
+      ]
+    }
+  ]
+}
+</script>
+
+<style>
+  :root {
+    --bg: #131313;
+    --panel: #171716;
+    --cream: #f1dcc4;
+    --cream2: rgba(241,220,196,.6);
+    --cream3: rgba(241,220,196,.22);
+    --green: #4ade80;
+    --green2: #22c55e;
+    --red: #ff2d55;
   }
-  </script>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "What is superadobe?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Superadobe is an earthbag construction technique developed by architect Nader Khalili at the Cal-Earth Institute. Long polypropylene bags or tubes are filled with moistened earth and laid in coiled courses to form domes and vaults, with strands of barbed wire between courses acting as mortar and tensile reinforcement."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "What does Superadobe Generator calculate?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "From your 3D design it estimates bag or tube length per course, total barbed wire, earth fill volume, plaster, foundation volume, an approximate construction time for your crew size, and an eco score. A simulation stage adds structural utilisation plus thermal, seismic and wind checks based on published research on superadobe dome geometry and performance."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Is Superadobe Generator free?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Yes. It is free and open source, runs entirely in your web browser with no signup or install, and the full source code is on GitHub."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Can I design multi-dome earthbag complexes?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Yes. You can add several domes, overlap them so the bag courses interlock at the intersections, and add corridors, apses, doors, windows and skylights. The layer plans and material quantities follow the combined geometry."
-        }
-      }
-    ]
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--cream); }
+  body { font-family: 'Space Mono', 'Courier New', monospace; font-size: 13px; line-height: 1.5; min-height: 100vh; overflow-x: hidden; }
+  body::after {
+    content: ""; position: fixed; inset: -50%; pointer-events: none; z-index: 100;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 .9  0 0 0 0 .8  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    opacity: .13; mix-blend-mode: screen;
   }
-  </script>
+  a { color: var(--green); }
+  :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+  .px { font-family: 'Silkscreen', monospace; text-transform: uppercase; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .poster { max-width: 1320px; margin: 0 auto; padding: 16px 22px 30px; }
+
+  /* ── Frame primitives (shared with the law map) ── */
+  .box { position: relative; border: 1.5px solid var(--cream); background: var(--panel); }
+  .corner { position: absolute; font-size: 10.5px; color: var(--cream); padding: 0 4px; background: var(--panel); line-height: 1; }
+  .corner.tl { top: -6px; left: 10px; } .corner.tr { top: -6px; right: 10px; }
+  .corner.bl { bottom: -6px; left: 10px; } .corner.br { bottom: -6px; right: 10px; }
+  .rule { height: 9px; background: var(--green); }
+  .rule.thin { height: 3px; }
+  .dots { height: 9px; background-image: radial-gradient(var(--cream) 1.1px, transparent 1.4px); background-size: 6px 9px; opacity: .8; }
+  .bars { height: 12px; background: repeating-linear-gradient(90deg, var(--green) 0 3px, transparent 3px 5px, var(--green) 5px 6px, transparent 6px 10px, var(--green) 10px 14px, transparent 14px 16px); }
+  .star { position: absolute; color: var(--cream); font-size: 12px; line-height: 1; pointer-events: none; }
+
+  /* ── Top nav ── */
+  .topnav { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; padding-bottom: 10px; margin-bottom: 18px; border-bottom: 1.5px solid var(--cream); }
+  .brand { display: flex; align-items: center; gap: 8px; color: var(--cream); text-decoration: none; font-family: 'Silkscreen', monospace; font-size: 13px; text-transform: uppercase; }
+  .brand img { width: 24px; height: 24px; display: block; }
+  .brand b { color: var(--green); font-weight: 400; }
+  .topnav ul { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+  .topnav a.nl { display: block; font-family: 'Silkscreen', monospace; font-size: 11px; text-transform: uppercase; color: var(--cream); text-decoration: none; border: 1.5px solid var(--cream3); padding: 3px 8px; }
+  .topnav a.nl:hover { border-color: var(--green); color: var(--green); }
+
+  /* ── Hero ── */
+  header.hero { display: grid; grid-template-columns: 300px 1fr; gap: 16px; margin-bottom: 22px; }
+  @media (max-width: 860px) { header.hero { grid-template-columns: 1fr; } .h-right { order: -1; } }
+  .h-left { display: flex; flex-direction: column; gap: 10px; }
+  .meta { display: flex; justify-content: space-between; align-items: flex-start; font-size: 10px; line-height: 1.3; }
+  .meta .tag { border: 1.5px solid var(--cream); padding: 1px 5px; font-family: 'Silkscreen', monospace; }
+  .meta .chev { background: var(--green); color: var(--bg); padding: 1px 6px; font-family: 'Silkscreen', monospace; }
+  .blurb { border: 1.5px solid var(--cream); padding: 8px 10px; position: relative; }
+  .blurb p { background: var(--green); color: var(--bg); padding: 6px 8px; font-size: 13px; line-height: 1.3; }
+  .h-right { display: flex; flex-direction: column; gap: 6px; justify-content: flex-end; }
+  .title-fill, .title-out {
+    font-family: 'Silkscreen', monospace; font-weight: 700; line-height: .86; letter-spacing: -1px;
+    font-size: clamp(30px, 7.4vw, 120px); text-transform: uppercase; white-space: nowrap;
+  }
+  .title-fill { color: var(--green); }
+  .title-out { color: transparent; -webkit-text-stroke: 1.5px var(--cream); }
+  .sub-row { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 10.5px; }
+  .sub-row .bars { flex: 1; min-width: 80px; }
+
+  .ctas { display: grid; gap: 8px; }
+  .btn { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-family: 'Silkscreen', monospace; font-size: 12px; text-transform: uppercase; text-decoration: none; padding: 8px 10px; border: 1.5px solid var(--cream); color: var(--cream); }
+  .btn.primary { background: var(--green); border-color: var(--green); color: var(--bg); }
+  .btn.primary:hover { background: var(--cream); border-color: var(--cream); }
+  .btn.ghost:hover { color: var(--green); border-color: var(--green); }
+
+  /* ── Tool cards ── */
+  .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 1000px) { .tools { grid-template-columns: 1fr; } }
+  .tool { padding: 18px 16px 16px; display: flex; flex-direction: column; gap: 14px; }
+  .card-title { display: flex; align-items: baseline; gap: 8px; border-bottom: 1.5px solid var(--cream); padding-bottom: 6px; }
+  .card-title b { font-family: 'Silkscreen', monospace; font-size: 20px; color: var(--cream); font-weight: 400; }
+  .card-title b + b { color: var(--green); }
+  .card-title small { margin-left: auto; font-size: 10px; color: var(--cream2); }
+  .tool h2 { font-family: 'Silkscreen', monospace; font-weight: 700; font-size: clamp(22px, 2.6vw, 30px); line-height: 1; text-transform: uppercase; color: var(--green); }
+  .tool .lede { font-size: 13px; line-height: 1.5; }
+  .tool .btn { margin-top: auto; }
+  @media (max-width: 560px) { .tool .corner.tr { display: none; } }
+
+  .fig { border: 1.5px solid var(--cream3); background: #0f0f0e; }
+  svg.dome { display: block; width: 100%; height: auto; }
+  svg.dome .w { stroke: var(--cream); stroke-width: 1; stroke-dasharray: 2 3; opacity: .7; }
+  svg.dome .door { fill: #0f0f0e; stroke: var(--cream); stroke-width: 1.5; }
+  svg.dome .gl { stroke: var(--cream); stroke-width: 1.5; }
+  svg.dome .dim line, svg.dome .lead { stroke: var(--cream2); stroke-width: 1; }
+  svg.dome text { font-family: 'Silkscreen', monospace; font-size: 11px; fill: var(--cream); }
+  svg.dome text.s { font-family: 'Space Mono', monospace; font-size: 10px; fill: var(--cream2); }
+  svg.dome .dim text { font-family: 'Space Mono', monospace; font-size: 11px; fill: var(--cream2); }
+  @media (prefers-reduced-motion: no-preference) {
+    svg.dome .c, svg.dome .w { animation: lay .45s cubic-bezier(.2,.8,.3,1) both; animation-delay: calc(var(--i) * 110ms + 250ms); }
+    svg.dome .w { animation-delay: calc(var(--i) * 110ms + 200ms); }
+    svg.dome .door { animation: fade .4s both 1.6s; }
+  }
+  @keyframes lay { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+  @keyframes fade { from { opacity: 0; } }
+
+  ol.points { list-style: none; counter-reset: p; display: grid; gap: 9px; }
+  ol.points li { counter-increment: p; position: relative; padding-left: 30px; font-size: 12.5px; line-height: 1.45; }
+  ol.points li::before {
+    content: counter(p, decimal-leading-zero); position: absolute; left: 0; top: 1px;
+    font-family: 'Silkscreen', monospace; font-size: 10px; padding: 1px 3px; background: var(--green); color: var(--bg);
+  }
+  ol.points b { font-family: 'Silkscreen', monospace; font-weight: 400; text-transform: uppercase; color: var(--green); }
+
+  /* law card: level bar + stats (filled in by regulations/build-pages.js) */
+  .lvl-bar { display: flex; height: 30px; border: 1.5px solid var(--cream); }
+  .lvl-bar span { display: flex; align-items: center; justify-content: center; font-family: 'Silkscreen', monospace; font-size: 11px; color: var(--bg); min-width: 24px; }
+  .lvl-bar span + span { border-left: 1.5px solid var(--bg); }
+  .lvl-key { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 8px; }
+  .lvl-key div { font-family: 'Silkscreen', monospace; font-size: 9.5px; text-transform: uppercase; line-height: 1.2; }
+  .lvl-key i { display: block; height: 6px; margin-bottom: 4px; }
+  .lvl-key small { display: block; font-family: 'Space Mono', monospace; text-transform: none; color: var(--cream2); font-size: 9.5px; margin-top: 2px; }
+  @media (max-width: 520px) { .lvl-key { grid-template-columns: repeat(2, 1fr); } }
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .stat { border: 1.5px solid var(--cream); padding: 7px 9px; }
+  .stat big { display: block; font-family: 'Silkscreen', monospace; font-size: 30px; line-height: 1; color: var(--green); }
+  .stat small { display: block; margin-top: 4px; font-size: 10.5px; line-height: 1.3; color: var(--cream2); }
+  .ban-row { font-size: 12px; line-height: 1.6; }
+  .ban-row em { font-style: normal; font-family: 'Silkscreen', monospace; font-size: 10px; text-transform: uppercase; background: var(--red); color: var(--cream); padding: 1px 5px; }
+  .ban-row a { color: var(--cream); text-decoration-color: var(--red); text-underline-offset: 2px; }
+
+  /* ── Explainer row ── */
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 22px; }
+  @media (max-width: 1000px) { .row { grid-template-columns: 1fr; } }
+  .text-box { padding: 18px 16px 16px; }
+  .text-box h2, .wide h2 { font-family: 'Silkscreen', monospace; font-weight: 400; font-size: 15px; text-transform: uppercase; color: var(--green); margin-bottom: 10px; }
+  .text-box p { font-size: 12.5px; line-height: 1.55; margin-bottom: 10px; }
+  .text-box p:last-child { margin-bottom: 0; }
+  .note { border: 1.5px solid var(--cream); padding: 4px; margin-top: 4px; }
+  .note span { display: block; background: var(--cream); color: var(--bg); padding: 6px 8px; font-size: 12px; line-height: 1.4; }
+
+  /* ── Countries ── */
+  .wide { margin-top: 22px; padding: 18px 16px 16px; }
+  .wide .intro { font-size: 12.5px; color: var(--cream2); margin-bottom: 14px; max-width: 760px; }
+  .regions { columns: 4 240px; column-gap: 22px; }
+  .region { break-inside: avoid; margin-bottom: 16px; }
+  .region h3 { font-family: 'Silkscreen', monospace; font-weight: 400; font-size: 11px; text-transform: uppercase; color: var(--cream); border-bottom: 1.5px solid var(--cream3); padding-bottom: 3px; margin-bottom: 6px; }
+  .region h3 small { color: var(--cream2); font-family: 'Space Mono', monospace; font-size: 10px; }
+  .cc-list { display: flex; flex-wrap: wrap; gap: 4px; }
+  .cc { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--cream); text-decoration: none; border: 1.5px solid var(--cream3); padding: 1px 6px 1px 4px; }
+  .cc:hover { border-color: var(--green); color: var(--green); }
+  .cc i { width: 9px; height: 9px; flex: none; }
+  .cc em { font-style: normal; font-family: 'Silkscreen', monospace; font-size: 8.5px; background: var(--red); color: var(--cream); padding: 0 3px; }
+
+  /* ── FAQ ── */
+  .faq { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; }
+  @media (max-width: 760px) { .faq { grid-template-columns: 1fr; } }
+  .faq div { border-top: 1.5px solid var(--cream3); padding-top: 8px; }
+  .faq h3 { font-family: 'Silkscreen', monospace; font-weight: 400; font-size: 12px; text-transform: uppercase; color: var(--cream); margin-bottom: 4px; }
+  .faq p { font-size: 12.5px; line-height: 1.5; color: var(--cream2); }
+  .faq p a { color: var(--green); }
+
+  footer { margin-top: 22px; padding: 12px 2px 0; border-top: 1.5px solid var(--cream); font-size: 10.5px; color: var(--cream2); line-height: 1.55; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 760px) { footer { grid-template-columns: 1fr; } }
+  footer b { color: var(--cream); font-family: 'Silkscreen', monospace; font-weight: 400; text-transform: uppercase; }
+</style>
 </head>
 <body>
+<div class="poster">
 
-  <!-- Fallback content for browsers without JavaScript and for crawlers that don't run it -->
-  <noscript>
-    <div style="position:fixed; inset:0; z-index:9999; overflow:auto; background:#0f1117; color:#e2e8f0; padding:40px 24px; font-family:'Segoe UI',system-ui,sans-serif; line-height:1.6">
-      <div style="max-width:760px; margin:0 auto">
-        <h2 style="color:#4ade80">Superadobe Generator — free 3D earthbag dome design studio</h2>
-        <p><strong>Superadobe Generator</strong> is a free, open-source web app for designing
-        <strong>superadobe (earthbag) buildings</strong> — the natural construction technique developed by
-        architect Nader Khalili at the Cal-Earth Institute, where long polypropylene bags are filled with
-        moistened earth and coiled into dome courses with barbed wire between layers.</p>
+<nav class="topnav" aria-label="Site">
+  <a class="brand" href="./"><img src="assets/favicon.svg" width="24" height="24" alt="" />Superadobe <b>Gen.</b></a>
+  <ul>
+    <li><a class="nl" href="generator/">Generator</a></li>
+    <li><a class="nl" href="regulations/">The Law</a></li>
+    <li><a class="nl" href="https://github.com/soboof/superadobe-generator#readme">Docs</a></li>
+    <li><a class="nl" href="https://github.com/soboof/superadobe-generator">GitHub</a></li>
+  </ul>
+</nav>
 
-        <h3>What it does</h3>
-        <ul>
-          <li><strong>Layout:</strong> position domes, vaults and cylinders in 3D; overlap domes into complexes with corridors, apses, doors, windows and skylights.</li>
-          <li><strong>Layering:</strong> see the structure course by course, exactly as it would be built — every bag layer and the barbed wire between courses.</li>
-          <li><strong>Materials &amp; time:</strong> bag/tube length, barbed wire, earth fill volume, plaster, foundation, build-time estimate for your crew, and an eco score.</li>
-          <li><strong>Simulation:</strong> structural utilisation, bearing and sliding checks, plus thermal, seismic and wind read-outs.</li>
-          <li><strong>Real terrain:</strong> import a scanned point cloud of your plot (.ply / .xyz) and place structures on the actual ground.</li>
-        </ul>
-
-        <h3>The science</h3>
-        <p>The dome geometry follows the published equations for superadobe domed structures
-        (a revolved offset circular arc, not a hemisphere) and the construction rules from
-        Universidad Politécnica de Madrid research: <em>"Equations that describe the geometry of Superadobe
-        domed structures"</em> (López, González, Llauradó) and <em>"A study of the geometry and structural
-        performance of Superadobe domes"</em> (López Gómez, doctoral thesis, UPM 2021).</p>
-
-        <h3>FAQ</h3>
-        <p><strong>Is it free?</strong> Yes — free, open source, no signup. The code is on GitHub.</p>
-        <p><strong>What is superadobe?</strong> An earthbag building technique: earth-filled bags coiled into
-        self-supporting domes, reinforced with barbed wire between courses. Low-cost, low-carbon and owner-buildable.</p>
-        <p><strong>What do I need to run it?</strong> Just a browser — this app needs JavaScript and WebGL enabled.
-        Please enable JavaScript to use the designer.</p>
-
-        <p>
-          <a href="https://github.com/soboof/superadobe-generator" style="color:#4ade80">Source code on GitHub</a> ·
-          <a href="https://github.com/soboof/superadobe-generator#readme" style="color:#4ade80">Documentation</a> ·
-          <a href="docs/SUPERADOBE-STUDY-AND-SIMULATION.md" style="color:#4ade80">Geometry &amp; simulation study</a> ·
-          <a href="llms.txt" style="color:#4ade80">llms.txt (for AI assistants)</a>
-        </p>
-      </div>
+<header class="hero">
+  <div class="h-left">
+    <div class="meta">
+      <span>Superadobe gen.<br>Earth building tools</span>
+      <span class="tag">HOME</span>
+      <span class="chev">&gt;&gt;&gt;</span>
     </div>
-  </noscript>
-
-  <!-- Header -->
-  <header id="app-header">
-    <div class="logo">
-      <img class="logo-icon" src="assets/favicon.svg" width="28" height="28" alt="" aria-hidden="true" />
-      <h1 class="logo-text">Super<strong>Adobe</strong> Generator<span class="sr-only"> — 3D superadobe &amp; earthbag dome designer and material calculator</span></h1>
+    <div class="blurb">
+      <span class="star" style="top:-7px;right:-6px">✦</span>
+      <p>Design an earthbag dome, count every bag — then check if you're allowed to build it.</p>
     </div>
-    <div id="step-tabs">
-      <button class="step-tab active" data-level="1"><span class="step-num">1</span> Layout</button>
-      <span class="step-sep">→</span>
-      <button class="step-tab" data-level="2"><span class="step-num">2</span> Layering</button>
-      <span class="step-sep">→</span>
-      <button class="step-tab" data-level="3"><span class="step-num">3</span> Simulation</button>
+    <div class="dots"></div>
+    <div class="ctas">
+      <a class="btn primary" href="generator/"><span>Open the generator</span><span aria-hidden="true">→</span></a>
+      <a class="btn ghost" href="regulations/"><span>Superadobe vs. The Law</span><span aria-hidden="true">→</span></a>
     </div>
-    <div class="header-actions">
-      <button class="btn-ghost" id="btn-export">Export Report</button>
-      <button class="btn-primary" id="btn-print">Print Plans</button>
-    </div>
-  </header>
+  </div>
+  <div class="h-right">
+    <h1 class="sr-only">Superadobe Generator — design earthbag domes in 3D and check the building rules</h1>
+    <div class="title-fill" aria-hidden="true">Superadobe</div>
+    <div class="title-out" aria-hidden="true">Generator</div>
+    <div class="rule thin"></div>
+    <div class="sub-row"><span class="px">design + law</span><span class="bars"></span><span>free · open source · no signup</span></div>
+  </div>
+</header>
 
-  <!-- Main layout -->
-  <div id="app-layout">
+<main>
+  <div class="tools">
 
-    <!-- Left panel: Design controls -->
-    <aside id="panel-left">
-
-      <!-- Site: upload a scanned point cloud of the real land as the ground -->
-      <div class="panel-section" data-level="1">
-        <h3 class="section-title">Site — Land Scan</h3>
-        <label class="file-drop" id="land-drop">
-          <input type="file" id="land-file" accept=".ply,.xyz,.txt,.asc,.pts" hidden />
-          <span class="fd-icon">⛰</span>
-          <span id="land-drop-label">Upload point cloud (.ply / .xyz)</span>
-        </label>
-        <div class="control-row" style="margin-top:8px">
-          <label>Up axis</label>
-          <div class="seg" id="land-up">
-            <button type="button" class="seg-btn active" data-up="auto">Auto</button>
-            <button type="button" class="seg-btn" data-up="y">Y-up</button>
-            <button type="button" class="seg-btn" data-up="z">Z-up</button>
-          </div>
-        </div>
-        <div class="control-row">
-          <label>Scale <span class="unit">units → m</span></label>
-          <div class="slider-row">
-            <input type="number" id="land-scale" min="0.001" step="0.1" value="1" class="num-input" />
-          </div>
-        </div>
-        <div id="land-info" class="land-info" style="display:none"></div>
-        <div class="structure-actions" id="land-clear-row" style="display:none; margin-top:6px">
-          <button class="btn-mini danger" id="btn-land-clear">Remove scan</button>
-        </div>
-        <p class="hint">Scan your plot with a phone LiDAR / photogrammetry app and export a point cloud. The app grids it into ground and plants the domes on the real surface. Keep the scan in metres, or set the scale.</p>
+    <section class="box tool" aria-labelledby="t-gen">
+      <span class="corner tl px">Fig.01 — the generator</span><span class="corner tr px">3D · in your browser</span>
+      <div class="card-title"><b>DESIGN</b><b>STUDIO</b><small>no install</small></div>
+      <h2 id="t-gen">Design your dome in 3D</h2>
+      <p class="lede">Place domes, vaults and openings, then watch the structure rise bag course by bag course — with the material list to build it.</p>
+      <div class="fig">
+        <svg class="dome" viewBox="0 60 560 300" role="img" aria-label="Front elevation of a superadobe dome built from 11 earthbag courses with barbed wire between them">
+          <rect class="c" style="--i:0" x="111.2" y="282.4" width="337.5" height="16.6" rx="8.3" fill="var(--green)"/>
+          <rect class="c" style="--i:1" x="112.7" y="263.8" width="334.5" height="16.6" rx="8.3" fill="var(--green2)"/>
+          <rect class="c" style="--i:2" x="115.7" y="245.2" width="328.5" height="16.6" rx="8.3" fill="var(--green)"/>
+          <rect class="c" style="--i:3" x="120.3" y="226.6" width="319.3" height="16.6" rx="8.3" fill="var(--green2)"/>
+          <rect class="c" style="--i:4" x="126.6" y="208.0" width="306.7" height="16.6" rx="8.3" fill="var(--green)"/>
+          <rect class="c" style="--i:5" x="134.8" y="189.4" width="290.5" height="16.6" rx="8.3" fill="var(--green2)"/>
+          <rect class="c" style="--i:6" x="145.0" y="170.8" width="270.1" height="16.6" rx="8.3" fill="var(--green)"/>
+          <rect class="c" style="--i:7" x="157.6" y="152.2" width="244.9" height="16.6" rx="8.3" fill="var(--green2)"/>
+          <rect class="c" style="--i:8" x="173.1" y="133.6" width="213.8" height="16.6" rx="8.3" fill="var(--green)"/>
+          <rect class="c" style="--i:9" x="192.4" y="115.0" width="175.1" height="16.6" rx="8.3" fill="var(--green2)"/>
+          <rect class="c" style="--i:10" x="217.4" y="96.4" width="125.2" height="16.6" rx="8.3" fill="var(--green)"/>
+          <line class="w" style="--i:1" x1="117.8" y1="281.4" x2="442.2" y2="281.4"/>
+          <line class="w" style="--i:2" x1="120.0" y1="262.8" x2="440.0" y2="262.8"/>
+          <line class="w" style="--i:3" x1="123.8" y1="244.2" x2="436.2" y2="244.2"/>
+          <line class="w" style="--i:4" x1="129.3" y1="225.6" x2="430.7" y2="225.6"/>
+          <line class="w" style="--i:5" x1="136.5" y1="207.0" x2="423.5" y2="207.0"/>
+          <line class="w" style="--i:6" x1="145.6" y1="188.4" x2="414.4" y2="188.4"/>
+          <line class="w" style="--i:7" x1="156.9" y1="169.8" x2="403.1" y2="169.8"/>
+          <line class="w" style="--i:8" x1="170.9" y1="151.2" x2="389.1" y2="151.2"/>
+          <line class="w" style="--i:9" x1="188.2" y1="132.6" x2="371.8" y2="132.6"/>
+          <line class="w" style="--i:10" x1="210.1" y1="114.0" x2="349.9" y2="114.0"/>
+          <path class="door" d="M252.1 300 V228.7 A27.9 27.9 0 0 1 307.9 228.7 V300 Z"/>
+          <line class="gl" x1="20" y1="300" x2="540" y2="300"/>
+          <g class="dim">
+            <line x1="125" y1="322" x2="435" y2="322"/><line x1="125" y1="315" x2="125" y2="329"/><line x1="435" y1="315" x2="435" y2="329"/>
+            <text x="280" y="344" text-anchor="middle">Ø 5.0 m inside</text>
+            <line x1="500" y1="300" x2="500" y2="96.4"/><line x1="493" y1="96.4" x2="507" y2="96.4"/>
+            <text x="508" y="202">H 3.3 m</text>
+          </g>
+          <g class="lbl">
+            <text x="22" y="252">BAG COURSE</text><text x="22" y="265" class="s">11 × 30 cm</text>
+            <line class="lead" x1="86" y1="270" x2="113" y2="272"/>
+            <text x="22" y="160">BARBED WIRE</text><text x="22" y="173" class="s">between courses</text>
+            <line class="lead" x1="104" y1="178" x2="146" y2="188"/>
+            <text x="280" y="82" text-anchor="middle">SKYLIGHT</text>
+          </g>
+        </svg>
       </div>
+      <ol class="points">
+        <li><b>Layout</b> — domes, vaults and cylinders with doors, windows and skylights; overlap domes into complexes with corridors and apses.</li>
+        <li><b>Layering</b> — every bag course and the barbed wire between them, the way you will lay them on site.</li>
+        <li><b>Materials</b> — bag length, barbed wire, earth fill, plaster, foundation and the build time for your crew.</li>
+        <li><b>Plans</b> — export a report, print the layer plans, or load a land scan (.ply / .xyz) to sit domes on your real ground.</li>
+      </ol>
+      <a class="btn primary" href="generator/"><span>Open the generator</span><span aria-hidden="true">→</span></a>
+    </section>
 
-      <!-- Complex / structure manager (Layout only — layering treats the whole complex as one) -->
-      <div class="panel-section" data-level="1">
-        <h3 class="section-title">Complex — Structures</h3>
-        <div id="structure-list"></div>
-        <div class="structure-actions">
-          <button class="btn-mini" id="btn-add-structure">+ Add Dome</button>
-          <button class="btn-mini" id="btn-add-apse">+ Ideal Apse</button>
-        </div>
-        <div class="structure-actions" style="margin-top:5px">
-          <button class="btn-mini" id="btn-dup-structure">Duplicate</button>
-          <button class="btn-mini danger" id="btn-del-structure">Delete</button>
-        </div>
-        <p class="hint">Click a structure in the 3D view to select it. Overlap domes and the courses stop at the intersection (sewn rings). “Ideal Apse” adds a buttressing apse per the 45° rule.</p>
+    <section class="box tool" aria-labelledby="t-law">
+      <span class="corner tl px">Fig.02 — the law</span><span class="corner tr px">world atlas</span>
+      <div class="card-title"><b>MAP</b><b>THE LAW</b><small>status 11/2026</small></div>
+      <h2 id="t-law">Superadobe vs. The Law</h2>
+      <p class="lede">Who lets you build an earthbag dome — and who doesn't. Every country is rated from "no rules" to "pro superadobe", with bans checked against the legal wording, permit-free dome sizes, famous projects and links to the laws.</p>
+<!-- landing-law:start -->
+      <div>
+        <div class="lvl-bar" role="img" aria-label="86 countries by rule level: 9 no rules, 56 grey zone, 11 earth codes, 8 open door, 2 pro superadobe"><span style="flex:9;background:#a855f7" title="NO RULES — 9 countries">9</span><span style="flex:56;background:#7c74f0" title="GREY ZONE — 56 countries">56</span><span style="flex:11;background:#3b97e6" title="EARTH CODES — 11 countries">11</span><span style="flex:8;background:#20b6b0" title="OPEN DOOR — 8 countries">8</span><span style="flex:2;background:#4ade80" title="PRO SUPERADOBE — 2 countries">2</span></div>
+        <div class="lvl-key"><div><i style="background:#a855f7"></i>NO RULES<small>no earth reference, no clear route</small></div><div><i style="background:#7c74f0"></i>GREY ZONE<small>only an 'equivalent solution' route</small></div><div><i style="background:#3b97e6"></i>EARTH CODES<small>earth standards, but not earthbag</small></div><div><i style="background:#20b6b0"></i>OPEN DOOR<small>earth in the code / earthbag tested</small></div><div><i style="background:#4ade80"></i>PRO SUPERADOBE<small>a rule names superadobe</small></div></div>
       </div>
+      <div class="stats"><div class="stat"><big>86</big><small>countries researched (+ the EU level)</small></div><div class="stat"><big>0</big><small>national codes that name earthbag</small></div><div class="stat"><big>1</big><small>country where a rule names superadobe — Argentina (2 towns)</small></div><div class="stat"><big>~15</big><small>permitted earthbag buildings documented (US, AU, ES)</small></div></div>
+      <p class="ban-row"><em>Banned</em> earth structures nationwide: <a href="regulations/costa-rica/">Costa Rica</a>. <em>In some zones</em>: <a href="regulations/argentina/">Argentina</a>, <a href="regulations/russia/">Russia</a>, <a href="regulations/spain/">Spain</a>.</p>
+<!-- landing-law:end -->
+      <a class="btn primary" href="regulations/"><span>Open the world map</span><span aria-hidden="true">→</span></a>
+    </section>
 
-      <div class="panel-section" data-level="1">
-        <h3 class="section-title">Structure Type</h3>
-        <div class="radio-grid" id="structure-type">
-          <label class="radio-card active" data-type="dome">
-            <span class="rc-icon">⌂</span>
-            <span>Dome</span>
-          </label>
-          <label class="radio-card" data-type="vault">
-            <span class="rc-icon">⌣</span>
-            <span>Vault</span>
-          </label>
-          <label class="radio-card" data-type="cylinder">
-            <span class="rc-icon">○</span>
-            <span>Cylinder</span>
-          </label>
-        </div>
-      </div>
-
-      <div class="panel-section" data-level="1">
-        <h3 class="section-title">Dimensions</h3>
-
-        <div class="control-row">
-          <label>Inner Diameter <span class="unit">m</span></label>
-          <div class="slider-row">
-            <input type="range" id="s-diameter" min="2" max="12" step="0.1" value="5" />
-            <input type="number" id="n-diameter" min="2" max="12" step="0.1" value="5" class="num-input" />
-          </div>
-        </div>
-
-        <div class="control-row" id="row-pointiness">
-          <label>Dome Shape <span class="unit" id="lbl-pointiness">pointed</span></label>
-          <div class="slider-row">
-            <input type="range" id="s-pointiness" min="0" max="150" step="5" value="100" />
-            <input type="number" id="n-pointiness" min="0" max="150" step="5" value="100" class="num-input" />
-          </div>
-          <button class="mini-btn" id="btn-conventional"
-            title="Set the vertical compass on the outer edge of the base sack (thesis Fig. 3-28) — the shape every conventional superadobe dome is built to">
-            Conventional — rr = 2·rb + sw</button>
-        </div>
-
-        <div class="control-row" id="row-closedtop">
-          <label class="chk-row"><input type="checkbox" id="chk-closedtop" /> Closed top (seal skylight)</label>
-        </div>
-
-        <div class="control-row" id="row-skylight">
-          <label>Skylight Radius <span class="unit">m</span></label>
-          <div class="slider-row">
-            <input type="range" id="s-skylight" min="0.1" max="1.5" step="0.05" value="0.35" />
-            <input type="number" id="n-skylight" min="0.1" max="1.5" step="0.05" value="0.35" class="num-input" />
-          </div>
-          <p class="hint" id="skylight-hint" style="margin-top:4px"></p>
-        </div>
-
-
-        <div class="control-row" id="row-height" style="display:none">
-          <label>Wall Height <span class="unit">m</span></label>
-          <div class="slider-row">
-            <input type="range" id="s-height" min="1" max="6" step="0.1" value="3" />
-            <input type="number" id="n-height" min="1" max="6" step="0.1" value="3" class="num-input" />
-          </div>
-        </div>
-
-        <div class="control-row" id="row-vault-length" style="display:none">
-          <label>Vault Length <span class="unit">m</span></label>
-          <div class="slider-row">
-            <input type="range" id="s-vault-length" min="2" max="20" step="0.5" value="6" />
-            <input type="number" id="n-vault-length" min="2" max="20" step="0.5" value="6" class="num-input" />
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Geometric coherency F (paper eq. 8'): live worst-ring bearing.
-           Shown in Layout AND Layering — diameter/shape/skylight (L1) and
-           bag width/course height (L2) all move it. -->
-      <div class="panel-section" data-level="1 2" id="section-coherency">
-        <h3 class="section-title">Geometric Coherency <span class="unit">F, eq. 8′</span></h3>
-        <div class="fbar-row">
-          <div class="fbar-wrap"><div class="fbar" id="fbar"></div></div>
-          <span class="fbar-val" id="fbar-val">—</span>
-        </div>
-        <p class="hint" id="coherency-hint"></p>
-      </div>
-
-      <!-- Foundation stem wall -->
-      <div class="panel-section" data-level="1" id="section-foundation">
-        <h3 class="section-title">Foundation</h3>
-        <div class="control-row">
-          <label>Foundation Rows</label>
-          <div style="display:flex;align-items:center;gap:8px">
-            <div class="stepper">
-              <button class="step-btn" data-field="foundationRows" data-delta="-1">−</button>
-              <span id="val-foundationRows" class="step-val">0</span>
-              <button class="step-btn" data-field="foundationRows" data-delta="1">+</button>
-            </div>
-            <span class="unit" id="lbl-foundation-height" style="color:var(--fg-muted)"></span>
-          </div>
-        </div>
-        <p class="hint" id="foundation-hint">No cylindrical base — dome curves from ground level.</p>
-        <div class="control-row" style="margin-top:8px">
-          <label class="chk-row"><input type="checkbox" id="chk-buttress" /> Base buttress (§3.6.8–9)</label>
-        </div>
-        <p class="hint">An extra sack wall sewn around the base with barbed-wire “s”s, carried to 50 cm above the springline — the thesis requires one for domes over Ø 1.5 m unless an apse buttresses them.</p>
-      </div>
-
-      <!-- Placement on the site -->
-      <div class="panel-section" data-level="1">
-        <h3 class="section-title">Placement</h3>
-        <div class="control-row">
-          <label>Position X <span class="unit">m</span></label>
-          <div class="slider-row">
-            <input type="range" id="s-posx" min="-15" max="15" step="0.25" value="0" />
-            <input type="number" id="n-posx" min="-15" max="15" step="0.25" value="0" class="num-input" />
-          </div>
-        </div>
-        <div class="control-row">
-          <label>Position Z <span class="unit">m</span></label>
-          <div class="slider-row">
-            <input type="range" id="s-posz" min="-15" max="15" step="0.25" value="0" />
-            <input type="number" id="n-posz" min="-15" max="15" step="0.25" value="0" class="num-input" />
-          </div>
-        </div>
-        <div class="control-row">
-          <label>Rotation <span class="unit">°</span></label>
-          <div class="slider-row">
-            <input type="range" id="s-rot" min="0" max="360" step="5" value="0" />
-            <input type="number" id="n-rot" min="0" max="360" step="5" value="0" class="num-input" />
-          </div>
-        </div>
-      </div>
-
-      <div class="panel-section" data-level="1">
-        <h3 class="section-title">Openings</h3>
-        <div class="control-row">
-          <label>Doors</label>
-          <div class="stepper">
-            <button class="step-btn" data-field="doors" data-delta="-1">−</button>
-            <span id="val-doors" class="step-val">1</span>
-            <button class="step-btn" data-field="doors" data-delta="1">+</button>
-          </div>
-        </div>
-        <div class="control-row">
-          <label>Windows</label>
-          <div class="stepper">
-            <button class="step-btn" data-field="windows" data-delta="-1">−</button>
-            <span id="val-windows" class="step-val">0</span>
-            <button class="step-btn" data-field="windows" data-delta="1">+</button>
-          </div>
-        </div>
-        <div class="control-row" id="row-winshape">
-          <label>Window Shape</label>
-          <div class="radio-grid" id="window-shape" style="margin-top:4px">
-            <label class="radio-card active" data-winshape="rect"><span class="rc-icon">▢</span><span>Rect</span></label>
-            <label class="radio-card" data-winshape="circle"><span class="rc-icon">◯</span><span>Circle</span></label>
-          </div>
-        </div>
-        <div class="control-row" id="row-windiam" style="display:none">
-          <label>Window Diameter <span class="unit">cm</span></label>
-          <div class="slider-row">
-            <input type="range" id="s-windiam" min="40" max="160" step="5" value="80" />
-            <input type="number" id="n-windiam" min="40" max="160" step="5" value="80" class="num-input" />
-          </div>
-        </div>
-        <div class="control-row">
-          <label>Door Width <span class="unit">cm</span></label>
-          <div class="slider-row">
-            <input type="range" id="s-doorwidth" min="60" max="150" step="5" value="90" />
-            <input type="number" id="n-doorwidth" min="60" max="150" step="5" value="90" class="num-input" />
-          </div>
-        </div>
-        <div class="control-row" id="row-headshape">
-          <label>Door Head Shape</label>
-          <div class="radio-grid" id="door-head-shape" style="margin-top:4px">
-            <label class="radio-card" data-headshape="flat"><span class="rc-icon">▬</span><span>Flat</span></label>
-            <label class="radio-card active" data-headshape="semicircle"><span class="rc-icon">⌢</span><span>Semicircle</span></label>
-            <label class="radio-card" data-headshape="arc"><span class="rc-icon">⌣</span><span>Arc</span></label>
-          </div>
-        </div>
-        <div class="control-row" id="row-archeight" style="display:none">
-          <label>Arc Rise <span class="unit">m</span></label>
-          <div class="slider-row">
-            <input type="range" id="s-archeight" min="0.1" max="1.2" step="0.05" value="0.4" />
-            <input type="number" id="n-archeight" min="0.1" max="1.2" step="0.05" value="0.4" class="num-input" />
-          </div>
-        </div>
-        <div class="control-row" id="row-doorpreview">
-          <label>Door Head Preview <span class="unit" id="lbl-doorpreview">drag the pivot ●</span></label>
-          <div id="door-head-preview"></div>
-        </div>
-        <div class="control-row">
-          <label class="chk-row"><input type="checkbox" id="chk-corridor" checked /> Entrance corridor (door hall)</label>
-        </div>
-        <div class="control-row" id="row-corrlen">
-          <label>Corridor Length <span class="unit">m</span></label>
-          <div class="slider-row">
-            <input type="range" id="s-corrlen" min="0.6" max="3" step="0.1" value="1.2" />
-            <input type="number" id="n-corrlen" min="0.6" max="3" step="0.1" value="1.2" class="num-input" />
-          </div>
-        </div>
-        <div id="opening-warnings"></div>
-        <p class="hint" id="opening-hint"></p>
-      </div>
-
-      <div class="panel-section" data-level="2">
-        <h3 class="section-title">Layering — Sack Courses</h3>
-        <div class="control-row">
-          <label>Bag Width <span class="unit">cm</span></label>
-          <div class="slider-row">
-            <input type="range" id="s-bagwidth" min="30" max="80" step="5" value="50" />
-            <input type="number" id="n-bagwidth" min="30" max="80" step="5" value="50" class="num-input" />
-          </div>
-          <p class="hint" id="bag-hint" style="margin-top:4px"></p>
-        </div>
-        <div class="control-row">
-          <label>Course Height <span class="unit">cm</span></label>
-          <div class="slider-row">
-            <input type="range" id="s-courseheight" min="8" max="20" step="1" value="12" />
-            <input type="number" id="n-courseheight" min="8" max="20" step="1" value="12" class="num-input" />
-          </div>
-        </div>
-      </div>
-
-      <div class="panel-section" data-level="2">
-        <h3 class="section-title">Fill Material</h3>
-        <div class="radio-list" id="fill-type">
-          <label class="rl-item active" data-fill="sandy-loam">Sandy Loam <span class="badge eco">Ideal</span></label>
-          <label class="rl-item" data-fill="adobe">Adobe Soil</label>
-          <label class="rl-item" data-fill="sand-cement">Sand + Cement</label>
-          <label class="rl-item" data-fill="volcanic">Volcanic Ash</label>
-        </div>
-        <div class="control-row" style="margin-top:8px">
-          <label>Cement Stabilizer <span class="unit">%</span></label>
-          <div class="slider-row">
-            <input type="range" id="s-cement" min="0" max="10" step="1" value="0" />
-            <input type="number" id="n-cement" min="0" max="10" step="1" value="0" class="num-input" />
-          </div>
-        </div>
-      </div>
-
-      <div class="panel-section" data-level="2">
-        <h3 class="section-title">Crew & Schedule</h3>
-        <div class="control-row">
-          <label>Workers</label>
-          <div class="stepper">
-            <button class="step-btn" data-field="workers" data-delta="-1">−</button>
-            <span id="val-workers" class="step-val">3</span>
-            <button class="step-btn" data-field="workers" data-delta="1">+</button>
-          </div>
-        </div>
-        <div class="control-row">
-          <label>Hours/day</label>
-          <div class="stepper">
-            <button class="step-btn" data-field="hours" data-delta="-1">−</button>
-            <span id="val-hours" class="step-val">8</span>
-            <button class="step-btn" data-field="hours" data-delta="1">+</button>
-          </div>
-        </div>
-        <div class="control-row">
-          <label>Skill Level</label>
-          <select id="sel-skill" class="sel-input">
-            <option value="novice">Novice</option>
-            <option value="intermediate" selected>Intermediate</option>
-            <option value="expert">Expert</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- ── SIMULATION (Level 3) inputs ── -->
-      <div class="panel-section" data-level="3">
-        <h3 class="section-title">Material Model</h3>
-        <div class="control-row">
-          <label>Composite preset</label>
-          <select id="sim-preset" class="sel-input">
-            <option value="earth">Unstabilized earth</option>
-            <option value="lime">Lime-stabilized earth</option>
-            <option value="cement">Cement-stabilized earth</option>
-            <option value="idealized">Idealized composite (thesis FEA)</option>
-          </select>
-          <p class="hint" id="sim-preset-note"></p>
-        </div>
-        <div class="control-row">
-          <label>Compressive strength <span class="unit">MPa</span></label>
-          <div class="slider-row">
-            <input type="range" id="s-fc" min="0.5" max="5" step="0.1" value="1.2" />
-            <input type="number" id="n-fc" min="0.5" max="5" step="0.1" value="1.2" class="num-input" />
-          </div>
-        </div>
-        <div class="control-row">
-          <label>Tensile strength (earth) <span class="unit">MPa</span></label>
-          <div class="slider-row">
-            <input type="range" id="s-ft" min="0.02" max="1" step="0.01" value="0.06" />
-            <input type="number" id="n-ft" min="0.02" max="1" step="0.01" value="0.06" class="num-input" />
-          </div>
-        </div>
-        <div class="control-row">
-          <label>Young's modulus <span class="unit">GPa</span></label>
-          <div class="slider-row">
-            <input type="range" id="s-emod" min="0.05" max="25" step="0.05" value="0.18" />
-            <input type="number" id="n-emod" min="0.05" max="25" step="0.05" value="0.18" class="num-input" />
-          </div>
-        </div>
-        <div class="control-row">
-          <label>Block friction μ <span class="unit">+wire</span></label>
-          <div class="slider-row">
-            <input type="range" id="s-mu" min="0.3" max="2" step="0.05" value="0.6" />
-            <input type="number" id="n-mu" min="0.3" max="2" step="0.05" value="0.6" class="num-input" />
-          </div>
-        </div>
-      </div>
-
-      <div class="panel-section" data-level="3">
-        <h3 class="section-title">Load Case</h3>
-        <div class="control-row">
-          <label>Wind pressure <span class="unit">kPa</span></label>
-          <div class="slider-row">
-            <input type="range" id="s-wind" min="0" max="3" step="0.1" value="1.0" />
-            <input type="number" id="n-wind" min="0" max="3" step="0.1" value="1.0" class="num-input" />
-          </div>
-        </div>
-        <div class="control-row">
-          <label>Seismic coef. <span class="unit">g</span></label>
-          <div class="slider-row">
-            <input type="range" id="s-seis" min="0" max="0.6" step="0.05" value="0.15" />
-            <input type="number" id="n-seis" min="0" max="0.6" step="0.05" value="0.15" class="num-input" />
-          </div>
-        </div>
-        <div class="control-row">
-          <label>Ground bearing <span class="unit">kPa</span></label>
-          <div class="slider-row">
-            <input type="range" id="s-ground" min="20" max="400" step="10" value="150" />
-            <input type="number" id="n-ground" min="20" max="400" step="10" value="150" class="num-input" />
-          </div>
-        </div>
-        <p class="hint">Structural core = thesis ch.6 limit-state model (validated vs. Ansys FEA). Wind / seismic / thermal are standard engineering estimates, not a CFD/FEA solve.</p>
-      </div>
-
-      <!-- Level / step navigation -->
-      <div class="panel-section level-cta-wrap">
-        <div class="level-nav">
-          <button class="btn-level-back" id="btn-level-back" style="display:none">← Back</button>
-          <button class="btn-level-cta" id="btn-level-cta" data-go="2">Continue to Layering →</button>
-        </div>
-        <p class="hint" id="level-cta-hint">Assemble and position your domes, set openings, then continue to configure the courses and materials.</p>
-      </div>
-
-    </aside>
-
-    <!-- Center: 3D viewport -->
-    <main id="viewport-container">
-      <canvas id="three-canvas"></canvas>
-
-      <!-- View controls overlay -->
-      <div id="view-controls">
-        <button class="view-btn active" data-view="perspective">3D</button>
-        <button class="view-btn" data-view="top">Top</button>
-        <button class="view-btn" data-view="front">Front</button>
-        <button class="view-btn" data-view="section">Section</button>
-      </div>
-
-      <!-- Layer toggle overlay -->
-      <div id="layer-controls" data-level="2">
-        <span class="layer-label">Layers</span>
-        <label class="layer-toggle">
-          <input type="checkbox" id="layer-bags" checked />
-          <span class="toggle-chip earthbag">Earthbags</span>
-        </label>
-        <label class="layer-toggle">
-          <input type="checkbox" id="layer-wire" checked />
-          <span class="toggle-chip wire">Barbed Wire</span>
-        </label>
-        <label class="layer-toggle">
-          <input type="checkbox" id="layer-plaster" />
-          <span class="toggle-chip plaster">Plaster</span>
-        </label>
-        <label class="layer-toggle">
-          <input type="checkbox" id="layer-terrain" checked />
-          <span class="toggle-chip terrain">Terrain</span>
-        </label>
-      </div>
-
-      <!-- Course selector -->
-      <div id="course-nav" data-level="2">
-        <span class="cn-label">Course view</span>
-        <button id="cn-all" class="cn-btn active">All</button>
-        <button id="cn-step" class="cn-btn">Step</button>
-        <div id="cn-step-controls" style="display:none">
-          <button id="cn-prev">‹</button>
-          <span id="cn-current">1</span>
-          <button id="cn-next">›</button>
-        </div>
-      </div>
-
-      <!-- Simulation field selector (Stage 3) -->
-      <div id="sim-fields" data-level="3">
-        <span class="layer-label">Field</span>
-        <button class="sim-field-btn active" data-field="utilization">Utilisation</button>
-        <button class="sim-field-btn" data-field="compression">Compression</button>
-        <button class="sim-field-btn" data-field="hoop">Hoop</button>
-        <button class="sim-field-btn" data-field="shear">Shear</button>
-        <button class="sim-field-btn" data-field="bearing">Bearing F</button>
-      </div>
-
-      <!-- Simulation colour legend (Stage 3) -->
-      <div id="sim-legend" data-level="3">
-        <span id="sim-legend-title">Utilisation</span>
-        <div id="sim-legend-bar"></div>
-        <div id="sim-legend-scale"><span id="sim-legend-lo">0</span><span id="sim-legend-hi">1</span></div>
-      </div>
-
-      <div id="status-bar">
-        <span id="status-fps">60 fps</span>
-        <span id="status-structures">— structures</span>
-        <span id="status-courses">— courses</span>
-        <span id="status-poly">— triangles</span>
-      </div>
-
-      <!-- Position gizmo — X/Z drag arrows for the selected dome (layout/layering) -->
-      <svg id="pos-gizmo" data-level="1 2"></svg>
-    </main>
-
-    <!-- Right panel: Results -->
-    <aside id="panel-right">
-
-      <div class="panel-section" id="results-summary" data-level="2">
-        <h3 class="section-title">Complex Materials Total</h3>
-        <div class="stat-grid">
-          <div class="stat-card" id="stat-bags">
-            <span class="stat-val">—</span>
-            <span class="stat-label">Sack (m)</span>
-          </div>
-          <div class="stat-card" id="stat-wire">
-            <span class="stat-val">—</span>
-            <span class="stat-label">Wire (m)</span>
-          </div>
-          <div class="stat-card" id="stat-fill">
-            <span class="stat-val">—</span>
-            <span class="stat-label">Fill m³</span>
-          </div>
-          <div class="stat-card" id="stat-plaster">
-            <span class="stat-val">—</span>
-            <span class="stat-label">Plaster m²</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="panel-section" id="selected-summary">
-        <h3 class="section-title">Selected Structure</h3>
-        <div class="mini-stats" id="mini-stats"></div>
-      </div>
-
-      <div class="panel-section" data-level="2">
-        <h3 class="section-title">Detailed Quantities <span class="muted" id="detail-scope">(complex)</span></h3>
-        <table class="detail-table" id="detail-table">
-          <thead><tr><th>Item</th><th>Qty</th><th>Unit</th></tr></thead>
-          <tbody id="detail-tbody"></tbody>
-        </table>
-      </div>
-
-      <div class="panel-section" data-level="2">
-        <h3 class="section-title">Time Estimate <span class="muted">(whole complex)</span></h3>
-        <div class="time-breakdown" id="time-breakdown"></div>
-      </div>
-
-      <div class="panel-section" data-level="2">
-        <h3 class="section-title">Layer Plan <span class="muted">(selected)</span></h3>
-        <div id="layer-plan-container">
-          <canvas id="layer-plan-canvas" width="260" height="320"></canvas>
-        </div>
-      </div>
-
-      <div class="panel-section" data-level="2">
-        <h3 class="section-title">Eco Score</h3>
-        <div id="eco-score-container">
-          <div class="eco-bar-wrap">
-            <div class="eco-bar" id="eco-bar"></div>
-          </div>
-          <span id="eco-score-val">—</span>
-          <p id="eco-score-desc" class="eco-desc"></p>
-        </div>
-      </div>
-
-      <!-- ── SIMULATION (Level 3) results ── -->
-      <div class="panel-section" data-level="3">
-        <h3 class="section-title">Verdict <span class="muted" id="sim-scope">(selected dome)</span></h3>
-        <div id="sim-verdict" class="sim-verdict">—</div>
-        <div id="sim-util-wrap">
-          <div class="sim-util-bar-wrap"><div class="sim-util-bar" id="sim-util-bar"></div></div>
-          <div class="sim-util-row"><span>Peak utilisation</span><span id="sim-util-val">—</span></div>
-          <div class="sim-util-row"><span>Governing</span><span id="sim-gov">—</span></div>
-        </div>
-      </div>
-
-      <div class="panel-section" data-level="3">
-        <h3 class="section-title">Global Stability</h3>
-        <div id="sim-global"></div>
-      </div>
-
-      <div class="panel-section" data-level="3">
-        <h3 class="section-title">Peak Stresses <span class="muted">vs thesis FEA</span></h3>
-        <table class="detail-table"><tbody id="sim-bench"></tbody></table>
-      </div>
-
-      <div class="panel-section" data-level="3">
-        <h3 class="section-title">Seismic <span class="muted">(equiv. static)</span></h3>
-        <div class="mini-stats" id="sim-seismic"></div>
-      </div>
-
-      <div class="panel-section" data-level="3">
-        <h3 class="section-title">Thermal <span class="muted">(earthen wall)</span></h3>
-        <div class="mini-stats" id="sim-thermal"></div>
-      </div>
-
-    </aside>
   </div>
 
-  <!-- Scripts -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
-  <script src="js/superadobe.js"></script>
-  <script src="js/calculator.js"></script>
-  <script src="js/simulation.js"></script>
-  <script src="js/layerplan.js"></script>
-  <script src="js/terrain.js"></script>
-  <script src="js/main.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="js/gizmo.js"></script>
-  <script src="js/levels.js"></script>
+  <div class="row">
+    <section class="box text-box" aria-labelledby="t-what">
+      <span class="corner tl px">Note.01</span><span class="star" style="top:-7px;right:-6px">✦</span>
+      <h2 id="t-what">Superadobe in 30 seconds</h2>
+      <p>Superadobe is an earthbag technique developed by architect Nader Khalili at the Cal-Earth Institute. Long polypropylene tubes are filled with moist earth right on the wall, tamped flat and coiled into rings that step inward until they close into a self-supporting dome.</p>
+      <p>Strands of barbed wire between the courses stop the bags from sliding and tie the rings together. Earth from the site, a few rolls of wire and a crew — that is most of the material list.</p>
+      <div class="note"><span>The hard part is rarely the dome. It's the permit — which is why the law map exists.</span></div>
+    </section>
+    <section class="box text-box" aria-labelledby="t-math">
+      <span class="corner tl px">Note.02</span>
+      <h2 id="t-math">The maths behind it</h2>
+      <p>A superadobe dome is not a hemisphere. The generator draws each dome as a revolved offset arc, following the published equations for superadobe domed structures (López, González, Llauradó) and the doctoral study of their geometry and structural behaviour (López Gómez, Universidad Politécnica de Madrid, 2021).</p>
+      <p>Openings follow the same research: one per quadrant, a minimum wall between them, and door heads built by corbelling the courses over a mould.</p>
+      <p><a href="docs/SUPERADOBE-STUDY-AND-SIMULATION.md">Read the geometry &amp; simulation study →</a></p>
+    </section>
+  </div>
+
+  <section class="box wide" aria-labelledby="t-cc">
+    <span class="corner tl px">Index</span><span class="corner tr px">pick your country</span>
+    <h2 id="t-cc">Superadobe rules by country</h2>
+    <p class="intro">Open a country for its permit route, the main obstacle, earth-building codes, the permit-free dome size and who has built one there. The colour is the rule level, from purple (no rules) to green (a rule names superadobe).</p>
+<!-- landing-countries:start -->
+    <nav class="regions" aria-label="Superadobe rules by country">
+      <div class="region"><h3>Europe <small>30</small></h3><div class="cc-list"><a class="cc" href="regulations/austria/" title="GREY ZONE"><i style="background:#7c74f0"></i>Austria</a><a class="cc" href="regulations/belgium/" title="GREY ZONE"><i style="background:#7c74f0"></i>Belgium</a><a class="cc" href="regulations/bulgaria/" title="GREY ZONE"><i style="background:#7c74f0"></i>Bulgaria</a><a class="cc" href="regulations/croatia/" title="GREY ZONE"><i style="background:#7c74f0"></i>Croatia</a><a class="cc" href="regulations/czechia/" title="GREY ZONE"><i style="background:#7c74f0"></i>Czechia</a><a class="cc" href="regulations/denmark/" title="GREY ZONE"><i style="background:#7c74f0"></i>Denmark</a><a class="cc" href="regulations/estonia/" title="GREY ZONE"><i style="background:#7c74f0"></i>Estonia</a><a class="cc" href="regulations/finland/" title="GREY ZONE"><i style="background:#7c74f0"></i>Finland</a><a class="cc" href="regulations/france/" title="EARTH CODES"><i style="background:#3b97e6"></i>France</a><a class="cc" href="regulations/germany/" title="EARTH CODES"><i style="background:#3b97e6"></i>Germany</a><a class="cc" href="regulations/greece/" title="GREY ZONE"><i style="background:#7c74f0"></i>Greece</a><a class="cc" href="regulations/hungary/" title="EARTH CODES"><i style="background:#3b97e6"></i>Hungary</a><a class="cc" href="regulations/ireland/" title="GREY ZONE"><i style="background:#7c74f0"></i>Ireland</a><a class="cc" href="regulations/italy/" title="GREY ZONE"><i style="background:#7c74f0"></i>Italy</a><a class="cc" href="regulations/latvia/" title="GREY ZONE"><i style="background:#7c74f0"></i>Latvia</a><a class="cc" href="regulations/lithuania/" title="GREY ZONE"><i style="background:#7c74f0"></i>Lithuania</a><a class="cc" href="regulations/malta/" title="GREY ZONE"><i style="background:#7c74f0"></i>Malta</a><a class="cc" href="regulations/netherlands/" title="GREY ZONE"><i style="background:#7c74f0"></i>Netherlands</a><a class="cc" href="regulations/norway/" title="GREY ZONE"><i style="background:#7c74f0"></i>Norway</a><a class="cc" href="regulations/poland/" title="GREY ZONE"><i style="background:#7c74f0"></i>Poland</a><a class="cc" href="regulations/portugal/" title="GREY ZONE"><i style="background:#7c74f0"></i>Portugal</a><a class="cc" href="regulations/romania/" title="GREY ZONE"><i style="background:#7c74f0"></i>Romania</a><a class="cc" href="regulations/serbia/" title="GREY ZONE"><i style="background:#7c74f0"></i>Serbia</a><a class="cc" href="regulations/slovakia/" title="GREY ZONE"><i style="background:#7c74f0"></i>Slovakia</a><a class="cc" href="regulations/slovenia/" title="GREY ZONE"><i style="background:#7c74f0"></i>Slovenia</a><a class="cc" href="regulations/spain/" title="EARTH CODES · earth structures are banned in some zones"><i style="background:#3b97e6"></i>Spain<em>ZONES</em></a><a class="cc" href="regulations/sweden/" title="GREY ZONE"><i style="background:#7c74f0"></i>Sweden</a><a class="cc" href="regulations/switzerland/" title="GREY ZONE"><i style="background:#7c74f0"></i>Switzerland</a><a class="cc" href="regulations/ukraine/" title="GREY ZONE"><i style="background:#7c74f0"></i>Ukraine</a><a class="cc" href="regulations/united-kingdom/" title="GREY ZONE"><i style="background:#7c74f0"></i>United Kingdom</a></div></div>
+      <div class="region"><h3>Africa <small>10</small></h3><div class="cc-list"><a class="cc" href="regulations/ethiopia/" title="GREY ZONE"><i style="background:#7c74f0"></i>Ethiopia</a><a class="cc" href="regulations/ghana/" title="GREY ZONE"><i style="background:#7c74f0"></i>Ghana</a><a class="cc" href="regulations/kenya/" title="EARTH CODES"><i style="background:#3b97e6"></i>Kenya</a><a class="cc" href="regulations/malawi/" title="NO RULES"><i style="background:#a855f7"></i>Malawi</a><a class="cc" href="regulations/nigeria/" title="NO RULES"><i style="background:#a855f7"></i>Nigeria</a><a class="cc" href="regulations/senegal/" title="NO RULES"><i style="background:#a855f7"></i>Senegal</a><a class="cc" href="regulations/south-africa/" title="GREY ZONE"><i style="background:#7c74f0"></i>South Africa</a><a class="cc" href="regulations/tanzania/" title="GREY ZONE"><i style="background:#7c74f0"></i>Tanzania</a><a class="cc" href="regulations/uganda/" title="OPEN DOOR"><i style="background:#20b6b0"></i>Uganda</a><a class="cc" href="regulations/zimbabwe/" title="OPEN DOOR"><i style="background:#20b6b0"></i>Zimbabwe</a></div></div>
+      <div class="region"><h3>MENA <small>10</small></h3><div class="cc-list"><a class="cc" href="regulations/algeria/" title="GREY ZONE"><i style="background:#7c74f0"></i>Algeria</a><a class="cc" href="regulations/egypt/" title="EARTH CODES"><i style="background:#3b97e6"></i>Egypt</a><a class="cc" href="regulations/iran/" title="NO RULES"><i style="background:#a855f7"></i>Iran</a><a class="cc" href="regulations/jordan/" title="GREY ZONE"><i style="background:#7c74f0"></i>Jordan</a><a class="cc" href="regulations/libya/" title="GREY ZONE"><i style="background:#7c74f0"></i>Libya</a><a class="cc" href="regulations/morocco/" title="OPEN DOOR"><i style="background:#20b6b0"></i>Morocco</a><a class="cc" href="regulations/saudi-arabia/" title="NO RULES"><i style="background:#a855f7"></i>Saudi Arabia</a><a class="cc" href="regulations/tunisia/" title="GREY ZONE"><i style="background:#7c74f0"></i>Tunisia</a><a class="cc" href="regulations/turkey/" title="GREY ZONE"><i style="background:#7c74f0"></i>Turkey</a><a class="cc" href="regulations/united-arab-emirates/" title="GREY ZONE"><i style="background:#7c74f0"></i>United Arab Emirates</a></div></div>
+      <div class="region"><h3>Asia <small>14</small></h3><div class="cc-list"><a class="cc" href="regulations/bangladesh/" title="GREY ZONE"><i style="background:#7c74f0"></i>Bangladesh</a><a class="cc" href="regulations/china/" title="OPEN DOOR"><i style="background:#20b6b0"></i>China</a><a class="cc" href="regulations/india/" title="EARTH CODES"><i style="background:#3b97e6"></i>India</a><a class="cc" href="regulations/indonesia/" title="GREY ZONE"><i style="background:#7c74f0"></i>Indonesia</a><a class="cc" href="regulations/japan/" title="GREY ZONE"><i style="background:#7c74f0"></i>Japan</a><a class="cc" href="regulations/malaysia/" title="GREY ZONE"><i style="background:#7c74f0"></i>Malaysia</a><a class="cc" href="regulations/nepal/" title="PRO SUPERADOBE"><i style="background:#4ade80"></i>Nepal</a><a class="cc" href="regulations/pakistan/" title="GREY ZONE"><i style="background:#7c74f0"></i>Pakistan</a><a class="cc" href="regulations/philippines/" title="GREY ZONE"><i style="background:#7c74f0"></i>Philippines</a><a class="cc" href="regulations/russia/" title="GREY ZONE · earth structures are banned in some zones"><i style="background:#7c74f0"></i>Russia<em>ZONES</em></a><a class="cc" href="regulations/south-korea/" title="GREY ZONE"><i style="background:#7c74f0"></i>South Korea</a><a class="cc" href="regulations/sri-lanka/" title="EARTH CODES"><i style="background:#3b97e6"></i>Sri Lanka</a><a class="cc" href="regulations/thailand/" title="NO RULES"><i style="background:#a855f7"></i>Thailand</a><a class="cc" href="regulations/vietnam/" title="NO RULES"><i style="background:#a855f7"></i>Vietnam</a></div></div>
+      <div class="region"><h3>Latin America <small>18</small></h3><div class="cc-list"><a class="cc" href="regulations/argentina/" title="PRO SUPERADOBE · earth structures are banned in some zones"><i style="background:#4ade80"></i>Argentina<em>ZONES</em></a><a class="cc" href="regulations/bolivia/" title="EARTH CODES"><i style="background:#3b97e6"></i>Bolivia</a><a class="cc" href="regulations/brazil/" title="EARTH CODES"><i style="background:#3b97e6"></i>Brazil</a><a class="cc" href="regulations/chile/" title="GREY ZONE"><i style="background:#7c74f0"></i>Chile</a><a class="cc" href="regulations/colombia/" title="GREY ZONE"><i style="background:#7c74f0"></i>Colombia</a><a class="cc" href="regulations/costa-rica/" title="NO RULES · earth structures are banned by law nationwide"><i style="background:#a855f7"></i>Costa Rica<em>BAN</em></a><a class="cc" href="regulations/cuba/" title="GREY ZONE"><i style="background:#7c74f0"></i>Cuba</a><a class="cc" href="regulations/dominican-republic/" title="GREY ZONE"><i style="background:#7c74f0"></i>Dominican Republic</a><a class="cc" href="regulations/ecuador/" title="OPEN DOOR"><i style="background:#20b6b0"></i>Ecuador</a><a class="cc" href="regulations/guatemala/" title="GREY ZONE"><i style="background:#7c74f0"></i>Guatemala</a><a class="cc" href="regulations/haiti/" title="GREY ZONE"><i style="background:#7c74f0"></i>Haiti</a><a class="cc" href="regulations/mexico/" title="EARTH CODES"><i style="background:#3b97e6"></i>Mexico</a><a class="cc" href="regulations/nicaragua/" title="GREY ZONE"><i style="background:#7c74f0"></i>Nicaragua</a><a class="cc" href="regulations/panama/" title="GREY ZONE"><i style="background:#7c74f0"></i>Panama</a><a class="cc" href="regulations/paraguay/" title="NO RULES"><i style="background:#a855f7"></i>Paraguay</a><a class="cc" href="regulations/peru/" title="OPEN DOOR"><i style="background:#20b6b0"></i>Peru</a><a class="cc" href="regulations/uruguay/" title="GREY ZONE"><i style="background:#7c74f0"></i>Uruguay</a><a class="cc" href="regulations/venezuela/" title="GREY ZONE"><i style="background:#7c74f0"></i>Venezuela</a></div></div>
+      <div class="region"><h3>North America <small>2</small></h3><div class="cc-list"><a class="cc" href="regulations/canada/" title="GREY ZONE"><i style="background:#7c74f0"></i>Canada</a><a class="cc" href="regulations/united-states/" title="OPEN DOOR"><i style="background:#20b6b0"></i>United States</a></div></div>
+      <div class="region"><h3>Oceania <small>2</small></h3><div class="cc-list"><a class="cc" href="regulations/australia/" title="GREY ZONE"><i style="background:#7c74f0"></i>Australia</a><a class="cc" href="regulations/new-zealand/" title="OPEN DOOR"><i style="background:#20b6b0"></i>New Zealand</a></div></div>
+    </nav>
+<!-- landing-countries:end -->
+  </section>
+
+  <section class="box wide" aria-labelledby="t-faq">
+    <span class="corner tl px">FAQ</span>
+    <h2 id="t-faq">Questions</h2>
+    <div class="faq">
+      <div><h3>Is it free?</h3><p>Yes. Both tools are free and open source, run in your browser, and need no signup or install. Nothing you design is uploaded anywhere.</p></div>
+      <div><h3>Is superadobe legal where I live?</h3><p>It depends on the country. Almost no national code names earthbag, so a home usually goes through an "equivalent solution" route signed by an engineer, and a few countries ban earth structures outright or in seismic zones. <a href="regulations/">Check the map</a>.</p></div>
+      <div><h3>What does the generator calculate?</h3><p>Bag or tube length per course, barbed wire, earth fill volume, plaster, foundation, a build-time estimate for your crew and an eco score — plus the course-by-course layer plans.</p></div>
+      <div><h3>Is this legal or engineering advice?</h3><p>No. The quantities are estimates and the law research has points marked unverified. Check with a local engineer and your building authority before you build.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div><b>About.</b> Superadobe Generator is an open-source project by Soby Farahat — <a href="https://github.com/soboof/superadobe-generator">source code on GitHub</a>, <a href="https://github.com/soboof/superadobe-generator#readme">documentation</a>, <a href="llms.txt">llms.txt</a> for AI assistants. Superadobe was developed by Nader Khalili at the <a href="https://www.calearth.org/">Cal-Earth Institute</a>.</div>
+  <div><b>Not advice.</b> Material quantities are estimates; the regulation research (status November 2026) is not legal advice and several points remain unverified. States, provinces and towns can differ from the national picture.</div>
+</footer>
+
+</div>
 </body>
 </html>

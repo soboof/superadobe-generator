@@ -169,6 +169,11 @@
   .laws a:hover { color: var(--green); }
   .laws .un { font-size: 9.5px; color: var(--cream2); }
   .src { margin-top: 10px; font-size: 10px; color: var(--cream2); }
+  .gen-cta {
+    display: inline-block; margin-top: 12px; font-family: 'Silkscreen', monospace; font-size: 11px; text-transform: uppercase;
+    background: var(--green); color: var(--bg); padding: 4px 9px; text-decoration: none;
+  }
+  .gen-cta:hover { background: var(--cream); }
   .x-btn {
     position: absolute; top: 12px; right: 12px; z-index: 2; cursor: pointer;
     font-family: 'Silkscreen', monospace; font-size: 10px; text-transform: uppercase;
@@ -258,7 +263,7 @@
       <p>Who lets you build an earthbag dome — and who doesn't.</p>
     </div>
     <div class="dots"></div>
-    <div class="back"><a href="../">← back to the Super Adobe Generator</a></div>
+    <div class="back"><a href="../">← Superadobe Generator home</a> · <a href="../generator/">open the generator</a></div>
   </div>
   <div class="h-right">
     <h1 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Superadobe versus the law</h1>
@@ -426,7 +431,8 @@
       <div class="verdict-name">${w.title}</div>
       <div class="stats">${w.stats.map(s => `<div class="stat"><big>${s.big}</big><small>${s.small}</small></div>`).join("")}</div>
       <ol class="points">${w.points.map(p => `<li>${p}</li>`).join("")}</ol>
-      <div class="hint">↑ click any coloured country for its rules</div>`;
+      <div class="hint">↑ click any coloured country for its rules</div>
+      <a class="gen-cta" href="../generator/">Design your dome in the generator →</a>`;
     renderProjects(null);
   }
   function renderCountry(c) {
@@ -449,7 +455,8 @@
       </dl>
       ${c.note ? `<div class="note"><span>${c.note}</span></div>` : ""}
       ${lawsHtml(c.iso)}
-      <div class="src">Source: reports/Superadobe building rules ${c.report}.md</div>`;
+      <div class="src">Source: reports/Superadobe building rules ${c.report}.md</div>
+      <a class="gen-cta" href="../generator/">Design your dome in the generator →</a>`;
     document.getElementById("x-btn").onclick = () => select(null);
     renderProjects(c);
   }
