@@ -57,6 +57,9 @@ const Calculator = (() => {
     // form (woven heads), not just the flat ring minus the openings.
     const lens = params.courseLenM || null;
     const lenAt = (i, r) => (lens && lens[i] != null) ? lens[i] : 2 * Math.PI * r * fracAt(i);
+    // wire on top of course i (stops across an exposed top under an opening)
+    const wl = params.courseWireM || null;
+    const wireAt = (i, circ) => (wl && wl[i] != null) ? wl[i] : circ;
 
     if (type === 'dome') {
       profile.forEach(({ y, r }, i) => {
@@ -69,7 +72,7 @@ const Calculator = (() => {
         totalBagLengthM += circ + 1.25;
         // §3.6.6: a DOUBLE line of barbed wire on every course except the top
         // one (nothing rests on it), each strand overcut like the sack.
-        if (i < profile.length - 1) totalWireM += 2 * (circ + 1.25);
+        if (i < profile.length - 1) totalWireM += 2 * (wireAt(i, circ) + 1.25);
         // Fill: cross-section of bag ≈ ellipse bw × ch
         totalFillM3 += bagSectionArea * circ;
         // Outer surface area (frustum strip between courses)
@@ -91,7 +94,7 @@ const Calculator = (() => {
         const circ = lenAt(i, r);
         totalBagCount += 1;                       // one continuous sack per ring
         totalBagLengthM += circ + 1.25;
-        if (i < profile.length - 1) totalWireM += 2 * (circ + 1.25);  // §3.6.6 double line
+        if (i < profile.length - 1) totalWireM += 2 * (wireAt(i, circ) + 1.25);  // §3.6.6 double line
         totalFillM3 += bagSectionArea * circ;
       });
       surfaceAreaOuterM2 = 2 * Math.PI * (innerR + bw) * (profile.length * ch);

@@ -472,7 +472,7 @@
     // wall (§3.6.8) AND at door/window openings (paper eq. 10' subtracts the
     // opening arcs from every ring length), so quantities shrink accordingly.
     const others = structures.filter(o => o.id !== s.id);
-    let courseSolidFrac = null, courseLenM = null, openingFrames = [], topClosure = null;
+    let courseSolidFrac = null, courseLenM = null, courseWireM = null, openingFrames = [], topClosure = null;
     if (s.type === 'dome' || s.type === 'cylinder') {
       const prof = s.profile || [];
       const H = prof.length ? prof[prof.length - 1].y : 0;
@@ -481,12 +481,16 @@
       const Rfn = prof.length ? SuperAdobe.wallMidRadius(prof, (s.bagWidthCm || 50) / 100) : null;
       const isDome = s.type === 'dome';
       courseLenM = [];
+      courseWireM = [];
       courseSolidFrac = prof.map((c, i) => {
         const ig = SuperAdobe.intersectionGaps(s, others, c.y, c.r);
-        if (ig === null) { courseLenM.push(0); return 0; }
+        if (ig === null) { courseLenM.push(0); courseWireM.push(0); return 0; }
         const og = SuperAdobe.openingGaps(c.y, c.r, openings, i, chM);
         // True coil length: arch coils climb over their forms (woven heads).
         courseLenM.push(SuperAdobe.courseLength(c, openings, og.concat(ig), chM, Rfn));
+        // wire on top of this course: not across an exposed top under an opening
+        const ex = SuperAdobe.exposedTopGaps(c, prof[i + 1], i, openings, chM);
+        courseWireM.push(ex.length ? SuperAdobe.courseLength(c, openings, og.concat(ig, ex), chM, Rfn) : courseLenM[i]);
         return SuperAdobe.solidFraction(og.concat(ig));
       });
       // One pre-made frame (form/buck) per built opening, timber by perimeter.
@@ -497,7 +501,7 @@
       if (top) top.parts.forEach(p => p.geom.dispose && p.geom.dispose());
     }
     return Object.assign({}, s, shared, { innerR: s.diameter / 2, courseSolidFrac,
-      courseLenM, openingFrames, topClosure });
+      courseLenM, courseWireM, openingFrames, topClosure });
   }
 
   // ── Opening warnings (§3.6.9 quadrant rule) + Table 3-1 bag hint ─────────

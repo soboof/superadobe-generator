@@ -156,6 +156,7 @@ const LayerPlan = (() => {
         [[1, axis], [-1, axis + Math.PI]].forEach(([sign, az]) => {
           const st = sideState(y, r, i, az);
           if (st.cut) return;                           // no joint where the course stops
+          if (sideState(nextC.y, nextC.r, i + 1, az).cut) return;   // exposed top under an opening
           const dyL = st.y != null ? st.y - y : 0, drL = st.r != null ? st.r - r : 0;
           [nextC.r - spread, nextC.r + spread].forEach(rw => {
             ctx.beginPath();

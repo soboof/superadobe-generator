@@ -76,7 +76,7 @@ reads "conventional" whenever the slider is on it.
 layer curve is each circle's arc that lies **outside every other dome** (union boundary) and
 outside any opening (`sliceSpans`). Both stages consume it:
 
-- **Stage 1 shell** lofts the slice-curves over fine height steps into one welded surface (`buildShellGeometry`).
+- **Stage 1 — the ideal outer layer** (`buildIdealOuter`): the finished, plastered outer surface of the complex — the slice-curves lofted into one welded surface pushed out to the outer bag face + 3 cm, each row ending **exactly on the opening outlines** so arches, pointed heads and round windows are cut on their true curves (no grid stair-steps), with the reveals returned to the frames, smooth eyebrow hoods and the plastered doorway extension (`buildShellGeometry`).
 - **Stage 2 courses** sweep a **stadium (capsule) bag section** — flat top/bottom, rounded inner/outer faces — along the same curves at course-height spacing (`buildCourseGeometries` → `sweepSection`).
 
 ---

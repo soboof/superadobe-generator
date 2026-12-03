@@ -211,13 +211,16 @@
     group.add(found);
 
     if ((s.type === 'dome' || s.type === 'cylinder') && renderLevel === 1) {
-      // ── Stage 1: smooth unified shell (revolve + boolean trim) ──────────
-      const shellGeom = SuperAdobe.buildShellGeometry(s, others);
-      if (shellGeom) {
-        const m = new THREE.Mesh(shellGeom, shellMat);
+      // ── Stage 1: the IDEAL OUTER LAYER — the finished (plastered) outer
+      // surface of the whole complex: revolve + boolean trim, pushed out to the
+      // outer bag face + 3 cm, with the openings cut on their true curves, the
+      // reveals returned to the frames, the eyebrows and the doorway extension.
+      const ideal = SuperAdobe.buildIdealOuter(s, others, 3);
+      ideal.forEach(g => {
+        const m = new THREE.Mesh(g, shellMat);
         m.castShadow = true; m.receiveShadow = true;
         bagGroup.add(m);
-      }
+      });
       // Open top: the oculus compression ring + skylight read in Layout too
       // (the closed top already has its cap in the shell).
       if (s.type === 'dome' && !s.closedTop) {
@@ -318,7 +321,9 @@
             });
             if (!bridges.length) bridges = null;
           }
-          SuperAdobe.buildWireGeometries(jointY, next.r, gaps, (ch / 100) * 0.35, bridges, spreadM, lifts, Rfn, c.y)
+          // no wire across the exposed top of a course under an opening
+          const wireGaps = gaps.concat(SuperAdobe.exposedTopGaps(c, next, i, openings, ch / 100));
+          SuperAdobe.buildWireGeometries(jointY, next.r, wireGaps, (ch / 100) * 0.35, bridges, spreadM, lifts, Rfn, c.y)
             .forEach(wg => wireGroup.add(new THREE.LineSegments(wg, wireMat)));
         }
       });

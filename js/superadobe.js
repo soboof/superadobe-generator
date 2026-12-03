@@ -781,6 +781,26 @@ const SuperAdobe = (() => {
     return pts;
   }
 
+  // Wire gaps for the joint ON TOP of course i: the double wire belongs only
+  // where the next course rests on it. Where an opening starts right above
+  // (window sill, door threshold, bottom of a round window) the top of course
+  // i is EXPOSED in the opening, so the wire stops there. Returns extra
+  // angular gaps (course i's own gaps are added by the caller).
+  function exposedTopGaps(c, next, i, openings, chM) {
+    if (!next || !openings || !openings.length) return [];
+    const out = [];
+    for (const o of openings) {
+      // only a true sill / threshold: round windows sit on their ring coils,
+      // and an arch coil carries the spandrel courses above it
+      if (o.shape === 'circle') continue;
+      const sl = o.springline != null ? o.springline : o.top;
+      if (next.y > sl) continue;
+      if (openingGaps(c.y, c.r, [o], i, chM).length) continue;   // course i is cut there already
+      openingGaps(next.y, next.r, [o], i + 1, chM).forEach(g => out.push(g));
+    }
+    return out;
+  }
+
   // ─── Dome intersection gaps (§3.6.8 apses) ───────────────────────────────
   // Sacks STOP at the points of intersection of two domes. For a course of
   // structure `me` at height y and mid radius rMid, returns the angular gap(s)
@@ -934,11 +954,10 @@ const SuperAdobe = (() => {
   }
 
   // How far the outer skin must stand out at (angle a, height y) to cover the
-  // eyebrow coils. Measured on the coils themselves: for every arch coil (the
-  // same lift paths the bags are swept on) find the nearest point of its
-  // centreline in the wall's elevation; within a bag height of it the skin
-  // takes that coil's lean. Round-window rings likewise. Rc = wall centreline
-  // radius at y. `cache` holds the coil lifts per opening.
+  // eyebrow coils: a smooth envelope over the coil band (d = distance from the
+  // frame outline), lowest coil leaning most, slightly generous so it always
+  // covers the coils (lean (K−j)/K, steeper vertical ramp). Rc = wall
+  // centreline radius at y. `cache` is unused (kept for call compatibility).
   function eyebrowOut(openings, a, y, Rc, chM, cache) {
     let best = 0;
     for (const o of openings) {
@@ -947,36 +966,22 @@ const SuperAdobe = (() => {
       const s = Math.atan2(Math.sin(a - o.angle), Math.cos(a - o.angle)) * Rc;
       const reach = (o.shape === 'circle' ? o.radius : o.width / 2 + (o.arcHeight || 0)) + (K + 1) * chM;
       if (Math.abs(s) > reach) continue;
-      const near = dist => dist <= 0.6 * chM ? 1 : Math.max(0, 1 - (dist - 0.6 * chM) / (0.6 * chM));
+      const band = K * chM;
+      // smooth envelope: linear lean across the coil band (lowest coil most),
+      // fading one course past the outer coil — gives a clean curved lip
+      const envLean = d => d < 0 ? 0 : smooth01((band + 1.4 * chM - d) / band);
       if (o.shape === 'circle') {
         const rr = Math.hypot(s, y - o.cy);
         if (y <= o.cy - chM) continue;
         const sinT = Math.max(0, (y - o.cy) / Math.max(1e-6, rr));
-        for (let k = 0; k < K; k++) {
-          const w = near(Math.abs(rr - (o.radius + (k + 0.5) * chM)));
-          if (w > 0) best = Math.max(best, o.proud * ((K - k) / K) * smooth01(sinT) * w);
-        }
+        best = Math.max(best, o.proud * envLean(rr - o.radius) * smooth01(2 * sinT));
         continue;
       }
-      const key = o.angle.toFixed(5);
-      if (!cache[key]) {
-        const sl = o.springline != null ? o.springline : o.top;
-        cache[key] = [];
-        for (let j = 0; j < K; j++) {
-          const L = courseLifts(sl + (j + 0.5) * chM, [o], chM)[0];
-          if (L && L.out) cache[key].push(L);
-        }
-      }
-      for (const L of cache[key]) {
-        // nearest centreline sample within ±1 course of s (steep parts too)
-        let dmin = Infinity, outAt = 0;
-        for (let k = -4; k <= 4; k++) {
-          const ss = s + k * chM / 4;
-          if (Math.abs(ss) > L.sMax) continue;
-          const dd = Math.hypot(ss - s, y - L.f(ss));
-          if (dd < dmin) { dmin = dd; outAt = L.out(ss); }
-        }
-        if (dmin < Infinity) best = Math.max(best, outAt * near(dmin));
+      const sl = o.springline != null ? o.springline : o.top, hw = o.width / 2;
+      if (y > sl) {
+        const d = Math.abs(s) <= hw ? y - headY(o, s) : Math.hypot(Math.abs(s) - hw, y - sl);
+        const vert = smooth01(2.5 * (y - sl) / Math.max(chM, (o.arcHeight || 0) + Math.max(0, d)));
+        best = Math.max(best, o.proud * envLean(d) * vert);
       }
     }
     return best;
@@ -985,14 +990,17 @@ const SuperAdobe = (() => {
   // Plaster skins of a dome/cylinder: the trimmed shell surface pushed out to
   // the outer bag face + plaster (following the eyebrows) and in to the inner
   // face − plaster — so the openings, neighbour seams and top stay open.
-  function buildPlasterSkins(s, others, plasterCm) {
+  function buildPlasterSkins(s, others, plasterCm, opt) {
+    opt = opt || {};
     const sw = s.bagWidthCm / 100, pt = (plasterCm || 3) / 100;
     // Reveals: the plaster returns into each opening, lining the cut bag ends
     // from the inner to the outer skin, up to the frame.
     const prof = s.profile, H = prof[prof.length - 1].y;
     const Rmid = wallMidRadius(prof, sw);
     const lw = 0.07;                                  // lining width in the wall plane
-    const sec = rectSection(sw / 2 + pt, lw / 2);
+    // lining section: from the inner skin to the outer skin, reaching further
+    // out where the eyebrow leans (one continuous lining, no seams)
+    const secLean = lean => [[sw / 2 + pt + lean, -lw / 2], [sw / 2 + pt + lean, lw / 2], [-(sw / 2 + pt), lw / 2], [-(sw / 2 + pt), -lw / 2]];
     const reveals = [];
     const ops = computeOpenings(s, H), cache = {}, chM = (s.courseHeightCm || 12) / 100;
     // eyebrow lean at an elevation point of opening o (0 without eyebrows)
@@ -1007,36 +1015,42 @@ const SuperAdobe = (() => {
           const a = (i / 48) * TWO_PI;
           pts.push(onWall(o, Rmid, rr * Math.cos(a), o.cy + rr * Math.sin(a)));
         }
-        const g = sweepSection3D(pts, sec, false, true);
+        const leans = [];
+        for (let i = 0; i < 48; i++) { const a = (i / 48) * TWO_PI; leans.push(leanAt(o, rr * Math.cos(a), o.cy + rr * Math.sin(a))); }
+        const g = sweepSection3D(pts, i => secLean(leans[i]), false, true);
         if (g) reveals.push(g);
-        if (o.eyebrow) {      // second lining leaning out with the ring coils
-          const p2 = [];
-          for (let i = 0; i < 48; i++) {
-            const a = (i / 48) * TWO_PI, x = rr * Math.cos(a), y = o.cy + rr * Math.sin(a);
-            p2.push(onWall(o, Rmid, x, y, leanAt(o, x, y)));
-          }
-          const g2 = sweepSection3D(p2, sec, false, true);
-          if (g2) reveals.push(g2);
-        }
         continue;
       }
       const poly = offsetPoly(outlinePoly(o, o.bottom), lw / 2);
       if (o.kind !== 'door') poly.push(poly[0]);
       pts = poly.map(([x, y]) => onWall(o, Rmid, x, Math.max(o.bottom, y)));
-      const g = sweepSection3D(pts, sec, true, false);
+      const leans = poly.map(([x, y]) => leanAt(o, x, Math.max(o.bottom, y)));
+      const g = sweepSection3D(pts, i => secLean(leans[i]), true, false);
       if (g) reveals.push(g);
-      if (o.eyebrow) {        // second lining leaning out with the arch coils
-        const p2 = poly.map(([x, y]) => { const yy = Math.max(o.bottom, y); return onWall(o, Rmid, x, yy, leanAt(o, x, yy)); });
-        const g2 = sweepSection3D(p2, sec, true, false);
-        if (g2) reveals.push(g2);
-      }
     }
     return {
       // finer grid than the Layout shell so the cut edges hug the openings
-      outer: buildShellGeometry(s, others, { rOff: sw / 2 + pt, hood: true, angN: 360, dy: 0.03 }),
-      inner: buildShellGeometry(s, others, { rOff: -(sw / 2 + pt), noCap: true, angN: 360, dy: 0.03 }),
+      outer: opt.revealsOnly ? null : buildShellGeometry(s, others, { rOff: sw / 2 + pt, hood: true, angN: 360, dy: 0.03 }),
+      inner: opt.revealsOnly ? null : buildShellGeometry(s, others, { rOff: -(sw / 2 + pt), noCap: true, angN: 360, dy: 0.03 }),
       reveals,
     };
+  }
+
+  // The IDEAL OUTER LAYER of a structure (Layout stage): the outer plaster
+  // skin with its reveals, plus the plastered doorway extension.
+  function buildIdealOuter(s, others, plasterCm) {
+    const sw = s.bagWidthCm / 100, pt = (plasterCm || 3) / 100;
+    const out = [];
+    const skin = buildShellGeometry(s, others, { rOff: sw / 2 + pt, hood: true, angN: 256, dy: 0.03 });
+    if (skin) out.push(skin);
+    const prof = s.profile || [];
+    if (!prof.length) return out;
+    buildPlasterSkins(s, others, plasterCm, { revealsOnly: true }).reveals.forEach(r => out.push(r));
+    if (s.type === 'dome' && entranceType(s) !== 'none') {
+      computeOpenings(s, prof[prof.length - 1].y).filter(o => o.kind === 'door')
+        .forEach(d => buildEntrancePlaster(entranceOptsFor(s, d), plasterCm).forEach(g => out.push(g)));
+    }
+    return out;
   }
 
   // Plaster over a doorway extension: each wall / roof course and vault bag
@@ -1091,52 +1105,98 @@ const SuperAdobe = (() => {
 
     const angN = opts.angN || 128;            // angular resolution
     const dy = opts.dy || 0.05;               // vertical sampling (m)
-    const hN = Math.max(4, Math.ceil(H / dy));
     const weld = TWO_PI / angN;               // one facet of overlap at seams
 
-    // Per height level: surface radius + kept angular spans. The structure
-    // surface runs through the bag CENTRELINE (inner + sw/2), so the centre of
-    // each bag course curve lies on the surface (not its outer face).
+    // Height levels: a uniform grid plus rows exactly at every opening's sill,
+    // springing and crown, so horizontal edges land where they belong.
+    const ySet = [];
+    const nU = Math.max(4, Math.ceil(H / dy));
+    for (let i = 0; i <= nU; i++) ySet.push((i / nU) * H);
+    for (const o of openings) {
+      const marks = o.shape === 'circle' ? [o.cy - o.radius, o.cy + o.radius]
+        : [o.bottom, o.springline != null ? o.springline : o.top, o.top];
+      for (const m of marks) for (const e of [-5e-3, 5e-3]) if (m + e > 0 && m + e < H) ySet.push(m + e);
+    }
+    ySet.sort((p, q) => p - q);
+
+    // Per level: surface radius + kept angular spans (exact, from the plane
+    // slice). The surface runs through the bag CENTRELINE (inner + sw/2) plus
+    // `rOff` (plaster skins).
     const levels = [];
-    for (let i = 0; i <= hN; i++) {
-      const y = (i / hN) * H;
+    for (const y of ySet) {
+      if (levels.length && Math.abs(levels[levels.length - 1].y - y) < 1e-6) continue;
       const Rc = outerRadiusAt(prof, sw / 2, y);
-      if (Rc == null || Rc + rOff <= 0.02) { levels.push(null); continue; }
+      if (Rc == null || Rc + rOff <= 0.02) continue;
       const R = Rc + rOff;
-      levels.push({ y, R, Rc, spans: sliceSpans(s, others, y, R, openings, weld) });
+      const spans = sliceSpans(s, others, y, R, openings, weld).filter(([p, q]) => q - p > 1e-5);
+      levels.push({ y, R, Rc, spans });
     }
+    const hN = levels.length - 1;
 
-    const inSpans = (spans, a) => {
-      for (const [s0, s1] of spans) {
-        if (a >= s0 - 1e-9 && a <= s1 + 1e-9) return true;
-        if (a + TWO_PI >= s0 - 1e-9 && a + TWO_PI <= s1 + 1e-9) return true;   // span wrapping 0°
-      }
-      return false;
-    };
-
-    // Indexed vertex grid (height × angle); -1 where trimmed away
+    // Strips between consecutive levels. Each kept span is sampled from its
+    // EXACT end angles, so the trimmed edges (door/window outlines, seams)
+    // follow the true curves instead of stair-stepping on a grid. Where the
+    // span topology changes (a sill, a crown) the pair is clipped to its
+    // overlap.
     const positions = [];
-    const idx = [];
-    let v = 0;
-    for (let i = 0; i <= hN; i++) {
-      idx[i] = [];
-      const lv = levels[i];
-      for (let j = 0; j <= angN; j++) {
-        const a = (j / angN) * TWO_PI;
-        if (lv && inSpans(lv.spans, a % TWO_PI)) {
-          const r = lv.R + (hoodAt ? hoodAt(a, lv.y, lv.Rc) : 0);
-          positions.push(Math.cos(a) * r, lv.y, Math.sin(a) * r);
-          idx[i][j] = v++;
-        } else idx[i][j] = -1;
-      }
-    }
-
     const indices = [];
+    let v = 0;
+    // One vertex per (level, angle): strips above and below a row share it,
+    // so normals are smooth across rows and there are no hairline cracks.
+    const vcache = new Map();
+    const vert = (lv, a) => {
+      const an = ((a % TWO_PI) + TWO_PI) % TWO_PI;
+      const key = lv.y.toFixed(6) + '|' + an.toFixed(7);
+      const hit = vcache.get(key);
+      if (hit !== undefined) return hit;
+      const r = lv.R + (hoodAt ? hoodAt(an, lv.y, lv.Rc) : 0);
+      positions.push(Math.cos(an) * r, lv.y, Math.sin(an) * r);
+      vcache.set(key, v);
+      return v++;
+    };
+    // overlaps of spans p (level i) and q (level i+1) under every 2π shift —
+    // a span wrapping past 0° can meet a full ring above it twice
+    const overlaps = (p, q) => {
+      const out = [];
+      for (const sh of [0, TWO_PI, -TWO_PI]) {
+        const lo = Math.max(p[0], q[0] + sh), hi = Math.min(p[1], q[1] + sh);
+        if (hi > lo + 1e-6) out.push({ lo, hi, sh });
+      }
+      return out;
+    };
     for (let i = 0; i < hN; i++) {
-      for (let j = 0; j < angN; j++) {
-        const a = idx[i][j], b = idx[i][j + 1];
-        const c = idx[i + 1][j], d = idx[i + 1][j + 1];
-        if (a >= 0 && b >= 0 && c >= 0 && d >= 0) indices.push(a, c, b, b, c, d);
+      const A = levels[i], B = levels[i + 1];
+      const pairs = [];
+      for (const p of A.spans) for (const q of B.spans) {
+        for (const ov of overlaps(p, q)) pairs.push({ p, q, ov });
+      }
+      for (const { p, q, ov } of pairs) {
+        const oneToOne = pairs.filter(x => x.p === p).length === 1 && pairs.filter(x => x.q === q).length === 1;
+        const a0 = oneToOne ? p[0] : ov.lo, a1 = oneToOne ? p[1] : ov.hi;
+        const b0 = oneToOne ? q[0] + ov.sh : ov.lo, b1 = oneToOne ? q[1] + ov.sh : ov.hi;
+        // Both rows are sampled at their exact ends plus the SHARED angular
+        // grid in between, so a row seen from the strip below and from the strip
+        // above has the same vertices (no T-junction cracks). The two rows are
+        // then zipped together by angle.
+        const grid = (lo, hi) => {
+          const out = [lo], st = TWO_PI / angN;
+          for (let g = Math.floor(lo / st) + 1; g * st < hi - 1e-6; g++) if (g * st > lo + 1e-6) out.push(g * st);
+          out.push(hi);
+          return out;
+        };
+        const ua = grid(a0, a1), ub = grid(b0, b1);
+        const ia = ua.map(a => vert(A, a)), ib = ub.map(a => vert(B, a));
+        // normalised progress along each row (so differing ends still zip evenly)
+        const pa = ua.map(a => (a - a0) / Math.max(1e-9, a1 - a0));
+        const pb = ub.map(a => (a - b0) / Math.max(1e-9, b1 - b0));
+        let x = 0, y = 0;
+        while (x < ua.length - 1 || y < ub.length - 1) {
+          if (y >= ub.length - 1 || (x < ua.length - 1 && pa[x + 1] <= pb[y + 1])) {
+            indices.push(ia[x], ib[y], ia[x + 1]); x++;
+          } else {
+            indices.push(ia[x], ib[y], ib[y + 1]); y++;
+          }
+        }
       }
     }
 
@@ -1725,10 +1785,13 @@ const SuperAdobe = (() => {
   // over the opening while its flat faces stay radial). `capEnds` closes the
   // two ends; `closed` instead joins the last ring back to the first (a loop,
   // e.g. a round window frame). Returns a BufferGeometry or null.
+  // `section` may also be a function i → section (same point count), for a
+  // profile that changes along the path.
   function sweepSection3D(pts, section, capEnds, closed, fixedU) {
     const n = pts.length;
     if (n < 2) return null;
-    const M = section.length;
+    const secAt = typeof section === 'function' ? section : null;
+    const M = (secAt ? secAt(0) : section).length;
     const rings = [];
     for (let i = 0; i < n; i++) {
       const p = pts[i];
@@ -1748,8 +1811,9 @@ const SuperAdobe = (() => {
       U.normalize();
       const W = new THREE.Vector3().crossVectors(T, U).normalize();
       const ring = [];
+      const sec = secAt ? secAt(i) : section;
       for (let k = 0; k < M; k++) {
-        const u = section[k][0], v = section[k][1];
+        const u = sec[k][0], v = sec[k][1];
         ring.push([p.x + U.x * u + W.x * v, p.y + U.y * u + W.y * v, p.z + U.z * u + W.z * v]);
       }
       rings.push(ring);
@@ -2012,6 +2076,7 @@ const SuperAdobe = (() => {
     buildShellGeometry,
     buildCourseGeometries,
     buildWireGeometries,
+    exposedTopGaps,
     barbedStrand,
     buildCorridorGeometries,
     buildCorridorWireGeometries,
@@ -2035,6 +2100,7 @@ const SuperAdobe = (() => {
     clampRise,
     HEAD_SHAPES,
     buildPlasterSkins,
+    buildIdealOuter,
     buildEntrancePlaster,
     buildTerrainGeometry,
     buildFoundationGeometry,
