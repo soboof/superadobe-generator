@@ -211,25 +211,15 @@
     group.add(found);
 
     if ((s.type === 'dome' || s.type === 'cylinder') && renderLevel === 1) {
-      // ── Stage 1: the IDEAL OUTER LAYER — the finished (plastered) outer
-      // surface of the whole complex: revolve + boolean trim, pushed out to the
-      // outer bag face + 3 cm, with the openings cut on their true curves, the
-      // reveals returned to the frames, the eyebrows and the doorway extension.
-      const ideal = SuperAdobe.buildIdealOuter(s, others, 3);
+      // ── Stage 1: the massing model — single surfaces like NURBS: the dome
+      // surface and the doorway extension surface meeting on their exact
+      // intersection curve, openings cut on their true curves.
+      const ideal = SuperAdobe.buildIdealOuter(s, others);
       ideal.forEach(g => {
         const m = new THREE.Mesh(g, shellMat);
         m.castShadow = true; m.receiveShadow = true;
         bagGroup.add(m);
       });
-      // Open top: the oculus compression ring + skylight read in Layout too
-      // (the closed top already has its cap in the shell).
-      if (s.type === 'dome' && !s.closedTop) {
-        SuperAdobe.topClosure(s.profile, bw, ch, false).parts.forEach(p => {
-          const m = new THREE.Mesh(p.geom, closureMat(p.kind));
-          m.castShadow = p.kind !== 'glass';
-          bagGroup.add(m);
-        });
-      }
     } else if ((s.type === 'dome' || s.type === 'cylinder') && renderLevel === 3) {
       // ── Stage 3: simulation heat-map painted on the unified shell ─────────
       const shellGeom = SuperAdobe.buildShellGeometry(s, others);
