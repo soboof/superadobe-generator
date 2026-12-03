@@ -1,0 +1,25 @@
+{
+  "RW": [
+    {"name": "Masoro Village Project (Fund-A-House prototype)", "place": "Masoro, ~20 km north of Kigali, Rwanda", "year": "2013", "type": "Earthbag single-family house (3 bedrooms)", "builder": "GA Collaborative with women's association Dushygikirane and KIST students", "permit": "Not documented", "source_url": "https://www.archdaily.com/430409/masoro-village-project-ga-collaborative", "image_url": "https://images.adsttc.com/media/images/5238/bff8/e8e4/4eef/7900/01e8/large_jpg/IMG_2365.jpg?1379450840", "image_credit": "GA Collaborative / ArchDaily", "image_license": "unknown — link only"},
+    {"name": "Affordable Human Needs earthbag houses", "place": "Gatwe village, Shyorongi sector, Rulindo district, Rwanda", "year": "2020", "type": "Low-cost earthbag houses", "builder": "Affordable Human Needs (AHN)", "permit": "Not documented (official launch attended by government officials)", "source_url": "https://www.newtimes.co.rw/article/173455/News/new-international-construction-technology-enters-rwandan/amp", "image_url": "", "image_credit": "", "image_license": "unknown — link only"},
+    {"name": "Superadobe houses for community tourism (crowdfunding)", "place": "Rwanda", "year": "2021 (campaign; outcome unknown)", "type": "Superadobe ecodomes", "builder": "Swiss crowdfunding campaign on wemakeit", "permit": "Not documented", "source_url": "https://wemakeit.com/projects/superadobe-houses-in-rwanda?locale=en", "image_url": "", "image_credit": "", "image_license": "unknown — link only"}
+  ],
+  "CD": [],
+  "CM": [],
+  "ZM": [],
+  "MZ": [
+    {"name": "Nhangau earthbag prototype house", "place": "Nhangau, Sofala province, Mozambique", "year": "c. 2017 (study published 2017)", "type": "Earthbag (sacos de terra) load-bearing prototype dwelling", "builder": "Not stated (studied by Michael Mendes and C.C. Santos, IPCB)", "permit": "Not documented", "source_url": "https://agris.fao.org/search/en/records/67497f9c7625988a37229e4f", "image_url": "", "image_credit": "", "image_license": "unknown — link only"}
+  ],
+  "AO": [],
+  "NA": [
+    {"name": "Namibia sandbag igloos (proposal)", "place": "Namib desert, Namibia", "year": "2012 (proposal; not confirmed built)", "type": "Earthbag / superadobe dome homes", "builder": "Nicola Du Pisanie (Stonewood Design) and Ross McDonald (Alison Brooks Architects)", "permit": "Not documented", "source_url": "https://naturalbuildingblog.com/architects-seek-funding-for-namibia-sandbag-igloos/", "image_url": "https://naturalbuildingblog.com/wp-content/uploads/Namibia-sandbag-igloos.jpg", "image_credit": "Natural Building Blog / project architects", "image_license": "unknown — link only"}
+  ],
+  "BW": [],
+  "MG": [
+    {"name": "Genius Ecodomus ecodomes", "place": "Madagascar (town not stated)", "year": "2014 (plasters 2015–2017)", "type": "Two superadobe domes (16.5 ft and 14 ft) for yoga, artists, travellers", "builder": "Architect Rebecca Pelayo / Genius Ecodomus Association with 10 volunteers", "permit": "Not documented", "source_url": "https://calearth.org/blogs/latest-news/domes-in-madagascar", "image_url": "https://calearth.org/cdn/shop/articles/Featured_Image_2766565f-74da-40fb-861d-9e2afff99b7c.png?v=1679673367&width=1500", "image_credit": "CalEarth / Rebecca Pelayo", "image_license": "unknown — link only"}
+  ],
+  "SD": [
+    {"name": "Homes for Sudan superadobe training (Darfur workshop)", "place": "Darfur, Sudan", "year": "2009", "type": "Superadobe training workshop for IDPs / NGO engineers", "builder": "Homes for Sudan (HS4S) with architect Hooman (Khalili-trained) and University of Khartoum", "permit": "Not documented", "source_url": "https://homesforsudan.blogspot.com/2018/04/new-projects-and-workshops-2018.html", "image_url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjDsA58ATg1QkJNKffe7OIC1OJdG7eiJbinMfwN1GffCoQ4j_fLtfLmTJOR0DL9kByVbg0Pxp74P478wUurHtsWDFksTB3Z3TGvfC5RiT-ezTnDXJ4ubfwxrYCxqfAbmOAUJu3tCw/s1600/From+Hooman%2527s+website.jpg", "image_credit": "Homes for Sudan blog (from Hooman's website)", "image_license": "unknown — link only"},
+    {"name": "HS4S superadobe women's training centre (planned)", "place": "Refugee/IDP area outside Khartoum, Sudan", "year": "2018 (planned; completion not documented)", "type": "Superadobe community / training building", "builder": "Homes for Sudan with ARC Peace Sudan", "permit": "Not documented", "source_url": "https://homesforsudan.blogspot.com/2018/04/new-projects-and-workshops-2018.html", "image_url": "", "image_credit": "", "image_license": "unknown — link only"}
+  ]
+}

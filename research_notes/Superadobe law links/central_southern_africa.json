@@ -1,0 +1,60 @@
+{
+  "RW": [
+    {"label": "Law N°10/2012 governing urban planning and building in Rwanda (Official Gazette)", "url": "https://policyvault.africa/wp-content/uploads/policy/RWA194.pdf", "type": "law", "official": false},
+    {"label": "Rwanda Building Code 2019 (Ministerial Order N°03/CAB.M/019)", "url": "https://rise.esmap.org/data/files/library/rwanda/Energy%20Efficiency/Rwanda_building%20code_2019.pdf", "type": "code", "official": false},
+    {"label": "RSB DRS 514-1:2022 Compressed earth blocks (draft standard)", "url": "https://www.rsb.gov.rw/fileadmin/user_upload/files/pictures/DRS_514-1_2022.pdf", "type": "code", "official": true},
+    {"label": "RSB DRS 513:2022 Compressed stabilised earth blocks (draft)", "url": "https://www.rsb.gov.rw/fileadmin/user_upload/DRS_513_2022.pdf", "type": "code", "official": true},
+    {"label": "BPMIS building permit checklist (Kubaka)", "url": "https://bpmis.gov.rw/asset_uplds/files/docs/Construction%20permit%20Detailed%20Checklist%20updated.pdf", "type": "portal", "official": true}
+  ],
+  "CD": [
+    {"label": "Loi n°25/045 du 1er juillet 2025 relative à l'aménagement du territoire (InforMEA)", "url": "https://www.informea.org/en/content/legislation/loi-ndeg25045-du-1er-juillet-2025-relative-lamenagement-du-territoire", "type": "law", "official": false},
+    {"label": "Arrêté CAB/MIN/ATUHITPR/007/2013 du 26 juin 2013 - permis de construire (LEAP)", "url": "https://leap.unep.org/en/countries/cd/national-legislation/arrete-ministeriel-ndeg-cabmin-atuhitpr0072013-du-26-juin-2013", "type": "law", "official": false},
+    {"label": "Arrêté n°058/CAB/MIN/ETAT/MIN-UH/2022 du 13 juin 2022 (LEAP)", "url": "https://leap.unep.org/en/countries/cd/national-legislation/arrete-ministeriel-ndeg058cabminetatmin-uh2022-du-13-juin-2022", "type": "law", "official": false},
+    {"label": "UN-Habitat: Sustainable housing reconstruction in eastern DRC", "url": "https://unhabitat.org/knowledge/publications/sustainable-housing-reconstruction-in-the-eastern-democratic-republic-of-congo", "type": "guide", "official": true}
+  ],
+  "CM": [
+    {"label": "Loi n°2004/003 du 21 avril 2004 régissant l'urbanisme (LEAP)", "url": "https://leap.unep.org/en/countries/cm/national-legislation/loi-ndeg-2004003-regissant-lurbanisme-au-cameroun", "type": "law", "official": false},
+    {"label": "Décret n°2008/0739/PM fixant les règles d'utilisation du sol et de la construction (LEAP)", "url": "https://leap.unep.org/en/countries/cm/national-legislation/decret-ndeg-20080739pm-du-23-avril-2008-fixant-les-regles", "type": "law", "official": false},
+    {"label": "Permis de construire - procédure Yaoundé (eRegulations)", "url": "https://yaounde.eregulations.org/procedure/172/132?l=fr", "type": "portal", "official": true},
+    {"label": "MIPROMALO - Mission de Promotion des Matériaux Locaux", "url": "https://www.osidimbea.cm/entreprises/a-capitaux-publics/mipromalo/", "type": "guide", "official": false}
+  ],
+  "ZM": [
+    {"label": "Urban and Regional Planning Act No. 3 of 2015 (ZambiaLII)", "url": "https://zambialii.org/akn/zm/act/2015/3/eng@2015-08-14", "type": "law", "official": false},
+    {"label": "Exempted Development Classes Regulations 2023, SI 21/2023 (ZambiaLII)", "url": "https://zambialii.org/akn/zm/act/si/2023/21/eng@2023-07-21", "type": "law", "official": false},
+    {"label": "Materials and housing in Zambia (regulations focus on conventional materials)", "url": "https://regions.regionalstudies.org/ezine/article/issue-15-materials-housing-zambia/", "type": "guide", "official": false}
+  ],
+  "MZ": [
+    {"label": "Decreto n.º 2/2004 - Regulamento de Licenciamento de Obras Particulares (LexLink record)", "url": "https://www.lexlink.eu/conteudo/mocambique/ia-serie/121469/decreto-no-22004/20525/por-tipo-de-documentolegal", "type": "law", "official": false},
+    {"label": "O Quadro Legal para a Construção em Moçambique (ACIS)", "url": "https://www.acismoz.com/wp-content/uploads/2017/06/Construcao-Edicao-I.pdf", "type": "guide", "official": false},
+    {"label": "Alvenaria de sacos de terra: análise do ciclo de vida (Nhangau prototype)", "url": "https://agris.fao.org/search/en/records/67497f9c7625988a37229e4f", "type": "guide", "official": false}
+  ],
+  "AO": [
+    {"label": "Decreto n.º 80/06 - Regulamento de Licenciamento das Operações de Loteamento, Obras de Urbanização e Obras de Construção (Angolex)", "url": "https://angolex.com/paginas/decreto-presidencial/regulamento-licenciamento-operacoes-loteamento-obras-urbanizacao-construcao-80a-06a.html", "type": "law", "official": false},
+    {"label": "Decreto n.º 80/06 (lex.ao)", "url": "https://lex.ao/docs/conselho-de-ministros/2006/decreto-n-o-80-06-de-30-de-outubro/", "type": "law", "official": false},
+    {"label": "Regulamento Geral das Edificações Urbanas (Angolex)", "url": "https://angolex.com/paginas/decreto-executivo/regulamento-geral-das-edificacoes-urbanas.html", "type": "code", "official": false}
+  ],
+  "NA": [
+    {"label": "Urban and Regional Planning Act 5 of 2018 (LAC annotated)", "url": "https://www.lac.org.na/laws/annoSTAT/Urban%20and%20Regional%20Planning%20Act%205%20of%202018.pdf", "type": "law", "official": false},
+    {"label": "Windhoek building regulations amendment, Government Gazette 4779 (2011)", "url": "https://archive.gazettes.africa/archive/na/2011/na-government-gazette-dated-2011-08-19-no-4779.pdf", "type": "law", "official": false},
+    {"label": "The Namibian (2025): local authorities and alternative building materials", "url": "https://www.namibian.com.na/namibias-local-authorities-embrace-alternative-building-materials/", "type": "guide", "official": false},
+    {"label": "Otjiwarongo Municipality - Clay House Project", "url": "https://otjimun.org.na/overview/projects/", "type": "portal", "official": true}
+  ],
+  "BW": [
+    {"label": "Building Control Act Cap. 65:02 (Botswana Laws)", "url": "https://botswanalaws.com/consolidated-statutes/principle-legislation/building-control", "type": "law", "official": true},
+    {"label": "Town and Country Planning Act 4 of 2013", "url": "https://testelaws.botswanalaws.com/PDF/StatutesActpdf/2013Actpdf/TOWN%20AND%20COUNTRY%20PLANNING%20ACT,%204%20OF%202013.pdf", "type": "law", "official": true},
+    {"label": "Planning & Building permission application form (gov.bw)", "url": "https://cms2.gov.bw/sites/default/files/2020-03/Planning%20%26%20Building%20permission%20form.pdf", "type": "portal", "official": true},
+    {"label": "Tribal Land Act No. 1 of 2018 (LEAP)", "url": "https://leap.unep.org/en/countries/bw/national-legislation/tribal-land-act-act-no-1-2018", "type": "law", "official": false}
+  ],
+  "MG": [
+    {"label": "Loi n°2015-052 relative à l'urbanisme et à l'habitat (FAOLEX)", "url": "https://faolex.fao.org/docs/pdf/Mad163257.pdf", "type": "law", "official": false},
+    {"label": "Règles bâtiments paracycloniques (CPGU/Primature)", "url": "https://www.primature.gov.mg/cpgu/wp-content/uploads/2018/07/REGLES-Batiments-Para-cycloniques.pdf", "type": "code", "official": true},
+    {"label": "Le permis de construire (L'Express de Madagascar, arts. 179 & 196)", "url": "https://www.lexpress.mg/2025/04/le-permis-de-construire.html", "type": "guide", "official": false},
+    {"label": "Construire en terre à Madagascar (Croix-Rouge luxembourgeoise)", "url": "https://www.croix-rouge.lu/wp-content/uploads/2025/11/Construire-en-terre-a-Madagascar.pdf", "type": "guide", "official": false}
+  ],
+  "SD": [
+    {"label": "Urban Planning and Land Disposal Act 1994 (LEAP)", "url": "https://leap.unep.org/en/countries/sd/national-legislation/urban-planning-and-land-disposal-act-1994", "type": "law", "official": false},
+    {"label": "Urban Planning and Land Disposal Act 1994 - Arabic text (arts. 17-18)", "url": "https://www.mohamah.net/law/?p=44513", "type": "law", "official": false},
+    {"label": "Khartoum: controls for repairing war-damaged buildings (Asharq Al-Awsat)", "url": "https://aawsat.com/node/5172214", "type": "guide", "official": false},
+    {"label": "UN-Habitat: Darfur early recovery - stabilized soil blocks", "url": "https://unhabitat.org/knowledge/publications/darfur-early-recovery-stabilized-soil-blocks-for-sustainable-urban-growth", "type": "guide", "official": true}
+  ]
+}

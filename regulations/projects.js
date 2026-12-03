@@ -1,6 +1,165 @@
 /* Famous superadobe / earthbag projects per country (ISO-2), merged from research_notes/Superadobe famous projects/*.json.
  * Photos are hotlinked from their source pages unless a licence is given — get permission or use CC images before publishing. */
 window.REG_PROJECTS = {
+ "AF": [
+  {
+   "name": "Superadobe (abarkhesht) earthquake shelters",
+   "place": "Villages of Herat province",
+   "year": "2023-2024",
+   "type": "emergency shelters",
+   "builder": "Civil engineer Shekib Shahabi and volunteers (private funds)",
+   "permit": "unknown - none mentioned",
+   "source_url": "https://www.afintl.com/202401068935",
+   "image_url": "",
+   "image_credit": "",
+   "image_license": "unknown — link only"
+  },
+  {
+   "name": "Herat Housing Pilot Project (earthbag homes)",
+   "place": "Kariz-e-Mawry village, Herat",
+   "year": "2024",
+   "type": "permanent houses (3 prototypes, 50 planned)",
+   "builder": "Uplift Afghanistan Fund with Community Driven Development Organization (CDDO)",
+   "permit": "unknown",
+   "source_url": "https://azalea-squid-cmry.squarespace.com/our-projects/herat-housing-pilot-project",
+   "image_url": "https://images.squarespace-cdn.com/content/v1/6143faee18165276a26a945b/e251259b-db5d-4a28-b6b0-8ee161e868e6/IMG_0121.jpg",
+   "image_credit": "Uplift Afghanistan Fund",
+   "image_license": "unknown — link only"
+  }
+ ],
+ "KZ": [],
+ "UZ": [],
+ "KG": [],
+ "TJ": [],
+ "TM": [],
+ "MN": [
+  {
+   "name": "Earthbag double dome at Ananda Marga children's home",
+   "place": "Mongolia (near Ulaanbaatar, exact site not stated)",
+   "year": "unknown",
+   "type": "dome for youth programmes",
+   "builder": "Dada Krpasundarananda (Ananda Marga) with teenagers from the home",
+   "permit": "unknown",
+   "source_url": "https://earthbagbuilding.com/projects/doubledome.htm",
+   "image_url": "",
+   "image_credit": "",
+   "image_license": "unknown — link only"
+  }
+ ],
+ "GE": [],
+ "AM": [],
+ "AZ": [],
+ "RW": [
+  {
+   "name": "Masoro Village Project (Fund-A-House prototype)",
+   "place": "Masoro, ~20 km north of Kigali, Rwanda",
+   "year": "2013",
+   "type": "Earthbag single-family house (3 bedrooms)",
+   "builder": "GA Collaborative with women's association Dushygikirane and KIST students",
+   "permit": "Not documented",
+   "source_url": "https://www.archdaily.com/430409/masoro-village-project-ga-collaborative",
+   "image_url": "https://images.adsttc.com/media/images/5238/bff8/e8e4/4eef/7900/01e8/large_jpg/IMG_2365.jpg?1379450840",
+   "image_credit": "GA Collaborative / ArchDaily",
+   "image_license": "unknown — link only"
+  },
+  {
+   "name": "Affordable Human Needs earthbag houses",
+   "place": "Gatwe village, Shyorongi sector, Rulindo district, Rwanda",
+   "year": "2020",
+   "type": "Low-cost earthbag houses",
+   "builder": "Affordable Human Needs (AHN)",
+   "permit": "Not documented (official launch attended by government officials)",
+   "source_url": "https://www.newtimes.co.rw/article/173455/News/new-international-construction-technology-enters-rwandan/amp",
+   "image_url": "",
+   "image_credit": "",
+   "image_license": "unknown — link only"
+  },
+  {
+   "name": "Superadobe houses for community tourism (crowdfunding)",
+   "place": "Rwanda",
+   "year": "2021 (campaign; outcome unknown)",
+   "type": "Superadobe ecodomes",
+   "builder": "Swiss crowdfunding campaign on wemakeit",
+   "permit": "Not documented",
+   "source_url": "https://wemakeit.com/projects/superadobe-houses-in-rwanda?locale=en",
+   "image_url": "",
+   "image_credit": "",
+   "image_license": "unknown — link only"
+  }
+ ],
+ "CD": [],
+ "CM": [],
+ "ZM": [],
+ "MZ": [
+  {
+   "name": "Nhangau earthbag prototype house",
+   "place": "Nhangau, Sofala province, Mozambique",
+   "year": "c. 2017 (study published 2017)",
+   "type": "Earthbag (sacos de terra) load-bearing prototype dwelling",
+   "builder": "Not stated (studied by Michael Mendes and C.C. Santos, IPCB)",
+   "permit": "Not documented",
+   "source_url": "https://agris.fao.org/search/en/records/67497f9c7625988a37229e4f",
+   "image_url": "",
+   "image_credit": "",
+   "image_license": "unknown — link only"
+  }
+ ],
+ "AO": [],
+ "NA": [
+  {
+   "name": "Namibia sandbag igloos (proposal)",
+   "place": "Namib desert, Namibia",
+   "year": "2012 (proposal; not confirmed built)",
+   "type": "Earthbag / superadobe dome homes",
+   "builder": "Nicola Du Pisanie (Stonewood Design) and Ross McDonald (Alison Brooks Architects)",
+   "permit": "Not documented",
+   "source_url": "https://naturalbuildingblog.com/architects-seek-funding-for-namibia-sandbag-igloos/",
+   "image_url": "https://naturalbuildingblog.com/wp-content/uploads/Namibia-sandbag-igloos.jpg",
+   "image_credit": "Natural Building Blog / project architects",
+   "image_license": "unknown — link only"
+  }
+ ],
+ "BW": [],
+ "MG": [
+  {
+   "name": "Genius Ecodomus ecodomes",
+   "place": "Madagascar (town not stated)",
+   "year": "2014 (plasters 2015–2017)",
+   "type": "Two superadobe domes (16.5 ft and 14 ft) for yoga, artists, travellers",
+   "builder": "Architect Rebecca Pelayo / Genius Ecodomus Association with 10 volunteers",
+   "permit": "Not documented",
+   "source_url": "https://calearth.org/blogs/latest-news/domes-in-madagascar",
+   "image_url": "https://calearth.org/cdn/shop/articles/Featured_Image_2766565f-74da-40fb-861d-9e2afff99b7c.png?v=1679673367&width=1500",
+   "image_credit": "CalEarth / Rebecca Pelayo",
+   "image_license": "unknown — link only"
+  }
+ ],
+ "SD": [
+  {
+   "name": "Homes for Sudan superadobe training (Darfur workshop)",
+   "place": "Darfur, Sudan",
+   "year": "2009",
+   "type": "Superadobe training workshop for IDPs / NGO engineers",
+   "builder": "Homes for Sudan (HS4S) with architect Hooman (Khalili-trained) and University of Khartoum",
+   "permit": "Not documented",
+   "source_url": "https://homesforsudan.blogspot.com/2018/04/new-projects-and-workshops-2018.html",
+   "image_url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjDsA58ATg1QkJNKffe7OIC1OJdG7eiJbinMfwN1GffCoQ4j_fLtfLmTJOR0DL9kByVbg0Pxp74P478wUurHtsWDFksTB3Z3TGvfC5RiT-ezTnDXJ4ubfwxrYCxqfAbmOAUJu3tCw/s1600/From+Hooman%2527s+website.jpg",
+   "image_credit": "Homes for Sudan blog (from Hooman's website)",
+   "image_license": "unknown — link only"
+  },
+  {
+   "name": "HS4S superadobe women's training centre (planned)",
+   "place": "Refugee/IDP area outside Khartoum, Sudan",
+   "year": "2018 (planned; completion not documented)",
+   "type": "Superadobe community / training building",
+   "builder": "Homes for Sudan with ARC Peace Sudan",
+   "permit": "Not documented",
+   "source_url": "https://homesforsudan.blogspot.com/2018/04/new-projects-and-workshops-2018.html",
+   "image_url": "",
+   "image_credit": "",
+   "image_license": "unknown — link only"
+  }
+ ],
  "PL": [
   {
    "name": "Warsaw Dome Project (earthbag demonstration dome)",
@@ -461,6 +620,116 @@ window.REG_PROJECTS = {
    "image_license": "unknown — link only"
   }
  ],
+ "IL": [],
+ "PS": [
+  {
+   "name": "Moon house (superadobe dome home for Ahmad Daoud)",
+   "place": "Jericho, West Bank",
+   "year": "c. 2013",
+   "type": "Private superadobe dome dwelling",
+   "builder": "ShamsArd Design Studio (Danna Masad, Rami Kasbari, Lina Saleh)",
+   "permit": "Not documented",
+   "source_url": "https://www.greenprophet.com/2022/03/super-adobe-jericho",
+   "image_url": "https://www.greenprophet.com/wp-content/uploads/moon-cocoon-super-adobe-jericho-palestine-home.jpg",
+   "image_credit": "ShamsArd Design Studio / Green Prophet",
+   "image_license": "unknown — link only"
+  },
+  {
+   "name": "SuperAdobe housing in Gaza (planned first home)",
+   "place": "Gaza Strip",
+   "year": "c. 2025 (campaign; not confirmed built)",
+   "type": "Planned superadobe home using flour bags, clay and sand",
+   "builder": "Veranda Design with Nushoor Institute and Hidden Humanity",
+   "permit": "Not applicable / unknown (no functioning permit system)",
+   "source_url": "https://donorbox.org/superadobe-housing-in-gaza",
+   "image_url": "",
+   "image_credit": "",
+   "image_license": "unknown — link only"
+  }
+ ],
+ "LB": [
+  {
+   "name": "Dome for a Playground",
+   "place": "Jusoor School, Jeb Jenin, West Bekaa",
+   "year": "2019",
+   "type": "Superadobe play dome built in a two-week workshop",
+   "builder": "Emergency Architecture & Human Rights with Jusoor, Les Architectes Workshop, IWLab",
+   "permit": "Not documented",
+   "source_url": "https://ea-hr.com/dome-for-a-playground/",
+   "image_url": "https://ea-hr.com/wp-content/uploads/2020/08/Bekaa9.jpg",
+   "image_credit": "Emergency Architecture & Human Rights",
+   "image_license": "unknown — link only"
+  }
+ ],
+ "SY": [],
+ "IQ": [
+  {
+   "name": "Habibi Community Centre (superadobe community hall)",
+   "place": "Bersive 2 IDP camp, Zakho, Duhok, Kurdistan Region",
+   "year": "2022",
+   "type": "Superadobe community hall in a 350 m2 health/community complex for Yazidi IDPs",
+   "builder": "Insitu Project with ABCD Collaborative; built by Vide Terra; funded by HIS Foundation and Habibi International",
+   "permit": "Not documented",
+   "source_url": "https://www.azuremagazine.com/article/bersive-2-idp-camp-habibi-community-centre-insitu-project/",
+   "image_url": "https://www.azuremagazine.com/wp-content/uploads/2023/08/Azure-Insitu-Project-Bersive-2-IDP-Camp-Habibi-Community-Centre-07.jpg",
+   "image_credit": "Habibi Community Centre / Azure",
+   "image_license": "unknown — link only"
+  },
+  {
+   "name": "Prototype superadobe dwelling (IDP camp)",
+   "place": "An IDP camp in Kurdistan Region (not named)",
+   "year": "c. 2022-2023",
+   "type": "Prototype superadobe house built with community participation",
+   "builder": "Insitu Project team (per project reports)",
+   "permit": "Not documented",
+   "source_url": "https://urbannext.net/habibi-community-center/",
+   "image_url": "",
+   "image_credit": "",
+   "image_license": "unknown — link only"
+  }
+ ],
+ "KW": [],
+ "QA": [],
+ "BH": [],
+ "OM": [
+  {
+   "name": "Junoot (Gunoot) eco-resort",
+   "place": "Dhofar coast, southern Oman",
+   "year": "2012 (WAF award; build status partly unclear)",
+   "type": "Superadobe resort chalets",
+   "builder": "Cal-Earth (Hooman Fazly) with URC and SSH",
+   "permit": "Not documented",
+   "source_url": "https://calearth.org/blogs/superadobe-worldwide/oman",
+   "image_url": "https://calearth.org/cdn/shop/articles/Oman.png?v=1686070176&width=1500",
+   "image_credit": "CalEarth",
+   "image_license": "unknown — link only"
+  },
+  {
+   "name": "Diyar-e-Rumi eco-resort",
+   "place": "Dhofar, Oman",
+   "year": "c. 2022-2023",
+   "type": "Three-dome off-grid superadobe demonstration unit",
+   "builder": "Alexander O'Brien and Zahid Iqbal (OVAL Engineering), CalEarth apprentices, 10 local workers",
+   "permit": "Not documented",
+   "source_url": "https://www.calearth.org/blog/diyar-e-rumi",
+   "image_url": "https://calearth.org/cdn/shop/articles/Featured_Image_b4e8b902-53c5-4b88-9fff-f32d1fbd8c71.png?v=1678479522",
+   "image_credit": "CalEarth",
+   "image_license": "unknown — link only"
+  },
+  {
+   "name": "Dome café",
+   "place": "Ibra, Ash Sharqiyah North",
+   "year": "c. 2025-2026",
+   "type": "Earth dome café (superadobe method implied, not stated)",
+   "builder": "Earth Artists",
+   "permit": "Not documented",
+   "source_url": "https://www.omanobserver.om/article/1198456/features/travel/in-ibra-an-otherworldly-dome-cafe-finds-its-roots-in-the-soil",
+   "image_url": "",
+   "image_credit": "",
+   "image_license": "unknown — link only"
+  }
+ ],
+ "YE": [],
  "IR": [
   {
    "name": "Majara Residence (اقامتگاه ماجرا) — Presence in Hormuz 2",
@@ -1527,5 +1796,66 @@ window.REG_PROJECTS = {
  "DK": [],
  "SE": [],
  "NO": [],
- "FI": []
+ "FI": [],
+ "ML": [
+  {
+   "name": "Earthbag library dome, Dogon Country",
+   "place": "Dogon Country (village not named), Mali",
+   "year": "c. 2009-2010 (post dated 30 Aug 2010)",
+   "type": "Earthbag catenary dome library with loft, about 5 m (16.5 ft) tall",
+   "builder": "Scott Howard workshop with participants and local villagers",
+   "permit": "Not documented",
+   "source_url": "https://naturalbuildingblog.com/earthen-hand-dome-in-mali/",
+   "image_url": "https://naturalbuildingblog.com/wp-content/uploads/2010/08/stone-covered-earthbag-dome.jpg",
+   "image_credit": "Natural Building Blog / Scott Howard",
+   "image_license": "unknown — link only"
+  }
+ ],
+ "BF": [],
+ "NE": [
+  {
+   "name": "Nomad Foundation earthbag domes for Tuareg students",
+   "place": "Niger (exact location not given)",
+   "year": "c. 2015 (article dated 17 Mar 2015)",
+   "type": "Three 3 m earthbag domes from reclaimed rice/flour bags: two dorms and a teacher's dome",
+   "builder": "Nomad Foundation; trainers James Golub and 'Fox'; 23 nomads trained",
+   "permit": "Not documented",
+   "source_url": "https://naturalbuildingblog.com/nomad-foundation-domes-and-tuareg-tribe-in-niger-africa/",
+   "image_url": "https://naturalbuildingblog.com/wp-content/uploads/nomad-earthbag-dome.jpg",
+   "image_credit": "Nomad Foundation / Natural Building Blog",
+   "image_license": "unknown — link only"
+  }
+ ],
+ "CI": [],
+ "BJ": [],
+ "TG": [],
+ "GN": [],
+ "SL": [
+  {
+   "name": "Tribewanted John Obey Superadobe eco-lodge domes",
+   "place": "John Obey Beach, Western Area Peninsula (about 32 km south of Freetown), Sierra Leone",
+   "year": "2010",
+   "type": "Superadobe/earthbag guest domes for a community eco-tourism project",
+   "builder": "Tribewanted with Cal-Earth (led by alumnus Hooman Fazly) and the local community",
+   "permit": "Not documented",
+   "source_url": "https://naturalbuildingblog.com/tribewanted-dome-on-john-obey-beach-sierre-leone/",
+   "image_url": "https://calearth.org/cdn/shop/files/Sierra_Leone.png?v=1678398045&width=600",
+   "image_credit": "Cal-Earth (SuperAdobe Worldwide page)",
+   "image_license": "unknown — link only"
+  },
+  {
+   "name": "Shine On Sierra Leone earthbag school",
+   "place": "Village in Sierra Leone (not named)",
+   "year": "c. 2009 (unverified)",
+   "type": "Earthbag school building with traditional roof",
+   "builder": "Shine On Sierra Leone foundation with villagers",
+   "permit": "Not documented; State House, UNICEF and the Ministry of Education reportedly discussed it as a template",
+   "source_url": "https://earthbagbuilding.com/articles/sierraleone.htm",
+   "image_url": "",
+   "image_credit": "",
+   "image_license": "unknown — link only"
+  }
+ ],
+ "LR": [],
+ "MR": []
 };

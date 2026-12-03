@@ -1,5 +1,465 @@
 /* Links to the official laws, codes and permit portals per country (ISO-2), from research_notes/Superadobe law links/. */
 window.REG_LAWS = {
+ "AF": [
+  {
+   "label": "ICC - Afghanistan building code (2012, IBC-based) country page",
+   "url": "https://www.iccsafe.org/products-and-services/global-services/countries/afghanistan",
+   "type": "code",
+   "official": false
+  },
+  {
+   "label": "AAN - Housebuilding in Kabul between legal hurdles (permit rules 2021-2024)",
+   "url": "https://www.afghanistan-analysts.org/en/reports/economy-development-environment/arrested-development-in-kabul-housebuilding-between-legal-hurdles-and-rising-demand/",
+   "type": "guide",
+   "official": false
+  },
+  {
+   "label": "UNDP - Vernacular architecture and Afghanistan",
+   "url": "https://www.undp.org/stories/what-vernacular-architecture-and-how-can-it-help-afghanistan",
+   "type": "guide",
+   "official": false
+  }
+ ],
+ "KZ": [
+  {
+   "label": "Construction Code of the RK No. 253-VIII of 9 Jan 2026 (Art. 98, 130)",
+   "url": "https://zakon.uchet.kz/rus/docs/K2600000253",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "SP RK 2.03-30-2017 Construction in seismic zones (adilet order)",
+   "url": "https://adilet.zan.kz/rus/docs/V1700016270",
+   "type": "seismic",
+   "official": true
+  },
+  {
+   "label": "SP RK 2.03-30-2017* full text PDF (KazNIISA)",
+   "url": "https://kazniisa.kz/wp-content/uploads/2023/04/СП-РК-2.03-30-2017-Строительство-в-сейсмических-зонах-изм86-1.pdf",
+   "type": "seismic",
+   "official": false
+  },
+  {
+   "label": "egov.kz - building an individual house",
+   "url": "https://egov.kz/cms/ru/articles/building",
+   "type": "portal",
+   "official": true
+  }
+ ],
+ "UZ": [
+  {
+   "label": "ShNQ 2.01.03-26 Construction in seismic areas (order 01/2-38, 2026; par.7 earth materials, cl. 268 earth roofs)",
+   "url": "https://lex.uz/docs/8540314",
+   "type": "seismic",
+   "official": true
+  },
+  {
+   "label": "Urban Planning Code of Uzbekistan",
+   "url": "https://lex.uz/docs/5437769",
+   "type": "law",
+   "official": true
+  },
+  {
+   "label": "Private construction control for private houses (news)",
+   "url": "https://uzdaily.ru/en/uzbekistan-introduces-private-construction-oversight/",
+   "type": "guide",
+   "official": false
+  }
+ ],
+ "KG": [
+  {
+   "label": "SN KR 20-02:2018 Seismic-resistant construction (PDF)",
+   "url": "https://kazniisa.kz/wp-content/uploads/2023/04/СН-КР-20-02-2018-рус_-11.06.21.pdf",
+   "type": "seismic",
+   "official": false
+  },
+  {
+   "label": "Economist.kg - house extensions, Order 93-npa cl. 8, IHC law Art. 11",
+   "url": "https://economist.kg/niedvizhimost/2026/11/25/kyrgyzstan-oformlenie-pristroyki-doma/",
+   "type": "guide",
+   "official": false
+  },
+  {
+   "label": "Law on urban planning and architecture of the KR (FAOLEX)",
+   "url": "https://faolex.fao.org/docs/pdf/kyr104280.pdf",
+   "type": "law",
+   "official": false
+  }
+ ],
+ "TJ": [
+  {
+   "label": "SNiP RT 22-07-2018 Seismic construction (par.10 clay-material buildings, cl. 162 pakhsa, cl. 174 earth roofs)",
+   "url": "https://kazniisa.kz/wp-content/uploads/2023/04/Таджикистан-СНиП-РТ-22-07-2018-Сейсмостойкое-строительство.pdf",
+   "type": "seismic",
+   "official": false
+  },
+  {
+   "label": "Town Planning Code, Law No. 933 (2012) - FAOLEX",
+   "url": "https://faolex.fao.org/en/documents/LEX-FAOC242968/urban-planning-code-law-no-933-tjk-2012",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "Town Planning Code No. 933 consolidated (prg.kz)",
+   "url": "https://prg.kz/m/amp/document/31333441",
+   "type": "law",
+   "official": false
+  }
+ ],
+ "TM": [
+  {
+   "label": "SNT 2.01.08-20 Construction in seismic areas Part 1 (cl. 27 earth materials)",
+   "url": "https://kazniisa.kz/wp-content/uploads/2023/04/Туркмения-СНТ-2.01.08-19-Строительство-в-сейсмических-районах.-Часть-1..pdf",
+   "type": "seismic",
+   "official": false
+  },
+  {
+   "label": "Turkmenistan town-planning / land legislation (FAOLEX)",
+   "url": "https://faolex.fao.org/docs/pdf/tuk105926.pdf",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "Land Code of Turkmenistan (prg.kz)",
+   "url": "https://prg.kz/m/amp/document/31342678",
+   "type": "law",
+   "official": false
+  }
+ ],
+ "MN": [
+  {
+   "label": "Law on Construction (2016) - Legalinfo",
+   "url": "https://legalinfo.mn/mn/detail/11705",
+   "type": "law",
+   "official": true
+  },
+  {
+   "label": "Law on Construction - unofficial English translation (Legalinfo)",
+   "url": "https://legalinfo.mn/en/edtl/16230949269721",
+   "type": "law",
+   "official": true
+  },
+  {
+   "label": "Draft new Law on Construction, June 2026 (MCUD)",
+   "url": "https://mcud.gov.mn/resource/mcud/File/2026/06/04/wvxqwliqiwnc1aoa/БТХ-ийн төсөл 20260604.pdf",
+   "type": "law",
+   "official": true
+  },
+  {
+   "label": "SWITCH-Asia - Reviving earth building in Mongolia",
+   "url": "https://www.switch-asia.eu/news/reviving-earth-building-in-mongolia/",
+   "type": "guide",
+   "official": false
+  }
+ ],
+ "GE": [
+  {
+   "label": "Code on Spatial Planning, Architectural and Construction Activities (Art. 94, 98, 100)",
+   "url": "https://matsne.gov.ge/en/document/view/4276845",
+   "type": "law",
+   "official": true
+  },
+  {
+   "label": "Government Ordinance No. 255 (2019) on construction permits and building classes",
+   "url": "https://matsne.gov.ge/en/document/view/4578072",
+   "type": "law",
+   "official": true
+  },
+  {
+   "label": "PN 01.01-09 Earthquake Engineering (Item 16 local materials incl. adobe) - IISEE",
+   "url": "https://iisee.kenken.go.jp/worldlist/20_Georgia/20_Georgia_Code.pdf",
+   "type": "seismic",
+   "official": false
+  }
+ ],
+ "AM": [
+  {
+   "label": "Law on Urban Development (ARLIS)",
+   "url": "https://arlis.am/en/acts/224983",
+   "type": "law",
+   "official": true
+  },
+  {
+   "label": "IISEE World List - Armenia RABC 20.04-2020 seismic code",
+   "url": "https://iisee.kenken.go.jp/worldlist/Web/3_Armenia.htm",
+   "type": "seismic",
+   "official": false
+  },
+  {
+   "label": "Legal500 - Armenian construction permitting (Decision 596-N)",
+   "url": "https://www.legal500.com/developments/thought-leadership/regulation-of-construction-activities-in-armenia-institutional-framework-permitting-procedure-and-recent-developments/",
+   "type": "guide",
+   "official": false
+  }
+ ],
+ "AZ": [
+  {
+   "label": "State Committee for Urban Planning and Architecture - works needing no permit (Code Art. 79.1)",
+   "url": "https://arxkom.gov.az/en/elaqe/sual-cavab/hansi-halda-tikinti-obyektlerinin-tikintisine-icaze-teleb-olunmur",
+   "type": "portal",
+   "official": true
+  },
+  {
+   "label": "State Committee - where to apply for individual houses (notification, Art. 80)",
+   "url": "https://www.arxkom.gov.az/en/elaqe/sual-cavab/ferdi-evlerin-tikintisi-ile-bagli-vetendaslar-hara-muraciet-etmelidir",
+   "type": "portal",
+   "official": true
+  },
+  {
+   "label": "Trend - AzDTN 2.3-1 Construction in seismic areas adopted",
+   "url": "https://en.trend.az/business/economy/1661268.html",
+   "type": "seismic",
+   "official": false
+  }
+ ],
+ "RW": [
+  {
+   "label": "Law N°10/2012 governing urban planning and building in Rwanda (Official Gazette)",
+   "url": "https://policyvault.africa/wp-content/uploads/policy/RWA194.pdf",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "Rwanda Building Code 2019 (Ministerial Order N°03/CAB.M/019)",
+   "url": "https://rise.esmap.org/data/files/library/rwanda/Energy%20Efficiency/Rwanda_building%20code_2019.pdf",
+   "type": "code",
+   "official": false
+  },
+  {
+   "label": "RSB DRS 514-1:2022 Compressed earth blocks (draft standard)",
+   "url": "https://www.rsb.gov.rw/fileadmin/user_upload/files/pictures/DRS_514-1_2022.pdf",
+   "type": "code",
+   "official": true
+  },
+  {
+   "label": "RSB DRS 513:2022 Compressed stabilised earth blocks (draft)",
+   "url": "https://www.rsb.gov.rw/fileadmin/user_upload/DRS_513_2022.pdf",
+   "type": "code",
+   "official": true
+  },
+  {
+   "label": "BPMIS building permit checklist (Kubaka)",
+   "url": "https://bpmis.gov.rw/asset_uplds/files/docs/Construction%20permit%20Detailed%20Checklist%20updated.pdf",
+   "type": "portal",
+   "official": true
+  }
+ ],
+ "CD": [
+  {
+   "label": "Loi n°25/045 du 1er juillet 2025 relative à l'aménagement du territoire (InforMEA)",
+   "url": "https://www.informea.org/en/content/legislation/loi-ndeg25045-du-1er-juillet-2025-relative-lamenagement-du-territoire",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "Arrêté CAB/MIN/ATUHITPR/007/2013 du 26 juin 2013 - permis de construire (LEAP)",
+   "url": "https://leap.unep.org/en/countries/cd/national-legislation/arrete-ministeriel-ndeg-cabmin-atuhitpr0072013-du-26-juin-2013",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "Arrêté n°058/CAB/MIN/ETAT/MIN-UH/2022 du 13 juin 2022 (LEAP)",
+   "url": "https://leap.unep.org/en/countries/cd/national-legislation/arrete-ministeriel-ndeg058cabminetatmin-uh2022-du-13-juin-2022",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "UN-Habitat: Sustainable housing reconstruction in eastern DRC",
+   "url": "https://unhabitat.org/knowledge/publications/sustainable-housing-reconstruction-in-the-eastern-democratic-republic-of-congo",
+   "type": "guide",
+   "official": true
+  }
+ ],
+ "CM": [
+  {
+   "label": "Loi n°2004/003 du 21 avril 2004 régissant l'urbanisme (LEAP)",
+   "url": "https://leap.unep.org/en/countries/cm/national-legislation/loi-ndeg-2004003-regissant-lurbanisme-au-cameroun",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "Décret n°2008/0739/PM fixant les règles d'utilisation du sol et de la construction (LEAP)",
+   "url": "https://leap.unep.org/en/countries/cm/national-legislation/decret-ndeg-20080739pm-du-23-avril-2008-fixant-les-regles",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "Permis de construire - procédure Yaoundé (eRegulations)",
+   "url": "https://yaounde.eregulations.org/procedure/172/132?l=fr",
+   "type": "portal",
+   "official": true
+  },
+  {
+   "label": "MIPROMALO - Mission de Promotion des Matériaux Locaux",
+   "url": "https://www.osidimbea.cm/entreprises/a-capitaux-publics/mipromalo/",
+   "type": "guide",
+   "official": false
+  }
+ ],
+ "ZM": [
+  {
+   "label": "Urban and Regional Planning Act No. 3 of 2015 (ZambiaLII)",
+   "url": "https://zambialii.org/akn/zm/act/2015/3/eng@2015-08-14",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "Exempted Development Classes Regulations 2023, SI 21/2023 (ZambiaLII)",
+   "url": "https://zambialii.org/akn/zm/act/si/2023/21/eng@2023-07-21",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "Materials and housing in Zambia (regulations focus on conventional materials)",
+   "url": "https://regions.regionalstudies.org/ezine/article/issue-15-materials-housing-zambia/",
+   "type": "guide",
+   "official": false
+  }
+ ],
+ "MZ": [
+  {
+   "label": "Decreto n.º 2/2004 - Regulamento de Licenciamento de Obras Particulares (LexLink record)",
+   "url": "https://www.lexlink.eu/conteudo/mocambique/ia-serie/121469/decreto-no-22004/20525/por-tipo-de-documentolegal",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "O Quadro Legal para a Construção em Moçambique (ACIS)",
+   "url": "https://www.acismoz.com/wp-content/uploads/2017/06/Construcao-Edicao-I.pdf",
+   "type": "guide",
+   "official": false
+  },
+  {
+   "label": "Alvenaria de sacos de terra: análise do ciclo de vida (Nhangau prototype)",
+   "url": "https://agris.fao.org/search/en/records/67497f9c7625988a37229e4f",
+   "type": "guide",
+   "official": false
+  }
+ ],
+ "AO": [
+  {
+   "label": "Decreto n.º 80/06 - Regulamento de Licenciamento das Operações de Loteamento, Obras de Urbanização e Obras de Construção (Angolex)",
+   "url": "https://angolex.com/paginas/decreto-presidencial/regulamento-licenciamento-operacoes-loteamento-obras-urbanizacao-construcao-80a-06a.html",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "Decreto n.º 80/06 (lex.ao)",
+   "url": "https://lex.ao/docs/conselho-de-ministros/2006/decreto-n-o-80-06-de-30-de-outubro/",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "Regulamento Geral das Edificações Urbanas (Angolex)",
+   "url": "https://angolex.com/paginas/decreto-executivo/regulamento-geral-das-edificacoes-urbanas.html",
+   "type": "code",
+   "official": false
+  }
+ ],
+ "NA": [
+  {
+   "label": "Urban and Regional Planning Act 5 of 2018 (LAC annotated)",
+   "url": "https://www.lac.org.na/laws/annoSTAT/Urban%20and%20Regional%20Planning%20Act%205%20of%202018.pdf",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "Windhoek building regulations amendment, Government Gazette 4779 (2011)",
+   "url": "https://archive.gazettes.africa/archive/na/2011/na-government-gazette-dated-2011-08-19-no-4779.pdf",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "The Namibian (2025): local authorities and alternative building materials",
+   "url": "https://www.namibian.com.na/namibias-local-authorities-embrace-alternative-building-materials/",
+   "type": "guide",
+   "official": false
+  },
+  {
+   "label": "Otjiwarongo Municipality - Clay House Project",
+   "url": "https://otjimun.org.na/overview/projects/",
+   "type": "portal",
+   "official": true
+  }
+ ],
+ "BW": [
+  {
+   "label": "Building Control Act Cap. 65:02 (Botswana Laws)",
+   "url": "https://botswanalaws.com/consolidated-statutes/principle-legislation/building-control",
+   "type": "law",
+   "official": true
+  },
+  {
+   "label": "Town and Country Planning Act 4 of 2013",
+   "url": "https://testelaws.botswanalaws.com/PDF/StatutesActpdf/2013Actpdf/TOWN%20AND%20COUNTRY%20PLANNING%20ACT,%204%20OF%202013.pdf",
+   "type": "law",
+   "official": true
+  },
+  {
+   "label": "Planning & Building permission application form (gov.bw)",
+   "url": "https://cms2.gov.bw/sites/default/files/2020-03/Planning%20%26%20Building%20permission%20form.pdf",
+   "type": "portal",
+   "official": true
+  },
+  {
+   "label": "Tribal Land Act No. 1 of 2018 (LEAP)",
+   "url": "https://leap.unep.org/en/countries/bw/national-legislation/tribal-land-act-act-no-1-2018",
+   "type": "law",
+   "official": false
+  }
+ ],
+ "MG": [
+  {
+   "label": "Loi n°2015-052 relative à l'urbanisme et à l'habitat (FAOLEX)",
+   "url": "https://faolex.fao.org/docs/pdf/Mad163257.pdf",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "Règles bâtiments paracycloniques (CPGU/Primature)",
+   "url": "https://www.primature.gov.mg/cpgu/wp-content/uploads/2018/07/REGLES-Batiments-Para-cycloniques.pdf",
+   "type": "code",
+   "official": true
+  },
+  {
+   "label": "Le permis de construire (L'Express de Madagascar, arts. 179 & 196)",
+   "url": "https://www.lexpress.mg/2025/04/le-permis-de-construire.html",
+   "type": "guide",
+   "official": false
+  },
+  {
+   "label": "Construire en terre à Madagascar (Croix-Rouge luxembourgeoise)",
+   "url": "https://www.croix-rouge.lu/wp-content/uploads/2025/11/Construire-en-terre-a-Madagascar.pdf",
+   "type": "guide",
+   "official": false
+  }
+ ],
+ "SD": [
+  {
+   "label": "Urban Planning and Land Disposal Act 1994 (LEAP)",
+   "url": "https://leap.unep.org/en/countries/sd/national-legislation/urban-planning-and-land-disposal-act-1994",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "Urban Planning and Land Disposal Act 1994 - Arabic text (arts. 17-18)",
+   "url": "https://www.mohamah.net/law/?p=44513",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "Khartoum: controls for repairing war-damaged buildings (Asharq Al-Awsat)",
+   "url": "https://aawsat.com/node/5172214",
+   "type": "guide",
+   "official": false
+  },
+  {
+   "label": "UN-Habitat: Darfur early recovery - stabilized soil blocks",
+   "url": "https://unhabitat.org/knowledge/publications/darfur-early-recovery-stabilized-soil-blocks-for-sustainable-urban-growth",
+   "type": "guide",
+   "official": true
+  }
+ ],
  "NL": [
   {
    "label": "Omgevingswet — Environment and Planning Act (2024)",
@@ -1862,6 +2322,224 @@ window.REG_LAWS = {
    "official": true
   }
  ],
+ "IL": [
+  {
+   "label": "Planning and Building Law 5725-1965 (English text, FAOLEX)",
+   "url": "https://faolex.fao.org/docs/pdf/isr19146.pdf",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "Planning and Building Regulations (Works and Structures Exempt from a Permit) 5774-2014 - Hebrew text (shed: light materials only)",
+   "url": "https://www.architecture.org.il/wp-content/uploads/2022/12/תקנות-התכנון-והבניה_-עבודות-ומבנים-הפטורים-מהיתר_התשעד-2014.pdf",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "gov.il - Reporting works and structures exempt from a permit",
+   "url": "https://www.gov.il/he/service/report_building_exempt_from_permit",
+   "type": "portal",
+   "official": true
+  },
+  {
+   "label": "World Bank Building Green - Israel (SI 5281, SI 5282)",
+   "url": "https://www.worldbank.org/en/building-green/explorecountries/israel",
+   "type": "guide",
+   "official": false
+  }
+ ],
+ "PS": [
+  {
+   "label": "Cabinet Decision 6/2011 - Building and Planning Regulations for Local Authorities (Al-Muqtafi/Maqam)",
+   "url": "https://maqam.najah.edu/legislation/541/",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "NRC - Guide to housing, land and property law in Area C",
+   "url": "https://www.nrc.no/globalassets/pdf/reports/a-guide-to-housing-land-and-property-law-in-area-c-of-the-west-bank.pdf",
+   "type": "guide",
+   "official": false
+  },
+  {
+   "label": "OCHA - Most Palestinian plans to build in Area C not approved",
+   "url": "https://ochaopt.org/content/most-palestinian-plans-build-area-c-not-approved",
+   "type": "guide",
+   "official": true
+  },
+  {
+   "label": "Ramallah Municipality - building regulations",
+   "url": "https://ramallah.ps/userfiles/server/انظمة/4.pdf",
+   "type": "law",
+   "official": true
+  }
+ ],
+ "LB": [
+  {
+   "label": "Decree 14293/2005 - public safety requirements in buildings (LEAP/FAOLEX)",
+   "url": "https://leap.unep.org/en/countries/lb/national-legislation/decree-no-14293-2005-issuing-requirements-and-conditions",
+   "type": "seismic",
+   "official": false
+  },
+  {
+   "label": "Lebanon 2004 Construction Law (646/2004): parliamentary debates",
+   "url": "https://civilsociety-centre.org/node/28340",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "Legislative Decree 69/1983 - Urban Planning Code (FAOLEX)",
+   "url": "https://faolex.fao.org/docs/pdf/leb225509.pdf",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "Public Works Studio - building permit guide",
+   "url": "https://publicworksstudio.com/en/building-permit-guide-2/",
+   "type": "guide",
+   "official": false
+  }
+ ],
+ "SY": [
+  {
+   "label": "Legislative Decree 5/1982 - Urban Planning (Arabic text)",
+   "url": "https://www.mohamah.net/law/?p=54830",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "GLTN Arab Land Initiative - Analysis of Syrian urban law",
+   "url": "https://arablandinitiative.gltn.net/sites/default/files/2023-09/docs/analysis-of-syrian-urban-law.pdf",
+   "type": "guide",
+   "official": false
+  },
+  {
+   "label": "GLTN - HLP rights in informal settlements (lists Decree 40/2012 on building violations)",
+   "url": "https://arablandinitiative.gltn.net/sites/default/files/2023-09/docs/hlp-rights-and-security-of-tenure-in-informal-settlements-legal-thematic-paper.pdf",
+   "type": "guide",
+   "official": false
+  }
+ ],
+ "IQ": [
+  {
+   "label": "National Investment Commission - legal guide (building permits)",
+   "url": "https://investpromo.gov.iq/nic_flash/leg/files/basic-html/page51.html",
+   "type": "guide",
+   "official": true
+  },
+  {
+   "label": "ICC Global - Iraq building code status",
+   "url": "https://www.iccsafe.org/?p=241040",
+   "type": "guide",
+   "official": false
+  },
+  {
+   "label": "Tikrit University law journal - building permit regulation (Law 165/1964, Reg. 44/1935, Reg. 2/2016)",
+   "url": "https://iasj.rdd.edu.iq/journals/uploads/2026/06/10/3fb483506bfce50fa177fb57e25b3745.pdf",
+   "type": "guide",
+   "official": false
+  }
+ ],
+ "KW": [
+  {
+   "label": "e.gov.kw - Engineering offices regulation (Kuwait Municipality)",
+   "url": "https://e.gov.kw/sites/kgoenglish/Pages/eServices/KM/EngineeringOfficesRegulation.aspx",
+   "type": "portal",
+   "official": true
+  },
+  {
+   "label": "e.gov.kw - Building management",
+   "url": "https://e.gov.kw/sites/kgoenglish/Pages/Business/InfoSubPages/BuildingManagement.aspx",
+   "type": "portal",
+   "official": true
+  },
+  {
+   "label": "Arab Times - Resolution 601/2025 amends Resolution 206/2009",
+   "url": "https://www.arabtimesonline.com/news/new-regulations-announced-for-investment-residential-buildings-and-basements",
+   "type": "law",
+   "official": false
+  }
+ ],
+ "QA": [
+  {
+   "label": "QNA - Ministry of Municipality building permits requirements guidebook (2022)",
+   "url": "https://www.qna.org.qa/en/News-Area/News/2022-08/07/0037-ministry-of-municipality-issues-requirements-and-services-guidebook-for-building-permits-system",
+   "type": "guide",
+   "official": true
+  },
+  {
+   "label": "The Peninsula - Minister issues Qatar Construction Specifications 2014",
+   "url": "https://thepeninsulaqatar.com/article/04/02/2015/minister-issues-construction-specifications-2014",
+   "type": "code",
+   "official": false
+  },
+  {
+   "label": "The Peninsula - fines under Law 4/1985 as amended by Law 8/2014",
+   "url": "https://thepeninsulaqatar.com/article/12/11/2015/QR10,000-to-QR100,000-fines-for-violating-contractors",
+   "type": "law",
+   "official": false
+  }
+ ],
+ "BH": [
+  {
+   "label": "LLOC - Legislative Decree 13/1977 promulgating the Building Regulation Law",
+   "url": "https://lloc.gov.bh/En/Legislation/id/L1377",
+   "type": "law",
+   "official": true
+  },
+  {
+   "label": "Bahrain.bh service directory - building permit (Benayat)",
+   "url": "https://www.bahrain.bh/wps/portal/en/BNP/ServicesCatalogue/GSX-UI-PServiceDetails?psID=1606",
+   "type": "portal",
+   "official": true
+  },
+  {
+   "label": "Al Tamimi - The new Bahrain building law (draft)",
+   "url": "https://www.tamimi.com/our-knowledge/publications/eyes-on-2026/articles/the-new-bahrain-building-law-a-comprehensive-modernisation-of-construction-regulation-2/",
+   "type": "guide",
+   "official": false
+  }
+ ],
+ "OM": [
+  {
+   "label": "Building Regulations (Ministry of Regional Municipalities), English, 2017 consolidated",
+   "url": "https://nsg.gov.om/data/Building Regulations 2017 En.pdf",
+   "type": "law",
+   "official": true
+  },
+  {
+   "label": "Oman Observer - new regulations for building permits",
+   "url": "https://www.omanobserver.om/article/89507/LATEST NEWS/new-regulations-for-building-permits",
+   "type": "guide",
+   "official": false
+  },
+  {
+   "label": "Lexis Middle East - Oman tightens building permit enforcement (2025)",
+   "url": "https://www.lexis.ae/2025/08/08/oman-tightens-enforcement-of-building-permit-requirements/",
+   "type": "guide",
+   "official": false
+  }
+ ],
+ "YE": [
+  {
+   "label": "Building Law No. 19 of 2002 (Arabic text; Art. 3, 5, 19, 24, 72)",
+   "url": "https://www.mohamah.net/law/?p=61029",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "UMN Human Rights Library - Yemeni laws collection",
+   "url": "https://hrlibrary.law.umn.edu/arabic/Yemeni_Laws/Yemeni_Laws36.pdf",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "ICC Global - Yemen (Ministry of Public Works; no code online)",
+   "url": "https://www.iccsafe.org/?p=240966",
+   "type": "guide",
+   "official": false
+  }
+ ],
  "TN": [
   {
    "label": "Loi n° 94-122 du 28 novembre 1994 - Code de l'aménagement du territoire et de l'urbanisme (JORT scan; art. 68-70 permis de bâtir)",
@@ -1958,6 +2636,224 @@ window.REG_LAWS = {
    "url": "https://bca.gov.mt/?p=1318",
    "type": "code",
    "official": true
+  }
+ ],
+ "ML": [
+  {
+   "label": "Loi n°02-016 du 3 juin 2002 fixant les règles générales de l'urbanisme (Journal officiel, via FAOLEX)",
+   "url": "https://faolex.fao.org/docs/pdf/mli153270.pdf",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "Arrêté 2010 on the permit file and the Commissions de recours de l'urbanisme et de la construction (Journal officiel, via FAOLEX)",
+   "url": "https://faolex.fao.org/docs/pdf/mli152259.pdf",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "Décret n°05-115/P-RM (urban operations), FAOLEX/LEAP record",
+   "url": "https://leap.unep.org/en/countries/ml/national-legislation/decret-ndeg05-115-p-rm-du-9-mars-2005-determinant-les-modalites",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "La Voûte Nubienne - Mali country page",
+   "url": "https://www.lavoutenubienne.org/en/pays/mali",
+   "type": "guide",
+   "official": false
+  }
+ ],
+ "BF": [
+  {
+   "label": "Loi n°017-2006/AN portant Code de l'urbanisme et de la construction (art. 29-30, 190-203)",
+   "url": "https://faolex.fao.org/docs/pdf/bkf65937.pdf",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "Loi 17-2006 - LEAP/UNEP record",
+   "url": "https://leap.unep.org/en/countries/bf/national-legislation/loi-no-17-2006-portant-code-de-lurbanisme-et-de-la-construction",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "Présidence du Faso - avant-projet de nouveau Code de l'urbanisme et de la construction (2025)",
+   "url": "https://www.presidencedufaso.bf/?p=42263",
+   "type": "portal",
+   "official": true
+  },
+  {
+   "label": "Sidwaya - nouveau Code adopté à l'unanimité (3 mars 2026)",
+   "url": "https://www.sidwaya.info/code-de-lurbanisme-et-de-la-construction-les-deputes-adoptent-a-lunanimite-la-loi/",
+   "type": "portal",
+   "official": false
+  },
+  {
+   "label": "La Voûte Nubienne - Burkina Faso country page (CQB mason certification)",
+   "url": "https://www.lavoutenubienne.org/en/pays/burkina-faso",
+   "type": "guide",
+   "official": false
+  }
+ ],
+ "NE": [
+  {
+   "label": "Décret n°2017-302/PRN/MDH fixant les modalités du Permis de Construire (art. 4 banco exemption, art. 7 zones)",
+   "url": "https://faolex.fao.org/docs/pdf/Ner187522.pdf",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "Loi n°2017-20 (principes fondamentaux de l'urbanisme) - LEAP record",
+   "url": "https://leap.unep.org/en/countries/ne/national-legislation/loi-ndeg-2017-20-du-12-avril-2017-fixant-les-principes",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "Décret 2017-302 - LEAP record",
+   "url": "https://leap.unep.org/en/countries/ne/national-legislation/decret-ndeg-2017-302prnmdh-du-27-avril-2017-fixant-les-modalites",
+   "type": "law",
+   "official": false
+  }
+ ],
+ "CI": [
+  {
+   "label": "Loi n°2019-576 du 26 juin 2019 instituant Code de la Construction et de l'Habitat (JO text, art. 10-24)",
+   "url": "https://batirici.ci/wp-content/uploads/2025/01/Loi-n°2019-576-instituant-code-de-la-Construction-et-de-lHabitat.pdf",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "Assemblée nationale - loi relative au code de la construction",
+   "url": "https://www.assnat.ci/IMG/pdf/loi_relative_au_code_de_la_construction.pdf",
+   "type": "law",
+   "official": true
+  },
+  {
+   "label": "CEPICI - réglementation (permit texts)",
+   "url": "https://www.cepici.gouv.ci/public/frontend/assets/document/reglementation/R24.pdf",
+   "type": "portal",
+   "official": true
+  }
+ ],
+ "BJ": [
+  {
+   "label": "Guide officiel du permis de construire (cadredevie.gouv.bj, 26-11-2024) citing Loi 2024-27 and Décret 2023-617 art. 9",
+   "url": "https://dialogue.finances.bj/actualites/GUIDE_%20Permis_de_construire_B.pdf",
+   "type": "guide",
+   "official": true
+  },
+  {
+   "label": "Décret n°2023-617 portant réglementation du permis de construire et de démolir (SGG)",
+   "url": "https://sgg.gouv.bj/doc/decret-2023-617/download",
+   "type": "law",
+   "official": true
+  },
+  {
+   "label": "Loi n°2024-27 sur l'urbanisme (SGG)",
+   "url": "https://sgg.gouv.bj/doc/loi-2024-27/download",
+   "type": "law",
+   "official": true
+  },
+  {
+   "label": "Loi-cadre n°2025-05 sur la construction et l'habitat (SGG)",
+   "url": "https://sgg.gouv.bj/doc/loi-2025-05/download",
+   "type": "law",
+   "official": true
+  }
+ ],
+ "TG": [
+  {
+   "label": "Décret n°2016-043/PR (JORT 20 juin 2016) - permis de construire art. 23-34",
+   "url": "https://faolex.fao.org/docs/pdf/Tog176831.pdf",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "Loi n°2016-002 loi-cadre sur l'aménagement du territoire - LEAP record",
+   "url": "https://leap.unep.org/en/countries/tg/national-legislation/loi-ndeg2016-002-du-04-juin-2016-portant-loi-cadre-sur",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "Republic of Togo - cadre juridique du secteur immobilier (2026)",
+   "url": "https://www.republicoftogo.com/toutes-les-rubriques/developpement/le-togo-se-dote-d-un-cadre-juridique-pour-son-secteur-immobilier",
+   "type": "portal",
+   "official": false
+  }
+ ],
+ "GN": [
+  {
+   "label": "Loi L/98/017 portant Code de l'urbanisme de la République de Guinée (art. R.221.1-R.221.10)",
+   "url": "https://faolex.fao.org/docs/pdf/gui246932.pdf",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "Décret D/95/312/PRG/SGG réglementant le permis de construire, de modifier ou de démolir",
+   "url": "https://faolex.fao.org/docs/pdf/gui16260.pdf",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "Cour suprême - Code de la construction et de l'habitation 2015 (listing)",
+   "url": "https://coursupreme.org.gn/en/code-de-la-construction-et-de-lhabitation-en-republique-de-guinee-2015/",
+   "type": "law",
+   "official": true
+  }
+ ],
+ "SL": [
+  {
+   "label": "Audit Service Sierra Leone - Performance Audit on Issuance of Building Permits (FIA 1961, Building Fees Act 1993, draft NBC)",
+   "url": "https://website.auditservice.gov.sl/wp-content/uploads/2023/12/Performance-Audit-Report-on-Issuance-of-Building-Permits.pdf",
+   "type": "guide",
+   "official": true
+  },
+  {
+   "label": "Freetown Improvement Act (Cap 66)",
+   "url": "https://www.sierra-leone.org/Laws/Cap 66.pdf",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "GFDRR/World Bank - Building Regulatory Capacity Assessment for Sierra Leone",
+   "url": "https://www.gfdrr.org/en/publication/building-regulatory-capacity-assessment-sierra-leone",
+   "type": "guide",
+   "official": false
+  }
+ ],
+ "LR": [
+  {
+   "label": "GFDRR/World Bank - Building Regulatory Capacity Assessment for Liberia",
+   "url": "https://www.gfdrr.org/en/publication/building-regulatory-capacity-assessment-liberia",
+   "type": "guide",
+   "official": false
+  },
+  {
+   "label": "US Trade.gov - Liberia construction (permits issued by Ministry of Public Works)",
+   "url": "https://www.trade.gov/country-commercial-guides/liberia-construction",
+   "type": "guide",
+   "official": true
+  },
+  {
+   "label": "UN-Habitat - Liberia housing sector profile",
+   "url": "https://unhabitat.org/sites/default/files/documents/2019-05/liberia_housing_sector.pdf",
+   "type": "guide",
+   "official": false
+  }
+ ],
+ "MR": [
+  {
+   "label": "Loi n°2024-003 relative à l'urbanisme et à la construction (JO 29 février 2024, art. 2, 122-129, 155-156)",
+   "url": "https://faolex.fao.org/docs/pdf/Mau224365.pdf",
+   "type": "law",
+   "official": false
+  },
+  {
+   "label": "Le360 - Habidem clay-and-plant building materials, Mauritania",
+   "url": "https://afrique.le360.ma/societe/mauritanie-habitat-de-largile-et-des-plantes-pour-deconstruire-le-mythe-du-beton_KMDHLZKZEFCHXB2XA6S7TEJSOE/",
+   "type": "guide",
+   "official": false
   }
  ]
 };

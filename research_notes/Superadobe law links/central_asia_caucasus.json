@@ -1,0 +1,54 @@
+{
+  "AF": [
+    {"label": "ICC - Afghanistan building code (2012, IBC-based) country page", "url": "https://www.iccsafe.org/products-and-services/global-services/countries/afghanistan", "type": "code", "official": false},
+    {"label": "AAN - Housebuilding in Kabul between legal hurdles (permit rules 2021-2024)", "url": "https://www.afghanistan-analysts.org/en/reports/economy-development-environment/arrested-development-in-kabul-housebuilding-between-legal-hurdles-and-rising-demand/", "type": "guide", "official": false},
+    {"label": "UNDP - Vernacular architecture and Afghanistan", "url": "https://www.undp.org/stories/what-vernacular-architecture-and-how-can-it-help-afghanistan", "type": "guide", "official": false}
+  ],
+  "KZ": [
+    {"label": "Construction Code of the RK No. 253-VIII of 9 Jan 2026 (Art. 98, 130)", "url": "https://zakon.uchet.kz/rus/docs/K2600000253", "type": "law", "official": false},
+    {"label": "SP RK 2.03-30-2017 Construction in seismic zones (adilet order)", "url": "https://adilet.zan.kz/rus/docs/V1700016270", "type": "seismic", "official": true},
+    {"label": "SP RK 2.03-30-2017* full text PDF (KazNIISA)", "url": "https://kazniisa.kz/wp-content/uploads/2023/04/СП-РК-2.03-30-2017-Строительство-в-сейсмических-зонах-изм86-1.pdf", "type": "seismic", "official": false},
+    {"label": "egov.kz - building an individual house", "url": "https://egov.kz/cms/ru/articles/building", "type": "portal", "official": true}
+  ],
+  "UZ": [
+    {"label": "ShNQ 2.01.03-26 Construction in seismic areas (order 01/2-38, 2026; par.7 earth materials, cl. 268 earth roofs)", "url": "https://lex.uz/docs/8540314", "type": "seismic", "official": true},
+    {"label": "Urban Planning Code of Uzbekistan", "url": "https://lex.uz/docs/5437769", "type": "law", "official": true},
+    {"label": "Private construction control for private houses (news)", "url": "https://uzdaily.ru/en/uzbekistan-introduces-private-construction-oversight/", "type": "guide", "official": false}
+  ],
+  "KG": [
+    {"label": "SN KR 20-02:2018 Seismic-resistant construction (PDF)", "url": "https://kazniisa.kz/wp-content/uploads/2023/04/СН-КР-20-02-2018-рус_-11.06.21.pdf", "type": "seismic", "official": false},
+    {"label": "Economist.kg - house extensions, Order 93-npa cl. 8, IHC law Art. 11", "url": "https://economist.kg/niedvizhimost/2026/11/25/kyrgyzstan-oformlenie-pristroyki-doma/", "type": "guide", "official": false},
+    {"label": "Law on urban planning and architecture of the KR (FAOLEX)", "url": "https://faolex.fao.org/docs/pdf/kyr104280.pdf", "type": "law", "official": false}
+  ],
+  "TJ": [
+    {"label": "SNiP RT 22-07-2018 Seismic construction (par.10 clay-material buildings, cl. 162 pakhsa, cl. 174 earth roofs)", "url": "https://kazniisa.kz/wp-content/uploads/2023/04/Таджикистан-СНиП-РТ-22-07-2018-Сейсмостойкое-строительство.pdf", "type": "seismic", "official": false},
+    {"label": "Town Planning Code, Law No. 933 (2012) - FAOLEX", "url": "https://faolex.fao.org/en/documents/LEX-FAOC242968/urban-planning-code-law-no-933-tjk-2012", "type": "law", "official": false},
+    {"label": "Town Planning Code No. 933 consolidated (prg.kz)", "url": "https://prg.kz/m/amp/document/31333441", "type": "law", "official": false}
+  ],
+  "TM": [
+    {"label": "SNT 2.01.08-20 Construction in seismic areas Part 1 (cl. 27 earth materials)", "url": "https://kazniisa.kz/wp-content/uploads/2023/04/Туркмения-СНТ-2.01.08-19-Строительство-в-сейсмических-районах.-Часть-1..pdf", "type": "seismic", "official": false},
+    {"label": "Turkmenistan town-planning / land legislation (FAOLEX)", "url": "https://faolex.fao.org/docs/pdf/tuk105926.pdf", "type": "law", "official": false},
+    {"label": "Land Code of Turkmenistan (prg.kz)", "url": "https://prg.kz/m/amp/document/31342678", "type": "law", "official": false}
+  ],
+  "MN": [
+    {"label": "Law on Construction (2016) - Legalinfo", "url": "https://legalinfo.mn/mn/detail/11705", "type": "law", "official": true},
+    {"label": "Law on Construction - unofficial English translation (Legalinfo)", "url": "https://legalinfo.mn/en/edtl/16230949269721", "type": "law", "official": true},
+    {"label": "Draft new Law on Construction, June 2026 (MCUD)", "url": "https://mcud.gov.mn/resource/mcud/File/2026/06/04/wvxqwliqiwnc1aoa/БТХ-ийн төсөл 20260604.pdf", "type": "law", "official": true},
+    {"label": "SWITCH-Asia - Reviving earth building in Mongolia", "url": "https://www.switch-asia.eu/news/reviving-earth-building-in-mongolia/", "type": "guide", "official": false}
+  ],
+  "GE": [
+    {"label": "Code on Spatial Planning, Architectural and Construction Activities (Art. 94, 98, 100)", "url": "https://matsne.gov.ge/en/document/view/4276845", "type": "law", "official": true},
+    {"label": "Government Ordinance No. 255 (2019) on construction permits and building classes", "url": "https://matsne.gov.ge/en/document/view/4578072", "type": "law", "official": true},
+    {"label": "PN 01.01-09 Earthquake Engineering (Item 16 local materials incl. adobe) - IISEE", "url": "https://iisee.kenken.go.jp/worldlist/20_Georgia/20_Georgia_Code.pdf", "type": "seismic", "official": false}
+  ],
+  "AM": [
+    {"label": "Law on Urban Development (ARLIS)", "url": "https://arlis.am/en/acts/224983", "type": "law", "official": true},
+    {"label": "IISEE World List - Armenia RABC 20.04-2020 seismic code", "url": "https://iisee.kenken.go.jp/worldlist/Web/3_Armenia.htm", "type": "seismic", "official": false},
+    {"label": "Legal500 - Armenian construction permitting (Decision 596-N)", "url": "https://www.legal500.com/developments/thought-leadership/regulation-of-construction-activities-in-armenia-institutional-framework-permitting-procedure-and-recent-developments/", "type": "guide", "official": false}
+  ],
+  "AZ": [
+    {"label": "State Committee for Urban Planning and Architecture - works needing no permit (Code Art. 79.1)", "url": "https://arxkom.gov.az/en/elaqe/sual-cavab/hansi-halda-tikinti-obyektlerinin-tikintisine-icaze-teleb-olunmur", "type": "portal", "official": true},
+    {"label": "State Committee - where to apply for individual houses (notification, Art. 80)", "url": "https://www.arxkom.gov.az/en/elaqe/sual-cavab/ferdi-evlerin-tikintisi-ile-bagli-vetendaslar-hara-muraciet-etmelidir", "type": "portal", "official": true},
+    {"label": "Trend - AzDTN 2.3-1 Construction in seismic areas adopted", "url": "https://en.trend.az/business/economy/1661268.html", "type": "seismic", "official": false}
+  ]
+}
